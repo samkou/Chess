@@ -69,6 +69,9 @@ const CLASS_NAMES = CLASS_BANDS.map(([lo, hi]) => `${lo}-${hi}`)
 const SIMS_ARG = Number(argVal('sims', 1000));
 if (Number.isFinite(SIMS_ARG) && SIMS_ARG > 0) SIMS = Math.round(SIMS_ARG);
 const LIVE = argVal('live', '1') !== '0';
+// The per-run detail (score matrix, round matrix) grows with the run count, so it
+// is kept for the first DETAIL_SIMS runs only. All the totals use every run.
+const DETAIL_SIMS = Math.min(SIMS, Number(argVal('detail', SIMS)) || SIMS);
 const inputDir = argVal('input', section === '2nd Grade'
   ? path.join(root, '..', 'data')
   : path.join(root, '..', 'data', 'sections', slug(section)));
@@ -250,9 +253,9 @@ function run({ drawBase, detail, ratingScale = 1 }) {
   const pairPts = detail ? new Float64Array(N * N) : null;
   const pairRound = detail ? Array.from({ length: ROUNDS }, () => new Int32Array(N * N)) : null;
   const pairRoundWhite = detail ? Array.from({ length: ROUNDS }, () => new Int32Array(N * N)) : null;
-  const scoresMatrix = detail ? new Uint8Array(SIMS * N) : null;
+  const scoresMatrix = detail ? new Uint8Array(DETAIL_SIMS * N) : null;
   // 2 bits for each round: 0 no game, 1 loss, 2 draw, 3 win
-  const roundMatrix = detail && LIVE ? new Uint16Array(SIMS * N) : null;
+  const roundMatrix = detail && LIVE ? new Uint16Array(DETAIL_SIMS * N) : null;
   const teamAgg = new Map(eligibleTeams.map(([name, idxs]) =>
     [name, {
       name, n: idxs.length, sum: 0, rankSum: 0, firsts: 0, trophies: 0,
@@ -610,10 +613,10 @@ function run({ drawBase, detail, ratingScale = 1 }) {
       const pts = scoreBuf[i];
       scoreSum[i] += pts;
       scoreHist[i * R2 + Math.round(pts * 2)]++;
-      if (detail) scoresMatrix[sim * N + i] = Math.round(pts * 2);
+      if (detail && sim < DETAIL_SIMS) scoresMatrix[sim * N + i] = Math.round(pts * 2);
     }
 
-    if (roundMatrix) {
+    if (roundMatrix && sim < DETAIL_SIMS) {
       for (let i = 0; i < N; i++) {
         let v = 0;
         for (let r = 0; r < ROUNDS; r++) {
@@ -865,6 +868,7 @@ const payload = {
     section,
     rounds: ROUNDS,
     sims: SIMS,
+    detailSims: base.scoresMatrix ? DETAIL_SIMS : 0,
     players: N,
     seed: SEED,
     pairing: 'USCF 7th edition, chapter 2 (28J, 28N, 29C1, 29D1, 29E)',

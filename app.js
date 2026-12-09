@@ -5,7 +5,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]/g, '');
 
-let DATA, P, N, SIMS, R2, SC, LIVE16, byIndex, idIndex, pairMap, teamPrizeByName;
+let DATA, P, N, SIMS, DSIMS, R2, SC, LIVE16, byIndex, idIndex, pairMap, teamPrizeByName;
 const state = {
   sel: 0, sort: 'avg', q: '', teamSel: null, watch: new Set(), order: [],
   live: new Map(), liveRound: 1,
@@ -56,6 +56,8 @@ async function init() {
   P = DATA.players;
   N = P.length;
   SIMS = DATA.meta.sims;
+  // run-by-run detail may be stored for fewer runs than the totals use
+  DSIMS = DATA.meta.detailSims || SIMS;
   R2 = DATA.meta.scoreBuckets;
   teamPrizeByName = new Map((DATA.teamPrizes || []).map((t) => [t.name, t]));
 
@@ -509,9 +511,9 @@ function computeTeams(map) {
 
   const teams = [];
   for (const [name, idxs] of groups) {
-    const totals = new Float64Array(SIMS);
+    const totals = new Float64Array(DSIMS);
     const inTop3 = new Map(idxs.map((i) => [i, 0]));
-    for (let s = 0; s < SIMS; s++) {
+    for (let s = 0; s < DSIMS; s++) {
       const vals = idxs.map((i) => [i, SC[s * N + i] / 2]);
       vals.sort((a, b) => b[1] - a[1]);
       const take = vals.slice(0, 3);
@@ -532,14 +534,14 @@ function computeTeams(map) {
 
   for (const t of teams) {
     let sum = 0;
-    for (let s = 0; s < SIMS; s++) sum += t.totals[s];
-    t.avg = sum / SIMS;
+    for (let s = 0; s < DSIMS; s++) sum += t.totals[s];
+    t.avg = sum / DSIMS;
     let v = 0;
-    for (let s = 0; s < SIMS; s++) v += (t.totals[s] - t.avg) ** 2;
-    t.sd = Math.sqrt(v / SIMS);
-    t.pFirst = t.first / SIMS;
+    for (let s = 0; s < DSIMS; s++) v += (t.totals[s] - t.avg) ** 2;
+    t.sd = Math.sqrt(v / DSIMS);
+    t.pFirst = t.first / DSIMS;
     t.dist = new Array(43).fill(0);
-    for (let s = 0; s < SIMS; s++) t.dist[Math.round(t.totals[s] * 2)]++;
+    for (let s = 0; s < DSIMS; s++) t.dist[Math.round(t.totals[s] * 2)]++;
     t.counted = Math.min(3, t.idxs.length);
   }
   teams.sort((a, b) => b.avg - a.avg);
@@ -646,7 +648,7 @@ function matchingSims() {
     return { i, r, v };
   });
   const out = [];
-  for (let s = 0; s < SIMS; s++) {
+  for (let s = 0; s < DSIMS; s++) {
     let ok = true;
     for (const q of need) {
       if (((LIVE16[s * N + q.i] >> (2 * (q.r - 1))) & 3) !== q.v) { ok = false; break; }
@@ -701,7 +703,7 @@ function renderLiveOut() {
     ? `${pct(x)} <span class="pm" title="95% sampling error on ${n.toLocaleString()} runs">±${(1.96 * Math.sqrt(x * (1 - x) / n) * 100).toFixed(1)}</span>`
     : pct(x));
 
-  el.innerHTML = `<h3>Live forecast · ${n.toLocaleString()} of ${SIMS.toLocaleString()} runs still possible</h3>
+  el.innerHTML = `<h3>Live forecast · ${n.toLocaleString()} of ${DSIMS.toLocaleString()} stored runs still possible</h3>
     <p class="hint" style="margin-top:-4px">Scores on the left are the results you entered. A blank round is still open.
       The change is against the forecast before any result.</p>
     <table>
@@ -732,19 +734,19 @@ function renderCuts() {
   const cut = Math.min(DATA.prizes.medalPlaces, N);
   const win = new Array(R2).fill(0);
   const edge = new Array(R2).fill(0);
-  for (let s = 0; s < SIMS; s++) {
+  for (let s = 0; s < DSIMS; s++) {
     const row = [];
     for (let i = 0; i < N; i++) row.push(SC[s * N + i]);
     row.sort((a, b) => b - a);
     win[row[0]]++;
     edge[row[cut - 1]]++;
   }
-  const top = (arr) => Array.from(arr, (c, k) => [k / 2, c / SIMS])
+  const top = (arr) => Array.from(arr, (c, k) => [k / 2, c / DSIMS])
     .filter(([, x]) => x >= 0.01).sort((a, b) => b[1] - a[1]).slice(0, 4)
     .map(([s, x]) => `${s} points (${pct(x, 0)})`).join(', ');
   el.innerHTML = `<h2>What score the prizes need</h2>
     <p class="hint" style="margin-top:-6px">The score that wins the section, and the score that takes the last place medal,
-      counted over ${SIMS.toLocaleString()} runs. This shows the spread at the top of the standings.</p>
+      counted over ${DSIMS.toLocaleString()} stored runs. This shows the spread at the top of the standings.</p>
     <div class="kpis">
       <div class="kpi"><div class="k">Score for 1st place</div><div class="v" style="font-size:20px">${top(win)}</div></div>
       <div class="kpi"><div class="k">Score for the last place medal</div><div class="v" style="font-size:20px">${top(edge)}</div></div>
