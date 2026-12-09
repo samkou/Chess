@@ -23,7 +23,8 @@ Live site: https://for-this-list-of-o2legg.freebuff.site
 - `index.html`, `app.js`, `styles.css` - the front end.
 - `data.json` - 2nd grade simulation output (5,000 runs).
 - `data/` - entry lists, teams, per-section data, and last-year results.
-- `sim/simulate.mjs` - the Monte Carlo simulator.
+- `sim/simulate.mjs` - the Monte Carlo simulator (Node).
+- `sim-rs/` - the same simulator in Rust, about 6x faster.
 - `sim/parse.mjs`, `sim/refresh.mjs`, `sim/build-all.mjs` - data pipeline.
 - `sim/pack.mjs` - rebuilds `freebuff-sites-build/` for deploy.
 - `sim/calibrate.mjs`, `sim/backtest.mjs` - calibration and dispersion checks.
@@ -41,6 +42,29 @@ Then open http://localhost:3000.
 node sim/refresh.mjs --all   # rebuild all sections
 node sim/pack.mjs            # rebuild deploy bundle
 ```
+
+## Faster runs (Rust)
+
+The simulator also has a Rust version in `sim-rs/`. It uses the same model,
+pairing rules and output file. It splits the runs over the CPU cores.
+
+```
+sh sim/build-rust.sh                 # build the binary (needs cargo)
+node sim/build-all.mjs               # uses Rust when the binary exists
+node sim/build-250k.mjs              # 250,000 runs for every section
+SIM_JS=1 node sim/build-all.mjs      # force the Node version
+```
+
+Measured on 2 CPU cores, 2nd grade (236 players, 250,000 runs):
+
+| Version | Time |
+| --- | --- |
+| Node (`sim/simulate.mjs`) | about 37 min |
+| Rust (`sim-rs`) | about 7 min |
+
+A 2,000-run test gives the same totals as the Node version: expected points
+828.5, mean score spread 0.87, 46.7 medal places, 12 class medals and 10 team
+trophies.
 
 ## FAQ
 

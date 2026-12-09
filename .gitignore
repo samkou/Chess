@@ -1,3 +1,5 @@
 /freebuff-sites-build/
+/sim-rs/target/
 *.bundle
 .ssh-deploy/
+*.log
