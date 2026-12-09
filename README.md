@@ -59,12 +59,15 @@ Measured on 2 CPU cores, 2nd grade (236 players, 250,000 runs):
 
 | Version | Time |
 | --- | --- |
-| Node (`sim/simulate.mjs`) | about 37 min |
-| Rust (`sim-rs`) | about 7 min |
+| Node (`sim/simulate.mjs`) | 37 min |
+| Rust (`sim-rs`) | 4 min 15 s |
 
-A 2,000-run test gives the same totals as the Node version: expected points
-828.5, mean score spread 0.87, 46.7 medal places, 12 class medals and 10 team
-trophies.
+The Rust run gives the same totals as the Node run: expected points 828.5, mean
+score spread 0.87, 46.7 medal places, 12 class medals, 10 team trophies and
+27,496 stored opponent pairs. Per-player expected scores match the Node run
+with a correlation of 0.999996.
+
+`SIM_PROFILE=1` prints where the time goes (rounds, tiebreaks, team prizes).
 
 ## FAQ
 

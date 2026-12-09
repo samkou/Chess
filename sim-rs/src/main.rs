@@ -5,6 +5,16 @@
 
 use std::collections::HashMap;
 use std::fs;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+// optional phase timers, switched on with SIM_PROFILE=1
+static T_PAIR: AtomicU64 = AtomicU64::new(0);
+static T_SORT: AtomicU64 = AtomicU64::new(0);
+static T_TEAM: AtomicU64 = AtomicU64::new(0);
+static T_SETUP: AtomicU64 = AtomicU64::new(0);
+static T_GROUP: AtomicU64 = AtomicU64::new(0);
+static T_MATCH: AtomicU64 = AtomicU64::new(0);
+static T_PLAY: AtomicU64 = AtomicU64::new(0);
 
 const ROUNDS: usize = 7;
 const BYE_POINTS: f64 = 1.0;
@@ -916,7 +926,8 @@ impl<'a> Sim<'a> {
         let g1 = self.rng.gauss() * GAME_SD;
         let g2 = self.rng.gauss() * GAME_SD;
         let d = (self.rate[q] + self.form[q] + g1) - (self.rate[p] + self.form[p] + g2);
-        let e = 1.0 / (1.0 + 10f64.powf(d / 400.0));
+        // 10^(d/400) = 2^(d * log2(10) / 400); exp2 is much faster than powf
+        let e = 1.0 / (1.0 + (d * 0.008314545125684).exp2());
         let draw = (self.draw_base * (-d.abs() / DRAW_DECAY).exp()).min(0.9);
         let pw = (e - draw / 2.0).max(0.0);
         let pd = draw.min(1.0 - pw);
@@ -948,12 +959,15 @@ impl<'a> Sim<'a> {
     }
 
     fn color_swaps(&self, pairs: &mut Vec<(usize, usize)>) {
+        if pairs.len() < 2 {
+            return;
+        }
         for _pass in 0..4 {
             let mut best_gain = 0;
             let mut bi: isize = -1;
             let mut bj: isize = -1;
             let limit = if pairs.len() < 12 { 200.0 } else { 80.0 };
-            for i in 0..pairs.len().saturating_sub(1) {
+            for i in 0..pairs.len() - 1 {
                 let j = i + 1;
                 let (u1, v1) = pairs[i];
                 let (u2, v2) = pairs[j];
@@ -984,18 +998,23 @@ impl<'a> Sim<'a> {
         }
     }
 
-    fn half_matching(&self, members: &[usize], avoid_team: bool) -> Option<Vec<(usize, usize)>> {
+    fn half_matching(
+        &self,
+        members: &[usize],
+        avoid_team: bool,
+        used: &mut [bool],
+        pairs: &mut [(usize, usize)],
+    ) -> Option<Vec<(usize, usize)>> {
         let h = members.len() / 2;
         if h == 0 {
             return None;
         }
-        let upper = &members[..h];
-        let lower = &members[h..];
-        let mut used = vec![false; h];
-        let mut pairs: Vec<(usize, usize)> = Vec::with_capacity(h);
+        for u in used[..h].iter_mut() {
+            *u = false;
+        }
         let mut budget: i32 = 20000;
-        if self.half_dfs(0, h, upper, lower, &mut used, &mut pairs, &mut budget, avoid_team) {
-            Some(pairs)
+        if self.half_dfs(0, h, members, used, pairs, &mut budget, avoid_team) {
+            Some(pairs[..h].to_vec())
         } else {
             None
         }
@@ -1006,10 +1025,9 @@ impl<'a> Sim<'a> {
         &self,
         i: usize,
         h: usize,
-        upper: &[usize],
-        lower: &[usize],
-        used: &mut Vec<bool>,
-        pairs: &mut Vec<(usize, usize)>,
+        members: &[usize],
+        used: &mut [bool],
+        pairs: &mut [(usize, usize)],
         budget: &mut i32,
         avoid_team: bool,
     ) -> bool {
@@ -1020,24 +1038,32 @@ impl<'a> Sim<'a> {
         if *budget < 0 {
             return false;
         }
-        let u = upper[i];
-        let mut cands: Vec<usize> = (0..h).filter(|&j| !used[j]).collect();
-        cands.sort_by_key(|&j| ((j as isize - i as isize).unsigned_abs(), j));
-        for j in cands {
-            let v = lower[j];
-            if self.was_played(u, v) {
-                continue;
+        let u = members[i];
+        macro_rules! attempt {
+            ($j:expr) => {{
+                let j = $j;
+                if !used[j] {
+                    let v = members[h + j];
+                    if !self.was_played(u, v) && !(avoid_team && self.mates(u, v)) {
+                        used[j] = true;
+                        pairs[i] = (u, v);
+                        if self.half_dfs(i + 1, h, members, used, pairs, budget, avoid_team) {
+                            return true;
+                        }
+                        used[j] = false;
+                    }
+                }
+            }};
+        }
+        // nearest lower-half player first: |j - i| ascending, then j ascending
+        attempt!(i);
+        for d in 1..h {
+            if d <= i {
+                attempt!(i - d);
             }
-            if avoid_team && self.mates(u, v) {
-                continue;
+            if i + d < h {
+                attempt!(i + d);
             }
-            used[j] = true;
-            pairs.push((u, v));
-            if self.half_dfs(i + 1, h, upper, lower, used, pairs, budget, avoid_team) {
-                return true;
-            }
-            used[j] = false;
-            pairs.pop();
         }
         false
     }
@@ -1107,13 +1133,18 @@ impl<'a> Sim<'a> {
         pairs
     }
 
-    fn pair_group(&self, members: &[usize]) -> Vec<(usize, usize)> {
+    fn pair_group(
+        &self,
+        members: &[usize],
+        used: &mut [bool],
+        pairs_buf: &mut [(usize, usize)],
+    ) -> Vec<(usize, usize)> {
         if members.len() < 2 {
             return Vec::new();
         }
         let mut pairs = self
-            .half_matching(members, true)
-            .or_else(|| self.half_matching(members, false))
+            .half_matching(members, true, used, pairs_buf)
+            .or_else(|| self.half_matching(members, false, used, pairs_buf))
             .or_else(|| self.full_matching(members, true))
             .or_else(|| self.full_matching(members, false))
             .unwrap_or_else(|| self.any_matching(members));
@@ -1135,14 +1166,41 @@ fn run_range(
     let r2 = 2 * ROUNDS + 1;
     let mut agg = Agg::new(cfg, detail, live);
     let mut sim = Sim::new(cfg, draw_base, rating_scale, cfg.seed ^ (start as u32).wrapping_mul(0x9E3779B1));
+    let profile = std::env::var("SIM_PROFILE").is_ok();
+    let mut t_pair = 0u64;
+    let mut t_sort = 0u64;
+    let mut t_team = 0u64;
+    let mut t_setup = 0u64;
+    let mut t_group = 0u64;
+    let mut t_match = 0u64;
+    let mut t_play = 0u64;
+
+    // the rated order never changes, so it is sorted once, not once per run
+    let mut rated_idx: Vec<usize> = (0..n).filter(|&i| !cfg.players[i].unrated).collect();
+    rated_idx.sort_by(|&a, &b| {
+        sim.rate[b]
+            .partial_cmp(&sim.rate[a])
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.cmp(&b))
+    });
+    let unrated_base: Vec<usize> = (0..n).filter(|&i| cfg.players[i].unrated).collect();
+    let mut unrated_idx: Vec<usize> = unrated_base.clone();
 
     let mut cumul = vec![0.0f64; n];
     let mut mm = vec![0.0f64; n];
     let mut solk = vec![0.0f64; n];
     let mut rand = vec![0.0f64; n];
     let mut place_of = vec![0i32; n];
+    let mut vals: Vec<f64> = Vec::new();
+    let mut m_used: Vec<bool> = vec![false; n];
+    let mut m_pairs: Vec<(usize, usize)> = vec![(0, 0); n];
+    let mut keys: Vec<i64> = vec![0; n];
 
     for sidx in start..end {
+        t_group = 0;
+        t_match = 0;
+        t_play = 0;
+        let mark = std::time::Instant::now();
         // a fresh random stream for every run, so any run order gives the same
         // answer
         sim.rng = Rng::new(cfg.seed ^ (sidx as u32).wrapping_mul(0x9E3779B1));
@@ -1168,15 +1226,8 @@ fn run_range(
             sim.form[i] = f;
         }
 
-        // 28A: pairing numbers, rated by rating, unrated at the bottom in random order
-        let mut rated_idx: Vec<usize> = (0..n).filter(|&i| !cfg.players[i].unrated).collect();
-        let mut unrated_idx: Vec<usize> = (0..n).filter(|&i| cfg.players[i].unrated).collect();
-        rated_idx.sort_by(|&a, &b| {
-            sim.rate[b]
-                .partial_cmp(&sim.rate[a])
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then(a.cmp(&b))
-        });
+        // 28A: pairing numbers, rated by rating (the same order every run),
+        // unrated at the bottom in random order
         for k in (1..unrated_idx.len()).rev() {
             let j = (sim.rng.next_f() * (k as f64 + 1.0)) as usize;
             let j = j.min(k);
@@ -1188,6 +1239,8 @@ fn run_range(
             rank += 1;
         }
 
+        t_setup += mark.elapsed().as_nanos() as u64;
+        let mark_rounds = std::time::Instant::now();
         for round in 1..=ROUNDS {
             sim.round = round;
             let mut avail: Vec<usize> = Vec::with_capacity(n);
@@ -1267,28 +1320,34 @@ fn run_range(
                     sim.play(ups[b], lows[b], forced, detail, &mut agg);
                 }
             } else {
-                // score groups, high score first
-                let mut groups: Vec<Vec<usize>> = Vec::new();
-                let mut keys: Vec<i32> = Vec::new();
-                for &i in avail.iter() {
-                    let k = (sim.score[i] * 2.0).round() as i32;
-                    match keys.iter().position(|&x| x == k) {
-                        Some(pos) => groups[pos].push(i),
-                        None => {
-                            keys.push(k);
-                            groups.push(vec![i]);
-                        }
-                    }
-                }
-                let mut order: Vec<usize> = (0..keys.len()).collect();
-                order.sort_by(|&a, &b| keys[b].cmp(&keys[a]));
+                let mark_group = std::time::Instant::now();
+                // score groups, high score first, then pairing number. Integer
+                // keys keep the sort cheap.
+                let stride = n as i64 + 1;
+                let mut list: Vec<usize> = avail.clone();
+                list.sort_unstable_by_key(|&i| {
+                    -((sim.score[i] * 2.0) as i64) * stride + sim.pno[i] as i64
+                });
 
+                t_group += mark_group.elapsed().as_nanos() as u64;
                 let mut pending: Vec<usize> = Vec::new();
-                for &gi in order.iter() {
-                    let mut members: Vec<usize> = groups[gi].clone();
-                    members.sort_by_key(|&i| sim.pno[i]);
-                    let snapshot = pending.clone();
-                    for p in snapshot {
+                let mut snapshot: Vec<usize> = Vec::new();
+                let mut members: Vec<usize> = Vec::with_capacity(n);
+                let mut pairs: Vec<(usize, usize)> = Vec::with_capacity(n / 2);
+                let mut gi = 0;
+                while gi < list.len() {
+                    let k = (sim.score[list[gi]] * 2.0).round() as i32;
+                    let mut gj = gi + 1;
+                    while gj < list.len() && (sim.score[list[gj]] * 2.0).round() as i32 == k {
+                        gj += 1;
+                    }
+                    members.clear();
+                    members.extend_from_slice(&list[gi..gj]);
+                    gi = gj;
+
+                    snapshot.clear();
+                    snapshot.extend_from_slice(&pending);
+                    for &p in snapshot.iter() {
                         let q = members
                             .iter()
                             .copied()
@@ -1301,15 +1360,16 @@ fn run_range(
                         }
                     }
 
-                    let mut pairs: Vec<(usize, usize)> = Vec::new();
+                    let mark_match = std::time::Instant::now();
+                    pairs.clear();
                     while members.len() > 1 {
                         if members.len() % 2 == 1 {
                             drop_lowest(&mut members, &mut pending, cfg);
                             continue;
                         }
                         let m = sim
-                            .half_matching(&members, true)
-                            .or_else(|| sim.half_matching(&members, false))
+                            .half_matching(&members, true, &mut m_used, &mut m_pairs)
+                            .or_else(|| sim.half_matching(&members, false, &mut m_used, &mut m_pairs))
                             .or_else(|| sim.full_matching(&members, true))
                             .or_else(|| sim.full_matching(&members, false));
                         if let Some(m) = m {
@@ -1322,12 +1382,15 @@ fn run_range(
                     if members.len() == 1 {
                         drop_lowest(&mut members, &mut pending, cfg);
                     }
-                    for (a, b) in pairs {
+                    t_match += mark_match.elapsed().as_nanos() as u64;
+                    let mark_play = std::time::Instant::now();
+                    for &(a, b) in pairs.iter() {
                         sim.play(a, b, None, detail, &mut agg);
                     }
+                    t_play += mark_play.elapsed().as_nanos() as u64;
                 }
                 if pending.len() > 1 {
-                    let pairs = sim.pair_group(&pending);
+                    let pairs = sim.pair_group(&pending, &mut m_used, &mut m_pairs);
                     for (a, b) in pairs {
                         sim.play(a, b, None, detail, &mut agg);
                     }
@@ -1339,13 +1402,18 @@ fn run_range(
             }
         }
 
+        t_pair += mark_rounds.elapsed().as_nanos() as u64;
+        if profile {
+            T_GROUP.fetch_add(t_group, Ordering::Relaxed);
+            T_MATCH.fetch_add(t_match, Ordering::Relaxed);
+            T_PLAY.fetch_add(t_play, Ordering::Relaxed);
+        }
+        let mark_sort = std::time::Instant::now();
         // standings on score, then pairing number
+        let stride = n as i64 + 1;
         let mut sorder: Vec<usize> = (0..n).collect();
-        sorder.sort_by(|&a, &b| {
-            sim.score[b]
-                .partial_cmp(&sim.score[a])
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then(sim.pno[a].cmp(&sim.pno[b]))
+        sorder.sort_unstable_by_key(|&i| {
+            -((sim.score[i] * 2.0) as i64) * stride + sim.pno[i] as i64
         });
         let mut pos = 0;
         while pos < n {
@@ -1403,7 +1471,8 @@ fn run_range(
 
         // tiebreak values: Modified Median, Solkoff, cumulative
         for i in 0..n {
-            let mut list: Vec<f64> = Vec::with_capacity(ROUNDS);
+            let mut list = [0.0f64; ROUNDS];
+            let mut len = 0;
             solk[i] = 0.0;
             for r in 0..ROUNDS {
                 let o = sim.round_opp[i * ROUNDS + r];
@@ -1411,15 +1480,17 @@ fn run_range(
                     continue;
                 }
                 let s = sim.score[o as usize];
-                list.push(s);
+                list[len] = s;
+                len += 1;
                 solk[i] += s;
             }
-            list.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            let list = &mut list[..len];
+            list.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
             let mut sum: f64 = list.iter().sum();
-            if list.len() >= 2 {
+            if len >= 2 {
                 sum -= list[0];
-                if sim.score[i] >= ROUNDS as f64 / 2.0 && list.len() >= 3 {
-                    sum -= list[list.len() - 1];
+                if sim.score[i] >= ROUNDS as f64 / 2.0 && len >= 3 {
+                    sum -= list[len - 1];
                 }
             }
             mm[i] = sum;
@@ -1428,14 +1499,16 @@ fn run_range(
         for i in 0..n {
             rand[i] = sim.rng.next_f();
         }
+        // every value here is a multiple of half a point, so the four keys fit
+        // in one integer
+        for i in 0..n {
+            let k = ((sim.score[i] * 2.0) as i64 * 128 + (mm[i] * 2.0) as i64) * 128;
+            keys[i] = (k + (solk[i] * 2.0) as i64) * 128 + (cumul[i] * 2.0) as i64;
+        }
         let mut prize_order: Vec<usize> = (0..n).collect();
-        prize_order.sort_by(|&a, &b| {
-            sim.score[b]
-                .partial_cmp(&sim.score[a])
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then(mm[b].partial_cmp(&mm[a]).unwrap_or(std::cmp::Ordering::Equal))
-                .then(solk[b].partial_cmp(&solk[a]).unwrap_or(std::cmp::Ordering::Equal))
-                .then(cumul[b].partial_cmp(&cumul[a]).unwrap_or(std::cmp::Ordering::Equal))
+        prize_order.sort_unstable_by(|&a, &b| {
+            keys[b]
+                .cmp(&keys[a])
                 .then(rand[a].partial_cmp(&rand[b]).unwrap_or(std::cmp::Ordering::Equal))
         });
         // head-to-head: if exactly two players are still equal, the game counts
@@ -1514,6 +1587,8 @@ fn run_range(
             }
         }
 
+        t_sort += mark_sort.elapsed().as_nanos() as u64;
+        let mark_team = std::time::Instant::now();
         // team prizes: best three scores, then the team tiebreaks
         struct Standing {
             idx: usize,
@@ -1591,8 +1666,9 @@ fn run_range(
             }
             for m in 0..idxs.len() {
                 let i = idxs[m];
-                let mut vals: Vec<f64> = idxs.iter().map(|&x| if x == i { 0.0 } else { sim.score[x] }).collect();
-                vals.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
+                vals.clear();
+                vals.extend(idxs.iter().map(|&x| if x == i { 0.0 } else { sim.score[x] }));
+                vals.sort_unstable_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
                 let mut total = 0.0;
                 for q in 0..vals.len().min(3) {
                     total += vals[q];
@@ -1602,6 +1678,13 @@ fn run_range(
                 }
             }
         }
+        t_team += mark_team.elapsed().as_nanos() as u64;
+    }
+    if profile {
+        T_PAIR.fetch_add(t_pair, Ordering::Relaxed);
+        T_SORT.fetch_add(t_sort, Ordering::Relaxed);
+        T_TEAM.fetch_add(t_team, Ordering::Relaxed);
+        T_SETUP.fetch_add(t_setup, Ordering::Relaxed);
     }
 
     agg.stats = sim.stats.clone();
@@ -1713,6 +1796,20 @@ fn main() {
     ];
     let elapsed = t0.elapsed().as_secs_f64();
     let sims = cfg.sims as f64;
+    if std::env::var("SIM_PROFILE").is_ok() {
+        let g = |v: &AtomicU64| v.load(Ordering::Relaxed) as f64 / 1e9;
+        let (p, s, tm, su) = (g(&T_PAIR), g(&T_SORT), g(&T_TEAM), g(&T_SETUP));
+        println!(
+            "profile (seconds of CPU): rounds {:.2}, standings/tiebreaks {:.2}, team {:.2}, setup {:.2}",
+            p, s, tm, su
+        );
+        println!(
+            "  rounds: sort/group {:.2}, match+swaps {:.2}, play {:.2}",
+            g(&T_GROUP),
+            g(&T_MATCH),
+            g(&T_PLAY)
+        );
+    }
 
     // per player opponent lists
     let nn = n * n;
