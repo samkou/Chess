@@ -1,0 +1,83 @@
+| Name | Rating | Byes | Proj Pts | USCF ID |
+| --- | --- | --- | --- | --- |
+| Armaan Gulati | 1133 |  | 4.4 | 32657194 |
+| James Rebele | 945 |  | 3.8 | 33052896 |
+| Samvedh Dasari | 831 |  | 3.5 | 32867260 |
+| Henry Hu | 797 |  | 3.4 | 33249743 |
+| Teagan Li | 795 |  | 3.4 | 33064379 |
+| Mustafa Yilanli | 763 |  | 3.4 | 32688522 |
+| Riaan Rohan Chowlkar | 755 |  | 3.3 | 33266251 |
+| Jaryl Tee | 754 |  | 3.3 | 32895422 |
+| William Lin | 744 |  | 3.3 | 32659631 |
+| Nico Yee | 731 |  | 3.3 | 33233099 |
+| Julian J Wang | 719 |  | 3.2 | 33069009 |
+| Nathan Ing | 703 |  | 3.2 | 32588172 |
+| Lucas Wang | 687 |  | 3.1 | 33223343 |
+| Sayuri Phillips | 684 |  | 3.1 | 33259347 |
+| Lisa Wu | 671 |  | 3.1 | 32830427 |
+| Adrian Noland | 652 |  | 3.0 | 32926565 |
+| Samuel Chaim Burkat | 625 |  | 3.0 | 32789955 |
+| Edward Hong | 624 |  | 3.0 | 32607464 |
+| Vedansh Vellanki | 592 |  | 2.9 | 32576398 |
+| Aijia Wang | 583 |  | 2.9 | 32782117 |
+| Jahnu Tandon Ligtenberg | 579 |  | 2.9 | 32854222 |
+| Eitan Ives | 575 |  | 2.8 | 33258158 |
+| Landon Zenn | 540 |  | 2.7 | 31969117 |
+| Hunter Xiangdong Zhou | 524 |  | 2.7 | 32652999 |
+| Jensen Smith | 501 |  | 2.6 | 32608405 |
+| Everett Federman | 474 |  | 2.6 | 33183463 |
+| Liam Liu | 439 |  | 2.5 | 33258932 |
+| Zachary Adler | 430 |  | 2.4 | 33321184 |
+| Oliver Pham | 399 |  | 2.4 | 33110074 |
+| Owen Gong | 362 |  | 2.3 | 33294890 |
+| Theo Krishna | 357 |  | 2.2 | 33088843 |
+| Owen Wright Jones | 354 |  | 2.2 | 32948724 |
+| Tucker Liebe | 330 |  | 2.2 | 33279235 |
+| Leon M Palsson | 329 |  | 2.2 | 33256818 |
+| Lia Zhao | 318 |  | 2.1 | 32674284 |
+| Aadya Malpani | 317 | 1 | 2.1 | 33148832 |
+| Rey Diperna | 312 |  | 2.1 | 33253579 |
+| Yilai Jiang | 309 |  | 2.1 | 32851947 |
+| Emma Lucia Alanis | 279 |  | 2.0 | 33202067 |
+| Anay Patel | 271 |  | 2.0 | 33200394 |
+| Advaith Thejas | 266 |  | 2.0 | 33190790 |
+| Himantika Bandaru | 264 |  | 2.0 | 32282187 |
+| Teddy Au | 247 |  | 1.9 | 33345404 |
+| Hanan Assogba | 246 |  | 1.9 | 33323735 |
+| Adelyn Kong | 245 |  | 1.9 | 32475383 |
+| Lani Kulla | 242 |  | 1.9 | 33085158 |
+| Alan Song | 231 |  | 1.9 | 33266607 |
+| Hendrix Miner | 219 |  | 1.9 | 33152818 |
+| Aashvi Rajesh | 215 |  | 1.9 | 33299823 |
+| Suri Patel | 207 |  | 1.8 | 33253567 |
+| Marcos Tabernero Chicas | 203 |  | 1.8 | 33341025 |
+| Aiden Chan | 172 |  | 1.7 | 33159390 |
+| Victoria Katz-Kaufman | 146 |  | 1.7 | 33249738 |
+| Tiyam Ayden Lahiji | 138 |  | 1.6 | 33285765 |
+| Nevin Goel | 129 |  | 1.6 | 33162376 |
+| Hanun Assogba | 126 |  | 1.6 | 33323726 |
+| Akash Vemulapally | 125 |  | 1.6 | 33211615 |
+| Andre Aras Metghalchi | 122 |  | 1.6 | 32497209 |
+| Daniel James Tan Obrien | 121 | 7 | 1.6 | 33064735 |
+| Johanna Weinert | 121 | 6,7 | 1.6 | 32907639 |
+| Maximilian Hagouel | 117 |  | 1.6 | 32832108 |
+| Aadya Sandeep Kumar | 117 |  | 1.6 | 32087379 |
+| Zhaira Cowans | 113 |  | 1.6 | 33331497 |
+| Noor Bhandari | 109 |  | 1.6 | 33302078 |
+| Niana Raghul Rajarethinam | 108 |  | 1.6 | 33240701 |
+| Ethan Momin | 106 |  | 1.6 | 33297062 |
+| Eartha Wang | 106 |  | 1.6 | 33084495 |
+| Nolan Sheng | 103 |  | 1.6 | 33288750 |
+| Max Chen |  |  | 3.5 | 0 |
+| Carabelle Duke |  |  | 3.5 | 33330235 |
+| David Hill |  |  | 3.5 | 33432701 |
+| Govindh Manavasi |  | 1,2, 0pt: 7 | 3.5 | 33257187 |
+| Skyler Crane Marks |  |  | 3.5 | 33326988 |
+| Amutha Yaazhini Muthoo |  |  | 3.5 | 33365516 |
+| Penelope Neata |  |  | 3.5 | 33380677 |
+| Xieyichen Qi |  |  | 3.5 | 33371517 |
+| Daniel Sarria |  |  | 3.5 | 33400868 |
+| Anirvin Shrikkanth |  |  | 3.5 | 33274899 |
+| Dalton Spitler |  |  | 3.5 | 33301079 |
+| Jamie Turner |  |  | 3.5 | 33355506 |
+| Mira Yang |  |  | 3.5 | 33347363 |

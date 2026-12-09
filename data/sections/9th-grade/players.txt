@@ -1,0 +1,134 @@
+| Name | Rating | Byes | Proj Pts | USCF ID |
+| --- | --- | --- | --- | --- |
+| Bryan Enming IM Lin | 2547 |  | 7.0 | 30020975 |
+| Vijay Srinivas Anandh | 2333 |  | 7.0 | 16996844 |
+| Kyle Yiwen CM Wang | 2236 |  | 7.0 | 16586700 |
+| Kushagra Bhargava | 2189 |  | 7.0 | 16956146 |
+| Nivaan Shrivastava | 2169 |  | 7.0 | 30075883 |
+| Connor Junda Wang | 2167 |  | 7.0 | 16470052 |
+| Diego Jimenez Leyva | 2163 |  | 7.0 | 30721391 |
+| Samant Robert CM Sen | 2153 |  | 7.0 | 16723842 |
+| Shriyan CM Vuyyuru | 2125 |  | 7.0 | 17035355 |
+| Suvan Baranwal | 2114 |  | 7.0 | 16673000 |
+| Austin Zhao | 2072 |  | 6.9 | 17280624 |
+| Ishaan Ikkurthi | 2066 |  | 6.9 | 30361280 |
+| Analaya Muneepeerakul | 2059 |  | 6.9 | 16128815 |
+| Evan Zeyu Qian | 2028 |  | 6.8 | 17323973 |
+| Connor Liao | 2000 |  | 6.7 | 16509733 |
+| Marco Ciacci | 1990 |  | 6.7 | 30051673 |
+| Ishaan Rajendran | 1987 |  | 6.7 | 16484910 |
+| Jesse Lee | 1973 |  | 6.6 | 16262240 |
+| Rocco Jan Degeest | 1971 |  | 6.6 | 30438419 |
+| Mark Sunagatullin | 1922 |  | 6.5 | 30683123 |
+| Jeremy K Yoon | 1920 |  | 6.5 | 16880148 |
+| Somario Blagrove | 1903 |  | 6.5 | 17118570 |
+| Sasikar Sunkavalli | 1899 |  | 6.4 | 31633061 |
+| Jonathan Tieng | 1893 |  | 6.4 | 16811454 |
+| Ahaan Alsisaria | 1888 |  | 6.4 | 31961053 |
+| Jaime Agustin Jariton | 1888 |  | 6.4 | 17292303 |
+| Bryson Wolf | 1879 |  | 6.4 | 16618274 |
+| John Moina | 1872 |  | 6.4 | 16890908 |
+| Arjun Nair | 1870 |  | 6.4 | 30708435 |
+| Anay Varma | 1862 |  | 6.3 | 16581703 |
+| Charles Ho | 1849 |  | 6.3 | 16786622 |
+| Sebastian Koh Hemlock | 1836 |  | 6.3 | 30025346 |
+| Shrehit Rajesh Dhiman | 1802 |  | 6.2 | 31724278 |
+| Aadit Mordani | 1800 |  | 6.2 | 16528576 |
+| Arjun Vadlamani | 1796 |  | 6.2 | 31185062 |
+| Bryan Andrei | 1781 |  | 6.1 | 16902491 |
+| Krish J Iyer | 1781 |  | 6.1 | 17142804 |
+| Samvik Indrakanti | 1779 |  | 6.1 | 16771001 |
+| Idan Zablocki | 1779 |  | 6.1 | 17020462 |
+| Aarush Bandreddi | 1778 |  | 6.1 | 16421685 |
+| Nirvan Sivakumar | 1774 |  | 6.1 | 30072163 |
+| Yuntao Liu | 1767 |  | 6.1 | 16731492 |
+| Anthony Tsybovsky | 1744 |  | 6.0 | 30024259 |
+| Prajwal Reddy Chintamani | 1738 |  | 6.0 | 17273428 |
+| Kenny Truong | 1735 |  | 6.0 | 32905839 |
+| Platon Kaidash | 1727 |  | 6.0 | 16638737 |
+| Jack Holder | 1722 |  | 6.0 | 30685259 |
+| Arjun Sarin Pradhan | 1716 |  | 5.9 | 16810507 |
+| Maadhav Dawda | 1701 | 1 | 5.9 | 17212452 |
+| Arsenio Bachurin | 1698 |  | 5.9 | 16790750 |
+| Srithan Ram Reddy Nallamilli | 1694 |  | 5.9 | 32323305 |
+| Micah Horowitz | 1691 |  | 5.9 | 30928367 |
+| Joshua Varughese Kuruvilla | 1676 |  | 5.8 | 16555885 |
+| Reyansh Joshi | 1672 |  | 5.8 | 31315653 |
+| Lucas Wu | 1652 |  | 5.8 | 17265963 |
+| Yotam Doron-Repa | 1645 |  | 5.8 | 16771613 |
+| Cian Pathange | 1630 |  | 5.7 | 16602057 |
+| Anthony John Mavroudis | 1628 |  | 5.7 | 16577383 |
+| Seojin Ryan Park | 1607 |  | 5.7 | 17200375 |
+| Hannah Chan | 1606 |  | 5.6 | 16857178 |
+| Anthony Chen | 1578 |  | 5.6 | 31537345 |
+| Elliott Crawford | 1577 |  | 5.6 | 16416245 |
+| Ian Lin | 1542 |  | 5.5 | 31367435 |
+| Dev Sivaganesh Nagavalli | 1535 |  | 5.5 | 31876236 |
+| Adriella Nelson | 1532 |  | 5.4 | 16892816 |
+| Youran Evan Zhao | 1528 |  | 5.4 | 16121970 |
+| Owen Morrow | 1500 |  | 5.4 | 17186475 |
+| Jacer Caraballo | 1498 |  | 5.4 | 30337414 |
+| Spencer Cappolla | 1496 |  | 5.3 | 17133665 |
+| Aahan Gupta | 1464 |  | 5.3 | 16708584 |
+| Mirudula Gopinath | 1438 |  | 5.2 | 31677872 |
+| Alvin Butler | 1437 |  | 5.2 | 30324168 |
+| Tattva Chevuri | 1423 |  | 5.1 | 31866785 |
+| Riya Dadala | 1422 |  | 5.1 | 31777503 |
+| Alain Serradet | 1414 |  | 5.1 | 31793791 |
+| Ananya Hariharan | 1407 |  | 5.1 | 30405421 |
+| Owen Zalcmann | 1371 |  | 5.0 | 30203147 |
+| Sophie Rohrs | 1339 |  | 4.9 | 16694060 |
+| Rohan Mathur | 1319 |  | 4.9 | 30833941 |
+| Danielle Yorke | 1289 |  | 4.8 | 30339435 |
+| Lucas Jang | 1287 |  | 4.8 | 17190190 |
+| Varick Mok | 1274 |  | 4.7 | 17123020 |
+| Lucas Sabater | 1269 |  | 4.7 | 31463919 |
+| Joshua Antony Aby | 1268 |  | 4.7 | 32759691 |
+| Ashwin Kush Rai | 1265 |  | 4.7 | 32757638 |
+| Mahmoud Mohamed Elsaadawy | 1262 |  | 4.7 | 33230605 |
+| Jinxin Chen | 1246 |  | 4.7 | 30826863 |
+| Ritika Nayak | 1241 |  | 4.7 | 31413793 |
+| Andrew Faustini | 1212 |  | 4.6 | 16529680 |
+| Jonas Teh | 1207 |  | 4.6 | 30654009 |
+| Dylan J Melendez | 1192 |  | 4.5 | 17140181 |
+| Spencer Axelrod | 1136 |  | 4.4 | 31669642 |
+| Matthew Valladares | 1125 |  | 4.3 | 32164546 |
+| Joshua Mathew | 1110 |  | 4.3 | 33202639 |
+| Yauheniya Birych | 1064 |  | 4.2 | 32105582 |
+| Ishmael A Guachiac Tambriz | 1053 |  | 4.1 | 17278734 |
+| Giorgio Stefan De Erbiti Ramirez | 1052 | 1 | 4.1 | 32794890 |
+| Harsha K Gounder | 1037 |  | 4.1 | 16437367 |
+| Joaquin Acosta | 1026 |  | 4.1 | 30801432 |
+| Jackson Wes Isenberg | 1000 |  | 4.0 | 30721967 |
+| Sayrus Otero | 976 |  | 3.9 | 31534896 |
+| Maysaa Patel | 964 |  | 3.9 | 31407351 |
+| Lucas Chen | 920 |  | 3.8 | 30165108 |
+| Abhinav Y Nidadavolu | 914 |  | 3.8 | 30182723 |
+| Jackson Hicks Blouet | 908 |  | 3.7 | 17090260 |
+| Aarav Kohli | 908 | 7 | 3.7 | 31792095 |
+| Jacob Beureuse | 886 |  | 3.7 | 32405613 |
+| Skyler White-Ross | 880 |  | 3.7 | 31608084 |
+| Roberto Antonio Pelayo | 859 |  | 3.6 | 30801485 |
+| Royal Puritz | 858 |  | 3.6 | 16468622 |
+| Bijan Foroughi | 842 |  | 3.6 | 30462921 |
+| Pavel Ielizarov | 789 |  | 3.4 | 16660197 |
+| Shreyashi Rajesh Dhiman | 786 |  | 3.4 | 32379923 |
+| Cash Ransom | 779 |  | 3.4 | 31300965 |
+| Samuel Josue Perez | 768 |  | 3.4 | 32751608 |
+| Asher Khanna | 727 |  | 3.3 | 31419532 |
+| Yagnaveer Chandra Marthandan | 720 |  | 3.2 | 31014567 |
+| Abhinav Karthik | 719 |  | 3.2 | 31832535 |
+| Hannah Kaminsky | 710 |  | 3.2 | 30622695 |
+| Albert Atri | 696 |  | 3.2 | 31458229 |
+| Gabriel Nanava | 587 |  | 2.9 | 32862068 |
+| Adith Murali | 443 |  | 2.5 | 32412299 |
+| Jackson Graves | 378 |  | 2.3 | 31420601 |
+| Gregory Dolguikh | 187 |  | 1.8 | 16984107 |
+| Alberto Civale | 120 |  | 1.6 | 33310962 |
+| Daniel Garcia-Chamorro |  |  | 3.5 | 33405262 |
+| Aiden L Agudelo |  |  | 3.5 | 33376649 |
+| Termir Dezinat |  |  | 3.5 | 33440039 |
+| Matias Sebastian Gonzalez |  |  | 3.5 | 33298338 |
+| Ritvika Gupta |  |  | 3.5 | 33343381 |
+| Johanna Piacentini |  |  | 3.5 | 33252777 |
+| Orion Connor Wong |  |  | 3.5 | 33290769 |

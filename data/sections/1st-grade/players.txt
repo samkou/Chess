@@ -1,0 +1,176 @@
+| Name | Rating | Byes | Proj Pts | USCF ID |
+| --- | --- | --- | --- | --- |
+| Zayn Shanmuganathan | 1484 |  | 5.3 | 31968176 |
+| Abhay Kiran Nagaraj | 1432 |  | 5.2 | 32145616 |
+| Vihaan Rahul | 1336 |  | 4.9 | 32163892 |
+| Charles X Don | 1268 |  | 4.7 | 32292892 |
+| Felix Ping | 1261 |  | 4.7 | 32783208 |
+| Haoyu Micah Lee | 1189 |  | 4.5 | 32509698 |
+| Andrew Yang | 1140 |  | 4.4 | 32253954 |
+| Wesley Yu Wang | 1112 |  | 4.3 | 32602782 |
+| Elvyn Liu | 1102 |  | 4.3 | 32584276 |
+| Saarth Karan Anand | 1022 |  | 4.1 | 32757454 |
+| Jack Carr | 1019 |  | 4.0 | 32260642 |
+| Yijin Yang | 992 |  | 4.0 | 32379467 |
+| Sahaj Samyak Jasani | 988 |  | 4.0 | 32704048 |
+| Timson Huang | 968 |  | 3.9 | 32548466 |
+| Louis Ichimura Fein | 950 |  | 3.9 | 32658642 |
+| Mohui Jiang | 934 |  | 3.8 | 32616721 |
+| Andrew Hayoon Kwon | 918 |  | 3.8 | 32854879 |
+| Rishabh Ravishankar | 914 |  | 3.8 | 31988465 |
+| Aviv Horev | 912 |  | 3.8 | 32623744 |
+| Lev Pyroh | 908 |  | 3.7 | 32489711 |
+| Ian Xie | 905 |  | 3.7 | 32439733 |
+| Oluwatobi (Tobi) Duke | 863 |  | 3.6 | 32829209 |
+| Leanne De Quinsai-Yang | 855 |  | 3.6 | 32659563 |
+| Tyler Justice | 843 |  | 3.6 | 32561273 |
+| Ayaan Karthik | 841 |  | 3.6 | 32612621 |
+| Emmett Franklin Zakutansky | 839 |  | 3.6 | 32227908 |
+| Ghrinay Srivatsa | 827 |  | 3.5 | 32918677 |
+| Viraj Aggarwal | 813 |  | 3.5 | 32655281 |
+| Avanya Kaul | 808 |  | 3.5 | 32455874 |
+| Cash Holderness | 799 |  | 3.4 | 32292698 |
+| Eva Yaman | 799 |  | 3.4 | 32656114 |
+| Yodha Punukollu | 798 |  | 3.4 | 32703803 |
+| Reagan Elizabeth Lee | 785 |  | 3.4 | 33118669 |
+| Liam Zeng | 779 |  | 3.4 | 32203968 |
+| Dylan Wu | 777 |  | 3.4 | 32899414 |
+| Ishaan Garg Bondalapati | 775 |  | 3.4 | 32591574 |
+| Bradley Lord | 770 |  | 3.4 | 32701900 |
+| Maximo Brooks | 763 |  | 3.4 | 32638445 |
+| Shivaan Goswami | 757 |  | 3.3 | 33245437 |
+| Kabir Gupta | 751 |  | 3.3 | 32837426 |
+| Jishnu Rama Datta Thammavarapu | 748 |  | 3.3 | 33206713 |
+| Luka Ivan Neata | 738 |  | 3.3 | 32949982 |
+| Cooper Englund | 723 |  | 3.2 | 32635566 |
+| Chenning Shen | 721 |  | 3.2 | 32695272 |
+| Arin Dhami | 716 |  | 3.2 | 32825931 |
+| Aarush Vamsi Dantu | 711 |  | 3.2 | 32903241 |
+| Vrishank Kotcharlakota | 708 |  | 3.2 | 32552589 |
+| Advay Aggarwal | 703 |  | 3.2 | 33300711 |
+| Xenos Vrakas | 693 |  | 3.2 | 32619435 |
+| Jordan Cetron | 685 |  | 3.1 | 32679243 |
+| Vyom Reddy Kota | 684 |  | 3.1 | 32516151 |
+| Jackson Kuo | 683 |  | 3.1 | 32664166 |
+| Maksim Kobrinsky | 682 |  | 3.1 | 32586177 |
+| Eloise Charbal | 677 |  | 3.1 | 32910058 |
+| Rafi Grossman | 663 |  | 3.1 | 32709296 |
+| Leo Alejandro Mirabal Perez | 663 |  | 3.1 | 32916059 |
+| Frances Rose James O'Daly | 660 |  | 3.1 | 32669861 |
+| Raymond Soylemez | 651 |  | 3.0 | 32654820 |
+| Remy Surman | 646 |  | 3.0 | 32705284 |
+| Nicholas Augustin Neata | 641 |  | 3.0 | 32950056 |
+| Calder Surtees | 639 |  | 3.0 | 32649725 |
+| Theo Klocke | 625 |  | 3.0 | 32654843 |
+| Raj Alexander Gawalapu | 624 |  | 3.0 | 32687206 |
+| Rian Klaus | 624 |  | 3.0 | 32604693 |
+| Ellis Junie Kim | 623 |  | 3.0 | 32598566 |
+| Arkhip Pavlov | 623 |  | 3.0 | 33218810 |
+| Aditya Venkatesh | 609 |  | 2.9 | 32701717 |
+| Wyatt McKitrick | 606 |  | 2.9 | 32505985 |
+| Ravi Shah | 602 |  | 2.9 | 32182250 |
+| Ahmet Bilge Beritan | 601 |  | 2.9 | 31960381 |
+| Xavier Hui | 600 |  | 2.9 | 33062285 |
+| Orie Gupta | 599 |  | 2.9 | 32705554 |
+| Henry Shen | 598 |  | 2.9 | 32590686 |
+| Brandon Lu | 594 |  | 2.9 | 32587525 |
+| Yoomi Mae Yoon-Winawer | 579 |  | 2.9 | 32789539 |
+| Ehika Kapat | 563 |  | 2.8 | 32523147 |
+| Massimo Quiroga | 556 |  | 2.8 | 32570018 |
+| Aadhvik Purushoth | 548 |  | 2.8 | 32420945 |
+| Eli Pildis | 545 |  | 2.8 | 32661971 |
+| Lily Myrtil | 542 |  | 2.7 | 32542850 |
+| Gunho Bae | 541 |  | 2.7 | 32864610 |
+| Drazhe Boon | 540 |  | 2.7 | 32832094 |
+| Remi Dix | 535 |  | 2.7 | 33297075 |
+| Sanvi Alur | 520 |  | 2.7 | 33159322 |
+| Hanvi Peddineni | 520 |  | 2.7 | 32552113 |
+| Charlie Henderson | 518 |  | 2.7 | 32648820 |
+| Dylan Zhang | 508 |  | 2.7 | 32443145 |
+| Finnley Yang | 503 |  | 2.6 | 32689019 |
+| Adhira Prasad | 501 |  | 2.6 | 32500232 |
+| Karthik Reddy Bolla | 494 |  | 2.6 | 33342352 |
+| Jose David Ordinola | 494 |  | 2.6 | 33288907 |
+| Alexander Anderson | 478 |  | 2.6 | 32889928 |
+| Arden N Altfest | 462 |  | 2.5 | 32894391 |
+| Oliver Izmaylov Mekhtiyev | 456 |  | 2.5 | 32635434 |
+| Sameera Jeedigunta | 455 |  | 2.5 | 32794723 |
+| Grant Ross | 448 |  | 2.5 | 33249796 |
+| Archit Upadrasta | 448 |  | 2.5 | 32314870 |
+| Will Johnson | 443 |  | 2.5 | 32575715 |
+| Aric Brihmadesam | 431 |  | 2.4 | 32843046 |
+| Lilianna Tenorio | 417 |  | 2.4 | 33068134 |
+| Jeremiah Ankoma | 408 |  | 2.4 | 33264035 |
+| Liam Maxam | 407 |  | 2.4 | 33263498 |
+| George Zheng | 405 |  | 2.4 | 32903419 |
+| Arjun Gehani | 403 |  | 2.4 | 33154549 |
+| Akilan Karthik | 403 |  | 2.4 | 33199054 |
+| Noa Patt | 400 |  | 2.4 | 32580259 |
+| Allison Patterson | 394 |  | 2.3 | 32867123 |
+| Airen Rosa | 382 |  | 2.3 | 32870079 |
+| Liana Toth | 373 |  | 2.3 | 32088783 |
+| Ezra Bodwell-Gosier | 359 |  | 2.3 | 32616431 |
+| Liam Stelmach | 353 |  | 2.2 | 32780132 |
+| Leo Ayomide Ligan | 352 |  | 2.2 | 33060977 |
+| Griffin Rapp | 348 |  | 2.2 | 32318183 |
+| Adrith Kashyap | 345 |  | 2.2 | 32825011 |
+| William R Lewis | 331 |  | 2.2 | 32638433 |
+| Sharvin Prasanna Balachander | 321 |  | 2.1 | 32356654 |
+| Oliver Kay | 320 |  | 2.1 | 33177478 |
+| Adwaith Rishi Kalal | 311 |  | 2.1 | 32526960 |
+| Azaria Williams | 297 |  | 2.1 | 33305179 |
+| Oliver Hu | 292 |  | 2.1 | 33254659 |
+| Emory Catlin | 291 |  | 2.1 | 33253583 |
+| Noa Elena Ben Hamo | 282 |  | 2.0 | 32759355 |
+| Lucas Tian | 266 |  | 2.0 | 32880532 |
+| Arya Mohajan | 262 |  | 2.0 | 33310081 |
+| Joyce Pang | 256 |  | 2.0 | 33254742 |
+| Natalie Linxi Luo | 248 |  | 1.9 | 32663049 |
+| Aiden Tsai | 241 |  | 1.9 | 33097510 |
+| Walter E Goh | 240 |  | 1.9 | 32668154 |
+| Moksha Kandoor | 239 |  | 1.9 | 32830616 |
+| Chloe Au | 237 |  | 1.9 | 33342252 |
+| Spencer Nichols | 236 |  | 1.9 | 33329709 |
+| Viyaa Sareen | 233 |  | 1.9 | 32636025 |
+| Malcolm White | 231 |  | 1.9 | 32792940 |
+| Camilla Hui | 217 |  | 1.9 | 33062260 |
+| Jordan Epstein | 215 |  | 1.9 | 32619427 |
+| Elly Ho | 196 |  | 1.8 | 32833572 |
+| Aayansh Grandhi Sharma | 190 |  | 1.8 | 32446116 |
+| Romy Segal | 187 |  | 1.8 | 32868369 |
+| Jack King Echavarria | 184 |  | 1.8 | 32704670 |
+| Kayla Wang | 165 |  | 1.7 | 33226948 |
+| Ayla Kucukdere | 157 |  | 1.7 | 32655824 |
+| Riaan Madhani | 157 |  | 1.7 | 33175764 |
+| Kingston Tan | 155 |  | 1.7 | 32691152 |
+| Rachel Palathingal | 150 |  | 1.7 | 32622767 |
+| Noah Robert Thayer-Rose | 141 |  | 1.7 | 32693291 |
+| Evelyn Hoffmeister | 118 |  | 1.6 | 33249752 |
+| Lilian Siyuan Zhang | 114 | 1 | 1.6 | 33230598 |
+| Calder La Pierre | 113 |  | 1.6 | 33088937 |
+| Anita Gosai | 110 |  | 1.6 | 32759364 |
+| Emma Valdes-Kushpil | 109 | 3,4, 0pt: 5 | 1.6 | 33220520 |
+| Alvin Xie | 106 |  | 1.6 | 32674685 |
+| Jasper Wu | 105 |  | 1.6 | 33233086 |
+| Nathan Bergin | 102 |  | 1.6 | 33171232 |
+| Evelyn Arguelles |  |  | 3.5 | 0 |
+| Kings Colson |  |  | 3.5 | 33407247 |
+| Nikolas Fournaris |  | 6, 0pt: 3 | 3.5 | 0 |
+| Kuzhalmikan Kavimani |  |  | 3.5 | 33409842 |
+| Joaquin Agote |  |  | 3.5 | 33099217 |
+| Sidney Baxter |  |  | 3.5 | 33343122 |
+| Thomas Bills |  |  | 3.5 | 33345643 |
+| Freya Coulton |  |  | 3.5 | 33316050 |
+| Nirvaan Dalli |  |  | 3.5 | 33316548 |
+| Zayden Durante |  |  | 3.5 | 33277636 |
+| Valerie Guirguis |  |  | 3.5 | 33356458 |
+| Collin Ham |  |  | 3.5 | 32752707 |
+| Jonah Lachmann |  |  | 3.5 | 33335261 |
+| Reed Lachmann |  |  | 3.5 | 33335284 |
+| Elias S. Mathew |  |  | 3.5 | 33366977 |
+| Nihaan Nimmagadda |  |  | 3.5 | 33314199 |
+| Nathan Flash Rubert |  |  | 3.5 | 33250247 |
+| Seth Segall |  |  | 3.5 | 33339617 |
+| Zohar Sirota |  |  | 3.5 | 33382419 |
+| Kavi Vora |  |  | 3.5 | 33287171 |
+| Emeri Zaldivar |  |  | 3.5 | 33325678 |

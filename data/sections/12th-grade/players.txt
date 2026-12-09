@@ -1,0 +1,85 @@
+| Name | Rating | Byes | Proj Pts | USCF ID |
+| --- | --- | --- | --- | --- |
+| Erick IM Zhao | 2540 |  | 7.0 | 15346712 |
+| Logan C FM Shafer | 2381 |  | 7.0 | 16019966 |
+| Ronen FM Wilson | 2294 |  | 7.0 | 15349011 |
+| Sunav Adhikari | 2241 |  | 7.0 | 16633636 |
+| Sritej Sai Sattaru | 2227 |  | 7.0 | 16084553 |
+| Abhiram Sai Pothuri | 2213 |  | 7.0 | 15560780 |
+| Kyle Cheung | 2198 |  | 7.0 | 15970938 |
+| Chloe WIM Gaw | 2185 |  | 7.0 | 16608942 |
+| Arav Patel | 2185 |  | 7.0 | 16590231 |
+| Sudeep Vadderaju | 2161 |  | 7.0 | 16285567 |
+| Jerry Yao | 2146 |  | 7.0 | 15860426 |
+| Advait Nair | 2133 |  | 7.0 | 15900267 |
+| John Blomer | 2108 |  | 7.0 | 30072898 |
+| Xavier Bruni | 2106 |  | 7.0 | 15840554 |
+| Abinav Dinesh | 2087 |  | 7.0 | 15791966 |
+| Justin Weicheng Zhang | 2064 |  | 6.9 | 16253356 |
+| Dominic Paragua | 2063 |  | 6.9 | 17106686 |
+| Louis Barry | 2024 |  | 6.8 | 16995547 |
+| Jolie Huang | 2019 |  | 6.8 | 15831064 |
+| Cayden Jackson | 2015 |  | 6.8 | 16100492 |
+| Aiden Teitelman | 2014 |  | 6.8 | 15429990 |
+| Nicolas Wethington | 1994 |  | 6.7 | 30294359 |
+| Neil Harit | 1973 |  | 6.6 | 31359642 |
+| Agrim Kumar | 1969 |  | 6.6 | 16383244 |
+| William Wang | 1934 |  | 6.5 | 15626781 |
+| Shu Chen | 1933 |  | 6.5 | 31124780 |
+| Harper Wallace | 1918 |  | 6.5 | 15887402 |
+| Zane Collier | 1916 |  | 6.5 | 30119849 |
+| Jayden Chan | 1910 |  | 6.5 | 30730684 |
+| Adit Zetshi | 1907 |  | 6.5 | 30264181 |
+| Noah Gillston | 1876 |  | 6.4 | 15800411 |
+| Kory Chen | 1845 |  | 6.3 | 16397422 |
+| David Shen | 1820 |  | 6.2 | 16458281 |
+| Tyler Hiroshi Horiuchi | 1797 |  | 6.2 | 16624874 |
+| Ken Wakida | 1796 |  | 6.2 | 16287282 |
+| Caden Cao | 1785 |  | 6.1 | 16108126 |
+| Adwait Nair | 1781 |  | 6.1 | 30807177 |
+| Aziz Abdijalilov | 1763 |  | 6.1 | 17044610 |
+| Tristan Lucas Squire | 1758 | 1 | 6.1 | 30317559 |
+| Everett Shupe | 1732 |  | 6.0 | 15786271 |
+| Oliver Hua | 1610 |  | 5.7 | 15558067 |
+| Milana Ward | 1599 |  | 5.6 | 16110640 |
+| Sophia Cao | 1559 |  | 5.5 | 32398018 |
+| Andy Cao | 1556 |  | 5.5 | 16064042 |
+| Leo Zamichiei | 1517 |  | 5.4 | 32015595 |
+| Josiah Sillau | 1516 |  | 5.4 | 16118652 |
+| Raymond Chen | 1482 |  | 5.3 | 32790000 |
+| Kushal Rajiv | 1454 |  | 5.2 | 31793905 |
+| Kaiden Taing | 1450 |  | 5.2 | 31278231 |
+| Cristhian Osorio | 1376 |  | 5.0 | 32080723 |
+| Paras Cherukuri | 1375 |  | 5.0 | 16422322 |
+| Ashley Onofre | 1310 |  | 4.8 | 32279028 |
+| Anikait Gollakoti | 1296 |  | 4.8 | 31765481 |
+| Ruslan Raimbekov | 1279 |  | 4.8 | 32120459 |
+| Angel Vargas | 1243 |  | 4.7 | 31457233 |
+| Kostiantyn Lapko | 1166 |  | 4.4 | 32347582 |
+| Sheldon Taylor | 1115 |  | 4.3 | 30536010 |
+| Zohirshoh Shodmonqulov | 1105 |  | 4.3 | 32209183 |
+| Serafim Ielizarov | 1060 |  | 4.2 | 16660176 |
+| David Cabrera | 1044 |  | 4.1 | 30308911 |
+| Matheo Francisco Amado | 1042 |  | 4.1 | 30801669 |
+| Matvey Alexander Herrera-Amaran | 999 |  | 4.0 | 30801545 |
+| Sophia Christina Pelayo | 979 |  | 3.9 | 30801363 |
+| Hannah Guachiac Tambriz | 968 |  | 3.9 | 16561935 |
+| Bryan Arias | 951 |  | 3.9 | 32593107 |
+| Joshua Ramos | 889 |  | 3.7 | 17291494 |
+| Noah Alves | 879 |  | 3.7 | 32071079 |
+| Bryan Ayala | 852 |  | 3.6 | 31470825 |
+| Rowan Albertini | 817 |  | 3.5 | 17277155 |
+| Jonathan Polyak | 790 |  | 3.4 | 32066518 |
+| Elisha Waisanen | 660 |  | 3.1 | 31767908 |
+| Jaccob Nicholas Porter | 593 |  | 2.9 | 31419750 |
+| David Paul Graham | 527 |  | 2.7 | 31400363 |
+| Vinh Ba Phan | 450 |  | 2.5 | 33109582 |
+| Aiden Charles Bryan | 439 |  | 2.5 | 31414649 |
+| Daniel Cabanzon | 423 |  | 2.4 | 33374885 |
+| Sebastian Burbank | 385 |  | 2.3 | 31469738 |
+| Agasthya Chadaga Pandeshwar | 380 |  | 2.3 | 32840982 |
+| Khanh Doan Vo Pham | 218 |  | 1.9 | 33104598 |
+| Miguel Flores |  |  | 3.5 | 33401524 |
+| Nelson Garcia |  |  | 3.5 | 33374850 |
+| Luke Jackson |  |  | 3.5 | 32646724 |
+| Juan Santamaria |  |  | 3.5 | 33401531 |

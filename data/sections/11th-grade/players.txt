@@ -1,0 +1,96 @@
+| Name | Rating | Byes | Proj Pts | USCF ID |
+| --- | --- | --- | --- | --- |
+| Brejesh FM Chakrabarti | 2387 |  | 7.0 | 16167206 |
+| Sebastian Suarez | 2316 |  | 7.0 | 16875347 |
+| Will Moorhouse | 2268 |  | 7.0 | 30059498 |
+| Evan Bates | 2204 |  | 7.0 | 30745116 |
+| Nate Ziegler | 2200 |  | 7.0 | 15967852 |
+| Aaron Marian | 2160 |  | 7.0 | 15799497 |
+| Bohan Wang | 2115 |  | 7.0 | 16880573 |
+| James Dove | 2094 |  | 7.0 | 30958912 |
+| Misha Raitzin | 2085 |  | 7.0 | 16170786 |
+| Yaseen Osman | 2076 |  | 6.9 | 31395087 |
+| Kai Modaresi-Beal | 2042 |  | 6.8 | 31358875 |
+| Jude Kazan | 2039 |  | 6.8 | 16350155 |
+| Thomas Holder | 2025 |  | 6.8 | 30494926 |
+| Oliver Boydell | 2005 |  | 6.7 | 15727933 |
+| Noah Carneiro | 1977 |  | 6.7 | 30268904 |
+| Hunter Choi Quirk | 1957 |  | 6.6 | 16881246 |
+| Rhyan Grennan | 1939 |  | 6.6 | 16448236 |
+| Kyle Stephen Cameron | 1934 |  | 6.5 | 16158046 |
+| John Silva | 1934 |  | 6.5 | 16691280 |
+| Caleb Landau | 1929 | 7 | 6.5 | 17091147 |
+| Milo James Kong | 1927 |  | 6.5 | 16203724 |
+| Soham Patel | 1925 |  | 6.5 | 16590246 |
+| Lilian Eshkol | 1917 |  | 6.5 | 32809394 |
+| Prajit Manivannan | 1896 |  | 6.4 | 16776803 |
+| Aliana WCM Fausto | 1894 |  | 6.4 | 16089084 |
+| Lisa Sun | 1873 |  | 6.4 | 16057292 |
+| Lyric Barai | 1864 |  | 6.4 | 16347440 |
+| Aaron Krayn | 1834 |  | 6.3 | 15908552 |
+| David Ologunleko | 1755 |  | 6.1 | 30329721 |
+| Nathanael Bredwood | 1719 |  | 6.0 | 16445503 |
+| Andres Alejandro Ravelo | 1708 |  | 5.9 | 31760284 |
+| Marco J Berdugo | 1702 |  | 5.9 | 16165551 |
+| Allan Griffin | 1679 |  | 5.8 | 31692889 |
+| Lucien Jaccon | 1668 |  | 5.8 | 16526831 |
+| Akaash Rau | 1615 |  | 5.7 | 16538222 |
+| Anthony Zhu | 1608 |  | 5.7 | 30653319 |
+| Baxter Paul Kim | 1590 |  | 5.6 | 31106431 |
+| Oliver Hiro Chung | 1587 |  | 5.6 | 16782640 |
+| Axton Boonswang | 1577 |  | 5.6 | 30036379 |
+| Jack Benjamin | 1575 |  | 5.6 | 30749011 |
+| Steven Wong McSween | 1572 |  | 5.6 | 16445628 |
+| Aayan Kapil Hetamsaria | 1562 |  | 5.5 | 30783053 |
+| Emilio Stone Coslovsky | 1561 |  | 5.5 | 15961825 |
+| Namish Mayank | 1548 |  | 5.5 | 30660963 |
+| Nicholas Beh | 1543 |  | 5.5 | 31246375 |
+| Aditeya Vijaywargi | 1534 |  | 5.5 | 16463186 |
+| Xavier Rodriguez | 1505 |  | 5.4 | 32227117 |
+| Isaac Podhoretz | 1462 |  | 5.3 | 31275604 |
+| Luis Emmanuel Gutierrez | 1459 |  | 5.2 | 32037168 |
+| Antoine M Granados | 1456 |  | 5.2 | 31815559 |
+| Dimitri Lombardo Sarantis | 1436 |  | 5.2 | 30524148 |
+| Omari Andrews | 1429 |  | 5.2 | 32085418 |
+| Junxi Lin | 1404 |  | 5.1 | 32823684 |
+| Adam Del Busto | 1383 |  | 5.0 | 16491964 |
+| Evan Bello | 1275 |  | 4.7 | 15813622 |
+| Pranika Bahl | 1260 |  | 4.7 | 30457455 |
+| Catherine Jiang | 1253 |  | 4.7 | 16293897 |
+| Rowan Liro | 1240 |  | 4.7 | 30357512 |
+| Juan Antonio Hidalgo | 1233 |  | 4.6 | 32062565 |
+| Parvati Chakrabarti | 1216 |  | 4.6 | 16255751 |
+| Samuel Brown | 1210 |  | 4.6 | 31576786 |
+| Kahla Morales | 1190 |  | 4.5 | 16117120 |
+| Derek Carrasco | 1180 |  | 4.5 | 31748063 |
+| Tajes Khanna | 1139 |  | 4.4 | 30467551 |
+| Alexander Ielizarov | 1058 |  | 4.2 | 16660182 |
+| Matias Cohen | 1013 |  | 4.0 | 31043355 |
+| Xavier Alvarez | 1007 |  | 4.0 | 31526458 |
+| Raphael Puritz | 997 |  | 4.0 | 15822515 |
+| Colton Tiansay | 956 |  | 3.9 | 15993953 |
+| Iosyf Bratslavsky | 954 |  | 3.9 | 32712413 |
+| Guillermo Tellez | 896 |  | 3.7 | 32332193 |
+| Kiefer Smith | 894 |  | 3.7 | 16948565 |
+| Victor Contreras | 874 |  | 3.7 | 31561100 |
+| Enmanuel Armenteros | 852 |  | 3.6 | 32615004 |
+| Joshua Romero-Romero | 787 |  | 3.4 | 32095118 |
+| Stephen Orendorff | 780 |  | 3.4 | 31436802 |
+| Karthik Revuluri | 772 |  | 3.4 | 31369548 |
+| JoseLuis Hernandez | 733 |  | 3.3 | 32632321 |
+| Yahli Efraim | 711 |  | 3.2 | 32193285 |
+| Derek Ascension | 688 |  | 3.1 | 32343388 |
+| Alexander Abad | 629 |  | 3.0 | 31430721 |
+| Anthony Arias Pinto | 579 |  | 2.9 | 33294710 |
+| Sebastian Sabater | 565 |  | 2.8 | 31463935 |
+| Maria Montiel | 247 |  | 1.9 | 31431325 |
+| Karoll Moreno | 111 |  | 1.6 | 32873013 |
+| Sunny Laird | 109 |  | 1.6 | 32080756 |
+| Marc Batlemento |  |  | 3.5 | 33278208 |
+| Juan Castro-Tzunux |  |  | 3.5 | 33422194 |
+| Allison Salgado |  |  | 3.5 | 33405274 |
+| Angel Castellano |  |  | 3.5 | 33374835 |
+| Dana Flores |  |  | 3.5 | 33374828 |
+| Hema Pallala |  |  | 3.5 | 33278230 |
+| Areyanna Vernet |  |  | 3.5 | 33440026 |
+| Sophia Zabala |  |  | 3.5 | 33401541 |

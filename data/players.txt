@@ -1,0 +1,238 @@
+| Name | Rating | Byes | Proj Pts | USCF ID |
+| --- | --- | --- | --- | --- |
+| Ojas Daftuar | 1918 |  | 6.1 | 31681712 |
+| Saahith Reddy Adreddy | 1836 |  | 5.9 | 32327593 |
+| Lavin Donadi | 1753 |  | 6.0 | 32003163 |
+| Muhammadsaloh Ahmadaliev | 1721 |  | 5.7 | 32459818 |
+| Bhagavat Nair | 1675 |  | 5.6 | 32495453 |
+| Austin Schnitzer | 1613 |  | 5.4 | 32336773 |
+| Zihe Zachary Zhao | 1575 |  | 5.6 | 31705698 |
+| Francis Zhou | 1564 |  | 5.3 | 31535718 |
+| Aidan Wang | 1537 |  | 5.4 | 31644872 |
+| Luke Asher Ta | 1512 |  | 5.2 | 31989874 |
+| Agastya C Srikanth | 1486 |  | 5.4 | 31877845 |
+| Liam Pham | 1475 |  | 5.2 | 32131141 |
+| Cyrus He | 1441 |  | 5.2 | 32343504 |
+| Rishi Ram Au | 1423 |  | 5.1 | 32029014 |
+| Rishabh Chanda | 1422 |  | 5.0 | 32216299 |
+| Amy Wu | 1418 |  | 5.2 | 31998524 |
+| Maddox Kretschman | 1416 |  | 4.7 | 32295068 |
+| Aiden Yan | 1407 |  | 5.1 | 32795487 |
+| Joshua Mathews George | 1401 |  | 4.7 | 32545514 |
+| Aadheeshwar Arun Shanmugam | 1389 |  | 5.4 | 31865655 |
+| Fumikazu Abe | 1378 |  | 5.1 | 32227682 |
+| Yuvan Choudhury | 1369 |  | 5.2 | 32062495 |
+| Rishaan Negi | 1368 |  | 5.2 | 32444942 |
+| Kenneth Mukun Ding | 1364 |  | 5.3 | 32028227 |
+| Aurora Golovicher | 1363 |  | 4.9 | 31902031 |
+| Benjamin Robert Frye | 1345 |  | 4.9 | 32071232 |
+| Aiden Zheng | 1315 |  | 4.7 | 32053949 |
+| Andrew Sirya | 1306 |  | 4.8 | 32449466 |
+| Levi Grossberg | 1295 |  | 4.7 | 32295012 |
+| Ren Hirayama | 1287 |  | 4.8 | 32132781 |
+| Leon Wu | 1284 |  | 4.7 | 32258901 |
+| Isaac Xiong | 1269 |  | 4.9 | 32231914 |
+| Miles Schill | 1266 |  | 4.5 | 32176953 |
+| Zishun Zhong | 1259 |  | 4.6 | 32060156 |
+| Quinn Yu | 1258 |  | 5.1 | 32667897 |
+| Theodore Wang | 1245 |  | 4.6 | 32142110 |
+| Oliver Zhang | 1233 |  | 4.2 | 32268546 |
+| Karthikeya Pasupuleti | 1228 |  | 4.7 | 31540791 |
+| Joseph Aghdashi | 1226 |  | 4.5 | 32234527 |
+| Theodore Chan | 1226 |  | 4.6 | 31975167 |
+| Venpa Ram Kumar | 1224 |  | 4.6 | 32099550 |
+| Eli Yuezhi Gu | 1222 |  | 4.6 | 31894614 |
+| Luca Falk | 1221 |  | 4.7 | 32154042 |
+| Risheek Reddy Palle | 1213 |  | 4.8 | 32032305 |
+| Arie Roma | 1212 |  | 4.5 | 33190578 |
+| Jasvik Vasireddy | 1211 |  | 4.5 | 32780598 |
+| Melody Zeng | 1207 |  | 4.3 | 32137289 |
+| Sean Stuart | 1199 |  | 4.5 | 32172683 |
+| Leo Li | 1195 |  | 4.3 | 32363975 |
+| Joshua Krishtul | 1181 |  | 4.4 | 31885272 |
+| Chian-Mu Zheng | 1180 |  | 4.7 | 32452434 |
+| William Qian | 1161 |  | 4.4 | 32111098 |
+| Eddy Y. Wang | 1159 |  | 4.6 | 31984702 |
+| Kiara Lakhani | 1158 |  | 4.4 | 31970705 |
+| Maya Karthik | 1146 |  | 4.3 | 31916270 |
+| Shivangi Ghosh | 1144 |  | 4.4 | 31533088 |
+| Isla Miner | 1140 |  | 4.0 | 32086803 |
+| Max Li | 1129 |  | 4.9 | 31822933 |
+| Wyatt Lawson | 1125 |  | 4.4 | 32366341 |
+| Nicolai Dong | 1123 |  | 4.2 | 32067027 |
+| Lucas Yuan Flores | 1107 |  | 4.2 | 32320847 |
+| Theo Shao | 1098 |  | 4.2 | 32116666 |
+| Rihaan Joshi Choudhury | 1093 |  | 4.2 | 32116347 |
+| Tanner Charles Samant | 1089 |  | 4.2 | 31854749 |
+| Jacob Hoelscher | 1074 |  | 4.0 | 31951605 |
+| Abhinav Sharma | 1069 |  | 4.9 | 32554963 |
+| Devin Swan | 1069 |  | 4.2 | 32103733 |
+| Deethya R Sankar | 1068 |  | 4.4 | 31992260 |
+| Greyson Chaeho Eun | 1062 | 6 | 3.8 | 33125954 |
+| Ramona Petrus | 1057 |  | 4.1 | 32615426 |
+| Eli Delbridge | 1045 |  | 4.1 | 32530365 |
+| Rahul Theepan | 1042 |  | 4.1 | 31778961 |
+| Takashi M Iizumi | 1033 |  | 4.1 | 32468272 |
+| James Courter | 1028 |  | 4.1 | 32825866 |
+| Levi Merkel | 1026 |  | 4.3 | 31443903 |
+| Evelyn Li | 1022 |  | 3.9 | 32572208 |
+| Logan Zhou | 1019 |  | 3.8 | 32148827 |
+| Liyana Dar | 1015 |  | 4.1 | 32497984 |
+| Stella Wang | 1009 |  | 3.9 | 32289309 |
+| Antharya Akarsh | 1002 |  | 4.1 | 32536303 |
+| Lorraine He | 990 |  | 3.8 | 32343545 |
+| Jacob Audett | 983 |  | 3.8 | 32295038 |
+| Harman Gupta | 976 |  | 3.8 | 31976532 |
+| Tren Temim-Conley | 972 |  | 4.6 | 31381773 |
+| Jishan Samuel Lin | 970 |  | 3.8 | 32540331 |
+| Mac Frantzis | 959 |  | 3.7 | 32596345 |
+| Mason Wang | 949 |  | 3.4 | 31687993 |
+| Arjun Arun | 939 |  | 3.7 | 32525028 |
+| Troy Weng | 931 |  | 3.7 | 32318802 |
+| Jason Ham | 922 |  | 3.8 | 32241663 |
+| Aahan Patel | 922 |  | 3.7 | 31432219 |
+| Henry Adelman | 918 |  | 3.5 | 32096391 |
+| Akhil Moravapalle | 910 |  | 3.7 | 32323475 |
+| Sean Zhang | 910 |  | 3.7 | 32170042 |
+| Myron Bizhko | 907 |  | 3.8 | 32384902 |
+| Zachary Hernandez | 903 |  | 3.8 | 32572316 |
+| Micah Mao | 903 |  | 3.7 | 32821956 |
+| Micah Samuel Salinas | 895 |  | 3.8 | 31446422 |
+| Ethan Qiao | 894 |  | 3.8 | 32480950 |
+| Riyaa Nandagopal | 883 |  | 3.8 | 31421838 |
+| Massimo Vietri | 882 |  | 3.3 | 32454667 |
+| Albert Song | 873 |  | 3.8 | 32556761 |
+| Parker Chen | 867 |  | 3.7 | 32612996 |
+| Kanysh Sharda | 854 |  | 3.3 | 32244063 |
+| Mihir S Vasant | 851 |  | 3.9 | 32846883 |
+| Gabriel Joshua Benami | 849 |  | 4.0 | 32846907 |
+| Reika Konuma | 847 |  | 3.7 | 32467240 |
+| Lincoln Laconi | 843 |  | 3.7 | 32561280 |
+| Viraj Badole | 842 |  | 3.3 | 32546714 |
+| Leo Mindel Rubinstein | 842 |  | 3.5 | 32392959 |
+| Mackenzie Jahan | 837 |  | 3.6 | 32041657 |
+| Apollo Loh | 825 |  | 3.4 | 32093948 |
+| Nathaniel Isaac Benami | 821 |  | 3.8 | 32846928 |
+| Thiya Vijayankani | 819 |  | 3.2 | 32787262 |
+| Everlynn Zou | 816 |  | 3.9 | 32148188 |
+| Ilan Ram Kumar | 815 |  | 3.4 | 32099549 |
+| Kai Kessler | 813 |  | 3.3 | 32163414 |
+| Jamie Brooke Wang | 801 |  | 3.2 | 32264311 |
+| Bryson Lynch | 798 |  | 3.3 | 32627507 |
+| Adam Atwa | 792 |  | 3.7 | 32468363 |
+| Bradd A Mackey | 789 |  | 3.3 | 31962720 |
+| Tal Donaghy | 785 |  | 3.7 | 32145746 |
+| Tomo Shapovalov | 777 |  | 3.3 | 32120501 |
+| Navia Patel | 776 |  | 4.0 | 32927194 |
+| Brayden Kocaoglu | 773 |  | 3.7 | 32097137 |
+| Santiago McMillen | 768 |  | 3.3 | 31443899 |
+| Zachary Vincent Orenstein | 763 | 0pt: 7 | 2.8 | 32750328 |
+| Cyrus Giuliano | 749 |  | 3.3 | 32223823 |
+| Kiaan Kadambi | 749 |  | 3.2 | 32537073 |
+| Benjamin Dukhon | 748 |  | 3.3 | 32336488 |
+| Jonah Vann | 744 |  | 3.2 | 32273899 |
+| Miyuki Phillips | 741 |  | 3.3 | 32023555 |
+| Benjamin Cohen | 734 |  | 3.3 | 32585178 |
+| Teodoro Lagos | 727 |  | 3.7 | 32377443 |
+| Avyaan Raina | 726 |  | 3.3 | 32427026 |
+| Abhimanyu Meka | 725 |  | 3.3 | 32529671 |
+| Astrid Bonnier | 724 |  | 3.7 | 32456375 |
+| Simone Dukhon | 720 |  | 3.3 | 32336475 |
+| Rou-Shiuan Wu | 715 |  | 3.3 | 32638390 |
+| Rafael Williams Boquin | 710 |  | 3.2 | 32629257 |
+| Miles Chen | 696 |  | 3.1 | 32622336 |
+| Lev Lyndon Were | 688 |  | 3.7 | 32093536 |
+| Oliver Betteridge | 684 |  | 2.8 | 32122479 |
+| Theodore Zhao | 670 |  | 3.7 | 32116918 |
+| Teddy Gu | 666 |  | 3.3 | 32125308 |
+| Reuben Iype Mathew | 661 |  | 3.1 | 32012814 |
+| Hudson Paul Durieux | 653 |  | 3.1 | 31806457 |
+| Neo Hui | 653 |  | 2.8 | 33115897 |
+| Ryan Xu | 644 |  | 3.1 | 32012165 |
+| Henrik Dashyan | 639 |  | 3.0 | 32850795 |
+| Benjamin Lucas Koumchatzky | 636 |  | 3.0 | 32094037 |
+| Shengyuan Zhao | 632 |  | 3.0 | 32080494 |
+| Camilo Cardona | 631 |  | 3.2 | 33246191 |
+| William Katopodis Wohlmuth | 630 | 1 | 2.9 | 32399626 |
+| Yeshas Reddy Gundla | 629 |  | 2.9 | 32557524 |
+| Darian Xerxes Handjani | 623 |  | 3.0 | 32658261 |
+| Levon Gazarian | 615 |  | 2.9 | 32040135 |
+| Emma Golovatch | 599 |  | 3.2 | 32485258 |
+| Shaurya Chauhan | 596 |  | 3.3 | 32087758 |
+| Paloma Sofia Sola | 583 |  | 3.3 | 32024205 |
+| Kabir Gosalia | 581 |  | 2.6 | 32150265 |
+| Wells H Twiss | 577 |  | 2.8 | 32752176 |
+| Nicéphore Suter Joëssel | 574 |  | 3.0 | 33047830 |
+| Vihaan Mathur | 572 |  | 2.8 | 32924200 |
+| Sebastian Mehtani | 567 |  | 2.5 | 32909827 |
+| Aidan Jagannath | 564 |  | 2.4 | 32100986 |
+| Luke Fonger | 562 |  | 2.8 | 32789203 |
+| Riyansh Koilada | 561 |  | 2.8 | 32567585 |
+| Vedha Rajagopalan | 556 |  | 2.8 | 32522973 |
+| Aria Kurian | 526 |  | 2.8 | 32921844 |
+| Angel Torres | 524 |  | 2.7 | 33238116 |
+| Sidh Kurudi | 516 |  | 2.9 | 32112818 |
+| Jeffrey Sihan Zhu | 516 |  | 2.6 | 32183320 |
+| Samuel Hagouel | 512 |  | 2.7 | 32153817 |
+| Siddharth Ramanathan | 494 |  | 2.9 | 32901879 |
+| Itai Hayes-Schatz | 488 |  | 2.6 | 32405717 |
+| Matthew Cordova | 484 |  | 2.9 | 32610617 |
+| Ethan Ti Nguyen | 478 |  | 2.5 | 32561710 |
+| Kreesha Karthigeyan | 475 |  | 2.3 | 33187613 |
+| Abhay Ram Ganti | 465 |  | 2.5 | 33130229 |
+| Christian Mann | 460 |  | 2.4 | 32664181 |
+| Theo Marks | 458 |  | 2.4 | 32600064 |
+| Sky Waylon Weisenthal | 458 |  | 2.5 | 32802363 |
+| Jay Hemphill | 452 |  | 2.4 | 32807693 |
+| Arthur Denis Depardieu | 433 |  | 2.7 | 32410942 |
+| Jameson Ellis | 419 |  | 2.3 | 32584893 |
+| Myla Walavalkar | 417 |  | 2.7 | 32661177 |
+| William Wang | 403 |  | 2.3 | 32582851 |
+| Theodore Lodes | 394 |  | 2.2 | 32610511 |
+| Sam Hawkins | 362 |  | 2.4 | 32394326 |
+| Phoenix Venkatraman | 354 |  | 2.0 | 32600058 |
+| Adhvika Arunkumar | 344 |  | 2.1 | 32864724 |
+| Liam Tabernero Chicas | 341 |  | 2.8 | 32201669 |
+| Aarav Kandi | 336 |  | 1.9 | 31549466 |
+| Marina Patchen | 334 |  | 2.1 | 32840707 |
+| Alvin Yuan | 325 |  | 2.6 | 32697102 |
+| Benny Olson | 324 |  | 2.1 | 32239481 |
+| Ryan Eli Sahba | 296 |  | 2.0 | 33064208 |
+| Solomon Park | 289 |  | 2.3 | 32028788 |
+| Ryan Joseph Fonnett | 288 |  | 2.0 | 32252086 |
+| Lorenzo Gonzales-Rodriguez | 274 |  | 1.9 | 32412123 |
+| Felix Olson | 271 |  | 1.9 | 32239498 |
+| Ivo Palikovic Lubin | 259 |  | 1.9 | 32339025 |
+| Cate Black | 253 |  | 1.9 | 32383572 |
+| Yang Hong | 253 |  | 1.8 | 32890408 |
+| Cayden Khasis | 231 |  | 1.8 | 32545556 |
+| Maximiliano De Andrade | 208 |  | 1.9 | 32443316 |
+| Michael Hill | 194 |  | 1.8 | 32667377 |
+| Nora Williams | 176 |  | 1.8 | 33266763 |
+| Claire Li | 172 |  | 1.8 | 32948195 |
+| Eden Michaela Ben Hamo | 169 |  | 1.8 | 32759343 |
+| Amir Mahtani | 137 |  | 1.8 | 32384120 |
+| Veronica Page-Khasanova | 126 |  | 1.8 | 32628750 |
+| Parin Vemana | 115 |  | 1.8 | 32652266 |
+| Eva Gutierrez Maruani | 114 |  | 1.8 | 32911635 |
+| Brennan Larkins | 114 |  | 1.8 | 32429979 |
+| Richard Fernandez | 107 |  | 2.1 | 33362407 |
+| Isabella Fonnett |  |  | 1.6 | 0 |
+| May Dorough |  |  | 1.8 | 33268651 |
+| Benjamin Hoke |  |  | 1.8 | 33328478 |
+| Aspen Howard |  |  | 1.8 | 33349548 |
+| Julian Joiner |  |  | 1.8 | 33341370 |
+| Nila Karthik |  |  | 1.8 | 33288407 |
+| Kaden Robert King |  |  | 1.8 | 33356136 |
+| Luca Nader-Facello |  |  | 1.8 | 33214851 |
+| Samarth Rao |  |  | 1.7 | 33279005 |
+| Liana Valencia Rivera |  |  | 1.8 | 33076408 |
+| Venture Sky Sparkman |  |  | 1.9 | 33254968 |
+| Milan SriGanesh |  |  | 1.8 | 33343413 |
+| Lola Talipova |  |  | 1.9 | 33373614 |
+| Victor Matos | 323 |  | 2.2 | 32943503 |
+| Victor Ernesto Perez Blanco | 244 |  | 1.9 | 32886538 |
+| Jeremy L Palacios | 239 |  | 1.9 | 33078591 |
+| Andres Savinon | 176 |  | 1.8 | 32334645 |
+| Luke Del Sol | 128 |  | 1.6 | 32086668 |
+| Aval Allongo | 120 |  | 1.6 | 32333915 |

@@ -1,0 +1,40 @@
+{
+  "event": "2nd Grade",
+  "source": "last-year.csv",
+  "players": 47,
+  "realSd": 1.19,
+  "modelSd": 0.93,
+  "ratio": 1.28,
+  "bands": [
+    {
+      "band": "0-399",
+      "n": 5,
+      "realSd": 0.5
+    },
+    {
+      "band": "400-699",
+      "n": 12,
+      "realSd": 0.75
+    },
+    {
+      "band": "700-999",
+      "n": 11,
+      "realSd": 0.78
+    },
+    {
+      "band": "1000-1299",
+      "n": 9,
+      "realSd": 1
+    },
+    {
+      "band": "1300-1499",
+      "n": 6,
+      "realSd": 0.92
+    },
+    {
+      "band": "1500+",
+      "n": 4,
+      "realSd": 0.48
+    }
+  ]
+}
