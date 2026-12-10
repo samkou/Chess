@@ -67,14 +67,6 @@ async function init() {
   const bin = atob(DATA.scoresB64);
   SC = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) SC[i] = bin.charCodeAt(i);
-  LIVE16 = null;
-  if (DATA.roundsB64) {
-    const raw = atob(DATA.roundsB64);
-    const buf = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) buf[i] = raw.charCodeAt(i);
-    LIVE16 = new Uint16Array(buf.buffer);
-  }
-
   // every opponent pair with a chance of 0.2% or more, for the compare tool
   pairMap = new Map();
   for (const p of P) {
@@ -590,141 +582,723 @@ function renderTeams() {
 }
 
 /* ------------------------------------------------------------------- live */
-// Enter the results that are already known. The app keeps only the simulated
-// tournaments that agree with them, so every number becomes a live forecast.
-const LIVE_CODE = { 0: '·', 1: 'L', 2: 'D', 3: 'W' };
+// The real event. Boards and results of each round are saved on the site
+// server, so every phone sees the same event. After each round the app plays
+// the rest of the tournament again from the real standings.
+const LIVE = {
+  key: gradeSlug() || '2nd-grade',
+  rounds: {},
+  updated: 0,
+  round: 1,
+  remote: 'loading',
+  loaded: false,
+  sim: null,
+  cfg: null,
+  state: null,
+  runs: 1500,
+  progress: 0,
+  busy: false,
+  parsed: null,
+  find: '',
+};
+let PID_MAP = null;
+let NAME_MAP = null;
+const pidOf = (i) => (P[i].uscf && P[i].uscf !== '0' ? 'u' + P[i].uscf : 'n' + norm(P[i].name));
+const roundOf = (r) => (LIVE.rounds[r] && LIVE.rounds[r].boards) || [];
 
 function initLive() {
-  const sel = $('#live-round');
-  if (!LIVE16) {
-    $('#live-entry').innerHTML = `<h2>Live results</h2>
-      <p class="hint" style="margin-top:-6px">Live mode uses the round-by-round results of every run, and only the
-      2nd grade page stores them. Open the 2nd grade page to use it.</p>`;
-    $('#live-out').classList.add('hidden');
-    return;
-  }
-  sel.innerHTML = Array.from({ length: DATA.meta.rounds }, (_, r) => `<option value="${r + 1}">Round ${r + 1}</option>`).join('');
-  sel.addEventListener('change', () => { state.liveRound = Number(sel.value); renderLiveList(); });
-  $('#live-search').addEventListener('input', renderLiveList);
-  $('#live-clear').addEventListener('click', () => {
-    state.live.clear(); renderLiveList(); renderLiveOut();
-  });
-  $('#live-players').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-live]');
+  PID_MAP = new Map();
+  NAME_MAP = new Map();
+  for (let i = 0; i < N; i++) { PID_MAP.set(pidOf(i), i); NAME_MAP.set(norm(P[i].name), i); }
+
+  $('#live-rounds').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lround]');
     if (!b) return;
-    const key = b.dataset.live;
-    const v = (state.live.get(key) || 0) + 1;
-    if (v > 3) state.live.delete(key); else state.live.set(key, v);
-    renderLiveList(); renderLiveOut();
+    LIVE.round = Number(b.dataset.lround);
+    LIVE.pinned = true;
+    LIVE.parsed = null;
+    $('#live-paste').value = '';
+    $('#live-parse-out').innerHTML = '';
+    $('#live-save').disabled = true;
+    renderLiveEntry();
   });
-  renderLiveList();
-  renderLiveOut();
+  $('#live-check').addEventListener('click', previewParse);
+  $('#live-save').addEventListener('click', commitParse);
+  $('#live-clear').addEventListener('click', () => clearRound(LIVE.round));
+  $('#live-boards').addEventListener('change', onBoardEdit);
+  $('#live-boards').addEventListener('click', onBoardRemove);
+  $('#live-out').addEventListener('input', (e) => {
+    if (e.target.id !== 'live-find') return;
+    LIVE.find = e.target.value;
+    renderLiveOut();
+  });
+
+  refreshLive();
+  setInterval(() => { if (document.visibilityState === 'visible') refreshLive(); }, 6000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshLive(); });
 }
 
-function renderLiveList() {
-  const q = norm($('#live-search').value);
-  const has = (p) => [...state.live.keys()].some((k) => k.startsWith(p.i + ':'));
-  let rows = P.filter((p) => !q || norm(p.name).includes(q));
-  rows.sort((a, b) => (has(b) ? 1 : 0) - (has(a) ? 1 : 0) || b.rating - a.rating);
-  rows = rows.slice(0, 40);
-  if (!rows.length) { $('#live-players').innerHTML = `<p class="empty">No player found.</p>`; return; }
-  $('#live-players').innerHTML = rows.map((p) => {
-    const chips = Array.from({ length: DATA.meta.rounds }, (_, r) => {
-      const k = `${p.i}:${r + 1}`;
-      const v = state.live.get(k) || 0;
-      return `<button class="chip-res c${v}" data-live="${k}" title="Round ${r + 1}: click to change the result">${LIVE_CODE[v]}</button>`;
-    }).join('');
-    return `<div class="live-row">
-      <span class="nm">${esc(p.name)}</span>
-      <span class="rt">${p.estimated ? '≈' : ''}${p.rating}</span>
-      <span class="chips-res">${chips}</span>
-    </div>`;
+async function fetchLive() {
+  try {
+    const r = await fetch(`api/live?g=${encodeURIComponent(LIVE.key)}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    LIVE.remote = 'ok';
+    return j;
+  } catch (err) {
+    LIVE.remote = 'local';
+    try {
+      const raw = localStorage.getItem('swiss2.live.' + LIVE.key);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* no local copy */ }
+    return { rounds: {}, updated: 0 };
+  }
+}
+
+async function refreshLive() {
+  if (LIVE.busy) return;
+  LIVE.busy = true;
+  const j = await fetchLive();
+  LIVE.busy = false;
+  const changed = !LIVE.loaded || j.updated !== LIVE.updated;
+  LIVE.loaded = true;
+  if (!changed) { renderStatus(); return; }
+  LIVE.rounds = j.rounds || {};
+  LIVE.updated = j.updated || 0;
+  pickRound();
+  renderLiveEntry();
+  rebuildLive();
+}
+
+function pickRound() {
+  if (LIVE.pinned) return;
+  let last = 0;
+  for (const k of Object.keys(LIVE.rounds)) if (roundOf(Number(k)).length) last = Math.max(last, Number(k));
+  LIVE.round = Math.min(DATA.meta.rounds, last + 1);
+}
+
+async function postRound(r, boards) {
+  LIVE.rounds[r] = { boards, t: Date.now() };
+  LIVE.updated = Date.now();
+  try { localStorage.setItem('swiss2.live.' + LIVE.key, JSON.stringify({ rounds: LIVE.rounds, updated: LIVE.updated })); } catch (e) { /* full */ }
+  try {
+    const res = await fetch(`api/live?g=${encodeURIComponent(LIVE.key)}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ round: r, boards }),
+    });
+    if (!res.ok) throw new Error('http ' + res.status);
+    LIVE.remote = 'ok';
+  } catch (e) {
+    LIVE.remote = 'local';
+  }
+  renderLiveEntry();
+  rebuildLive();
+}
+
+async function clearRound(r) {
+  if (!roundOf(r).length) return;
+  if (!confirm(`Remove every board and result of round ${r}?`)) return;
+  LIVE.rounds[r] = { boards: [], t: Date.now() };
+  LIVE.updated = Date.now();
+  try { localStorage.setItem('swiss2.live.' + LIVE.key, JSON.stringify({ rounds: LIVE.rounds, updated: LIVE.updated })); } catch (e) { /* full */ }
+  try {
+    const res = await fetch(`api/live?g=${encodeURIComponent(LIVE.key)}&round=${r}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('http ' + res.status);
+    LIVE.remote = 'ok';
+  } catch (e) {
+    LIVE.remote = 'local';
+  }
+  renderLiveEntry();
+  rebuildLive();
+}
+
+/* ------------------------------------------------------- entry of a round */
+function renderRoundTabs() {
+  $('#live-rounds').innerHTML = Array.from({ length: DATA.meta.rounds }, (_, k) => {
+    const r = k + 1;
+    const n = roundOf(r).filter((b) => b.kind === 'game').length;
+    return `<button class="rtab${r === LIVE.round ? ' on' : ''}${n ? ' done' : ''}" data-lround="${r}">
+      <span>Round ${r}</span><i>${n ? n : ''}</i></button>`;
   }).join('');
 }
 
-function matchingSims() {
-  const need = [...state.live.entries()].map(([k, v]) => {
-    const [i, r] = k.split(':').map(Number);
-    return { i, r, v };
-  });
-  const out = [];
-  for (let s = 0; s < DSIMS; s++) {
-    let ok = true;
-    for (const q of need) {
-      if (((LIVE16[s * N + q.i] >> (2 * (q.r - 1))) & 3) !== q.v) { ok = false; break; }
-    }
-    if (ok) out.push(s);
+function renderStatus() {
+  const el = $('#live-status');
+  if (!el) return;
+  const games = Object.keys(LIVE.rounds).reduce((a, k) => a + roundOf(Number(k)).filter((b) => b.kind === 'game').length, 0);
+  const when = LIVE.updated ? new Date(LIVE.updated).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '—';
+  const badge = LIVE.remote === 'ok'
+    ? '<span class="sync ok" title="Saved on the site server. Every phone shows these results.">shared live</span>'
+    : LIVE.remote === 'local'
+      ? '<span class="sync warn" title="The server could not be reached. These results stay in this browser.">this browser only</span>'
+      : '<span class="sync">checking…</span>';
+  el.innerHTML = `${badge}
+    <span class="chip"><b>${games}</b> boards saved</span>
+    <span class="chip">last change <b>${when}</b></span>
+    <span class="chip">${LIVE.sim ? `<b>${LIVE.sim.runs.toLocaleString()}</b> runs from this position` : (LIVE.progress > 0 ? `simulating ${Math.round(LIVE.progress * 100)}%` : 'no simulation yet')}</span>`;
+}
+
+function renderLiveEntry() {
+  renderRoundTabs();
+  renderStatus();
+  renderBoards();
+}
+
+function boardResult(b, i) {
+  if (i == null) return null;
+  if (b.kind === 'game') return b.w === pidOf(i) ? b.res : 1 - b.res;
+  if (b.w === pidOf(i)) return b.kind === 'out' ? 0 : b.res;
+  return null;
+}
+
+function renderBoards() {
+  const r = LIVE.round;
+  const list = roundOf(r);
+  const games = list.filter((b) => b.kind === 'game').length;
+  $('#live-count').textContent = list.length ? `· ${games} board${games === 1 ? '' : 's'}` : '· none yet';
+  if (!list.length) {
+    $('#live-boards').innerHTML = `<p class="hint">No results for round ${r} yet. Paste them on the left, or add a line
+      <code>Doe, Jane ; Smith, John ; 1-0</code>.</p>`;
+    return;
   }
-  return out;
+  const rows = list.map((b, k) => {
+    const wi = PID_MAP.get(b.w);
+    if (wi == null) return '';
+    if (b.kind === 'game') {
+      const bi = PID_MAP.get(b.b);
+      if (bi == null) return '';
+      return `<div class="lv-row">
+        <span class="lv-idx muted">${k + 1}</span>
+        <span class="lv-p"><span class="cl w"></span>${esc(P[wi].name)}</span>
+        <span class="lv-p"><span class="cl b"></span>${esc(P[bi].name)}</span>
+        <select class="lv-res" data-board="${k}">
+          <option value="1"${b.res === 1 ? ' selected' : ''}>1-0</option>
+          <option value="0.5"${b.res === 0.5 ? ' selected' : ''}>½-½</option>
+          <option value="0"${b.res === 0 ? ' selected' : ''}>0-1</option>
+        </select>
+        <button class="x-btn" data-drop="${k}" title="Remove this board">✕</button>
+      </div>`;
+    }
+    return `<div class="lv-row lv-bye">
+      <span class="lv-idx muted">${k + 1}</span>
+      <span class="lv-p">${esc(P[wi].name)}</span>
+      <span class="lv-p muted">${b.kind === 'out' ? 'withdrawn' : 'no game'}</span>
+      <select class="lv-res" data-board="${k}">
+        <option value="1"${b.kind === 'bye' && b.res === 1 ? ' selected' : ''}>bye 1</option>
+        <option value="0.5"${b.kind === 'bye' && b.res === 0.5 ? ' selected' : ''}>bye ½</option>
+        <option value="0"${b.kind === 'bye' && b.res === 0 ? ' selected' : ''}>bye 0</option>
+        <option value="out"${b.kind === 'out' ? ' selected' : ''}>withdrawn</option>
+      </select>
+      <button class="x-btn" data-drop="${k}" title="Remove this line">✕</button>
+    </div>`;
+  }).join('');
+  const unpaired = N - new Set(list.filter((b) => b.kind === 'game').flatMap((b) => [b.w, b.b])).size;
+  $('#live-boards').innerHTML = `<div class="lv-head"><span></span><span>White</span><span>Black</span><span class="num">Result</span><span></span></div>
+    <div class="lv-scroll">${rows || '<p class="hint">Nothing to show.</p>'}</div>
+    ${games && unpaired > 0 ? `<p class="hint">${unpaired} player${unpaired === 1 ? '' : 's'} without a game in this round.</p>` : ''}`;
+}
+
+function onBoardEdit(e) {
+  const sel = e.target.closest('select[data-board]');
+  if (!sel) return;
+  const r = LIVE.round;
+  const list = roundOf(r).slice();
+  const k = Number(sel.dataset.board);
+  const b = list[k];
+  if (!b) return;
+  if (sel.value === 'out') { list[k] = { w: b.w, b: null, res: 0, kind: 'out' }; }
+  else if (b.kind === 'game') { list[k] = { ...b, res: Number(sel.value) }; }
+  else { list[k] = { w: b.w, b: null, res: Number(sel.value), kind: 'bye' }; }
+  postRound(r, list);
+}
+
+function onBoardRemove(e) {
+  const btn = e.target.closest('[data-drop]');
+  if (!btn) return;
+  const r = LIVE.round;
+  const list = roundOf(r).slice();
+  list.splice(Number(btn.dataset.drop), 1);
+  postRound(r, list);
+}
+
+/* ----------------------------------------------------------- paste parser */
+function cleanName(raw) {
+  return String(raw)
+    .replace(/^\s*(?:board\s*)?\d+\s*[.):-]?\s+/i, '')
+    .replace(/\((?:uscf\s*)?\d+\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function whiteResult(s) {
+  const t = String(s).trim().toLowerCase().replace(/\s+/g, '');
+  if (['1-0', '1–0', '1:0'].includes(t)) return 1;
+  if (['0-1', '0–1', '0:1'].includes(t)) return 0;
+  if (['1/2-1/2', '½-½', '½–½', '.5-.5', '0.5-0.5'].includes(t)) return 0.5;
+  if (['1', 'w', 'win', '+'].includes(t)) return 1;
+  if (['0', 'l', 'loss', '-'].includes(t)) return 0;
+  if (['½', '.5', '0.5', '=', 'd', 'draw'].includes(t)) return 0.5;
+  if (['out', 'wd', 'wtd', 'withdrew', 'withdrawn'].includes(t)) return -1;
+  return null;
+}
+
+function matchPlayer(raw) {
+  const s = cleanName(raw);
+  if (!s) return { err: 'empty name' };
+  if (/^\d{6,8}$/.test(s)) {
+    const i = PID_MAP.get('u' + s);
+    return i == null ? { err: `no player with US Chess id ${s}` } : { i };
+  }
+  const n = norm(s);
+  if (!n) return { err: 'empty name' };
+  const direct = NAME_MAP.get(n);
+  if (direct != null) return { i: direct };
+  // a partly typed name: one player must contain it in the exact order
+  const hits = [];
+  for (const [key, i] of NAME_MAP) if (key.includes(n)) hits.push(i);
+  if (hits.length === 1) return { i: hits[0] };
+  if (hits.length > 1) return { err: `${hits.length} players match “${s}”` };
+  return { err: `no player found for “${s}”` };
+}
+
+const BYE_WORD = /^(bye|full\s*bye|half\s*bye|h\.?\s*bye|unpaired)$/i;
+
+function parseRound(text) {
+  const boards = [], bad = [];
+  const used = new Map();
+  for (const rawLine of String(text).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line[0] === '#') continue;
+    let w = '', b = '', res = null;
+    let parts = line.split(/\s*[;\t|]\s*/).filter((x) => x !== '');
+    if (parts.length === 3) {
+      [w, b, res] = parts;
+    } else if (parts.length === 2 && /^(1|0|½|\.5|0\.5|w|l|d|=|out|wd)$/i.test(parts[1].trim())) {
+      w = parts[0]; b = 'bye'; res = parts[1];
+    } else {
+      const tok = /(1-0|0-1|1\/2-1\/2|½-½|½–½|\.5-\.5|0\.5-0\.5)\s*$/.exec(line);
+      if (!tok) { bad.push(line); continue; }
+      res = tok[1];
+      const rest = line.slice(0, tok.index).trim().replace(/[,;]\s*$/, '');
+      const vs = rest.split(/\s+(?:vs\.?|v\.?|versus)\s+|\s+[–—-]\s+/i);
+      if (vs.length === 2) { w = vs[0].trim(); b = vs[1].trim(); }
+      else if (vs.length === 1) { w = vs[0].trim(); b = 'bye'; }
+      else { bad.push(line); continue; }
+    }
+    const wm = matchPlayer(w);
+    if (wm.err) { bad.push(`${line} — ${wm.err}`); continue; }
+    if (used.has(wm.i)) { bad.push(`${line} — ${P[wm.i].name} is already on another board in this paste`); continue; }
+    const isBye = !b || BYE_WORD.test(b);
+    if (isBye) {
+      const v = res == null ? 1 : whiteResult(res);
+      if (v == null) { bad.push(`${line} — result not read`); continue; }
+      if (v === -1) boards.push({ w: pidOf(wm.i), b: null, res: 0, kind: 'out' });
+      else boards.push({ w: pidOf(wm.i), b: null, res: v, kind: 'bye' });
+      used.set(wm.i, 1);
+      continue;
+    }
+    const bm = matchPlayer(b);
+    if (bm.err) { bad.push(`${line} — ${bm.err}`); continue; }
+    if (bm.i === wm.i) { bad.push(`${line} — a player cannot play himself or herself`); continue; }
+    if (used.has(bm.i)) { bad.push(`${line} — ${P[bm.i].name} is already on another board in this paste`); continue; }
+    const v = whiteResult(res);
+    if (v == null || v === -1) { bad.push(`${line} — result not read`); continue; }
+    boards.push({ w: pidOf(wm.i), b: pidOf(bm.i), res: v, kind: 'game' });
+    used.set(wm.i, 1); used.set(bm.i, 1);
+  }
+  return { boards, bad };
+}
+
+function previewParse() {
+  const r = LIVE.round;
+  const { boards, bad } = parseRound($('#live-paste').value);
+  LIVE.parsed = boards; LIVE.parsedBad = bad;
+  const games = boards.filter((b) => b.kind === 'game').length;
+  const onBoards = new Set(boards.filter((b) => b.kind === 'game').flatMap((b) => [b.w, b.b])).size;
+  const unpaired = N - onBoards;
+  const auto = $('#live-auto-bye').checked;
+  const gap = r > 1 && !roundOf(r - 1).length ? `<p class="hint warn">Round ${r - 1} has no results yet. The forecast
+    assumes the rounds before round ${r} are finished.</p>` : '';
+  $('#live-parse-out').innerHTML = `${gap}
+    <p class="hint" style="margin-top:8px">${games} board${games === 1 ? '' : 's'} read, ${boards.length - games} bye or withdrawal line${boards.length - games === 1 ? '' : 's'}, ${bad.length} line${bad.length === 1 ? '' : 's'} not read.${auto && games ? ` ${unpaired} player${unpaired === 1 ? '' : 's'} without a game get a full-point bye.` : ''}</p>
+    ${bad.length ? `<div class="badlines">${bad.slice(0, 12).map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}`;
+  $('#live-save').disabled = !games && !boards.some((b) => b.kind !== 'game');
+}
+
+function commitParse() {
+  if (!LIVE.parsed) return;
+  const r = LIVE.round;
+  const boards = LIVE.parsed.slice();
+  const games = boards.filter((b) => b.kind === 'game').length;
+  const auto = $('#live-auto-bye').checked && games >= Math.floor(N / 2);
+  let list = boards;
+  if (auto) {
+    const paired = new Set(boards.filter((b) => b.kind === 'game').flatMap((b) => [b.w, b.b]));
+    const keep = new Map(boards.filter((b) => b.kind !== 'game').map((b) => [b.w, b]));
+    list = boards.filter((b) => b.kind === 'game');
+    for (let i = 0; i < N; i++) {
+      const pid = pidOf(i);
+      if (paired.has(pid)) continue;
+      list.push(keep.get(pid) || { w: pid, b: null, res: 1, kind: 'bye' });
+    }
+  }
+  LIVE.parsed = null;
+  $('#live-paste').value = '';
+  $('#live-parse-out').innerHTML = '';
+  $('#live-save').disabled = true;
+  postRound(r, list);
+}
+
+/* ------------------------------------------------------- state of the event */
+function buildLiveState() {
+  const score0 = new Float64Array(N);
+  const wc0 = new Uint8Array(N), bc0 = new Uint8Array(N);
+  const hist0 = new Int8Array(N * DATA.meta.rounds).fill(-1);
+  const played0 = new Set();
+  const out = new Uint8Array(N), hadBye0 = new Uint8Array(N);
+  const roundsPlayed = [];
+  for (let r = 1; r <= DATA.meta.rounds; r++) {
+    const list = roundOf(r);
+    if (!list.length) continue;
+    let any = false;
+    for (const b of list) {
+      const wi = PID_MAP.get(b.w);
+      if (wi == null) continue;
+      if (b.kind === 'out') { out[wi] = 1; hadBye0[wi] = 1; any = true; continue; }
+      if (b.kind === 'bye') { score0[wi] += b.res; hadBye0[wi] = 1; any = true; continue; }
+      const bi = PID_MAP.get(b.b);
+      if (bi == null) continue;
+      score0[wi] += b.res;
+      score0[bi] += 1 - b.res;
+      wc0[wi]++; bc0[bi]++;
+      hist0[wi * DATA.meta.rounds + r - 1] = 1;
+      hist0[bi * DATA.meta.rounds + r - 1] = 2;
+      played0.add(Math.min(wi, bi) * N + Math.max(wi, bi));
+      any = true;
+    }
+    if (any) roundsPlayed.push(r);
+  }
+  return { score0, wc0, bc0, hist0, played0, out, hadBye0, roundsPlayed };
+}
+
+function preExpectAfter(p, r) {
+  let t = 0;
+  for (let k = 0; k < r; k++) {
+    const ops = (p.rounds && p.rounds[k]) || [];
+    let w = 0, e = 0;
+    for (const o of ops) { w += o.p; e += o.p * o.e; }
+    t += w ? e / w : 0;
+  }
+  return t;
+}
+
+function buildLiveCfg(st) {
+  const fit = DATA.meta.fit;
+  const rating = Float64Array.from(P, (p) => p.rating);
+  const unrated = Uint8Array.from(P, (p) => (p.estimated ? 1 : 0));
+  const order = Array.from({ length: N }, (_, i) => i)
+    .sort((a, b) => (unrated[a] - unrated[b]) || (rating[b] - rating[a]) || a - b);
+  const pno = new Int32Array(N);
+  order.forEach((i, k) => { pno[i] = k; });
+
+  const formSd = Float64Array.from(P, (p) => (p.estimated ? 360 : p.rating < 800 ? 330 : p.rating < 1200 ? 255 : 185));
+  const trendBias = Float64Array.from(P, (p) => {
+    if (p.estimated) return 0;
+    let b = 0.25 * (p.rating - (fit.intercept + fit.slope * p.proj));
+    if (p.lastYear && Number.isFinite(p.lastYear.pts)) {
+      b += Math.max(-60, Math.min(60, (p.lastYear.pts - 3.5) * 25));
+    }
+    return b;
+  });
+
+  const groups = new Map();
+  for (let i = 0; i < N; i++) {
+    const t = P[i].team;
+    if (!t) continue;
+    if (!groups.has(t)) groups.set(t, []);
+    groups.get(t).push(i);
+  }
+  const mateSet = new Set();
+  for (const [, idxs] of groups) {
+    for (let x = 0; x < idxs.length; x++) {
+      for (let y = x + 1; y < idxs.length; y++) mateSet.add(Math.min(idxs[x], idxs[y]) * N + Math.max(idxs[x], idxs[y]));
+    }
+  }
+  const teams = [...groups.entries()].filter(([, v]) => v.length >= 2)
+    .map(([name, idxs]) => ({ name, idxs: Int32Array.from(idxs.sort((a, b) => b - a)) }));
+
+  const classes = DATA.prizes.classes || [];
+  const classOf = new Int8Array(N).fill(-1);
+  for (let i = 0; i < N; i++) {
+    const c = P[i].class;
+    if (c) { const k = classes.indexOf(c); if (k >= 0) classOf[i] = k; }
+  }
+  const zeroRounds = Array.from({ length: N }, (_, i) => P[i].zeroRounds || []);
+  const halfByes = Uint8Array.from(P, (p) => p.halfByes || 0);
+
+  let last = 0;
+  for (const r of st.roundsPlayed) last = Math.max(last, r);
+
+  return {
+    n: N, rating, pno, formSd, trendBias, halfByes, zeroRounds, unrated,
+    out: st.out, hadBye0: st.hadBye0, score0: st.score0, wc0: st.wc0, bc0: st.bc0,
+    hist0: st.hist0, played0: st.played0, classOf, nClass: classes.length,
+    teams, medalPlaces: DATA.prizes.medalPlaces, teamTrophies: DATA.prizes.teamTrophies,
+    fromRound: last + 1,
+    mates: (a, b) => mateSet.has(Math.min(a, b) * N + Math.max(a, b)),
+  };
+}
+
+function rebuildLive() {
+  LIVE.state = buildLiveState();
+  if (!LIVE.state.roundsPlayed.length) {
+    LIVE.sim = null; LIVE.progress = 0; LIVE.cfg = null;
+    renderStatus(); renderLiveOut();
+    return;
+  }
+  const cfg = buildLiveCfg(LIVE.state);
+  LIVE.cfg = cfg;
+  LIVE.sim = null;
+  LIVE.progress = 0;
+  renderStatus();
+  renderLiveOut();
+  const total = cfg.fromRound > DATA.meta.rounds ? 1 : LIVE.runs;
+  const chunk = total > 500 ? 250 : total;
+  let acc = null, done = 0;
+  const step = () => {
+    if (LIVE.cfg !== cfg) return;
+    acc = LiveSim.merge(acc, LiveSim.simulate(cfg, { runs: Math.min(chunk, total - done), seed: 9001 + done * 17 }));
+    done += chunk;
+    if (done < total) {
+      LIVE.progress = done / total;
+      renderStatus();
+      setTimeout(step, 0);
+    } else {
+      LIVE.sim = acc;
+      LIVE.progress = 1;
+      renderStatus();
+      renderLiveOut();
+    }
+  };
+  setTimeout(step, 0);
+}
+
+/* ------------------------------------------------------ the live dashboard */
+function strip(pid, n) {
+  let s = '';
+  for (let r = 1; r <= n; r++) {
+    let ch = '·';
+    for (const b of roundOf(r)) {
+      if (b.kind === 'game' && (b.w === pid || b.b === pid)) {
+        const mine = b.w === pid ? b.res : 1 - b.res;
+        ch = mine === 1 ? 'W' : mine === 0 ? 'L' : 'D';
+        break;
+      }
+      if (b.w === pid && b.kind === 'bye') ch = b.res === 1 ? 'B' : b.res === 0.5 ? 'h' : 'z';
+      if (b.w === pid && b.kind === 'out') ch = 'O';
+    }
+    s += `<i class="rc r${ch}" title="Round ${r}: ${ch === '·' ? 'no result' : ch === 'B' ? 'bye, 1 point' : ch === 'h' ? 'bye, ½ point' : ch === 'z' ? 'bye, 0 points' : ch === 'O' ? 'withdrawn' : ch === 'W' ? 'win' : ch === 'D' ? 'draw' : 'loss'}">${ch}</i>`;
+    s += '';
+  }
+  return s;
+}
+
+function liveRows() {
+  const st = LIVE.state, sim = LIVE.sim;
+  const runs = sim ? sim.runs : 0;
+  const rDone = st && st.roundsPlayed.length ? Math.max(...st.roundsPlayed) : 0;
+  const rows = [];
+  for (let i = 0; i < N; i++) {
+    const p = P[i];
+    const exp = preExpectAfter(p, rDone);
+    rows.push({
+      i, p, pts: st.score0[i], exp,
+      delta: st.score0[i] - exp,
+      final: sim ? sim.sum[i] / runs : p.avg,
+      medal: sim ? sim.medal[i] / runs : p.pMedal,
+      first: sim ? sim.first[i] / runs : p.pFirst,
+      place: sim ? sim.place[i] / runs : p.avgPlace,
+      cls: sim ? sim.clsMedal[i] / runs : p.pClass,
+    });
+  }
+  rows.sort((a, b) => b.pts - a.pts || b.final - a.final);
+  rows.forEach((r, k) => { r.rank = k + 1; });
+  return { rows, rDone, runs };
 }
 
 function renderLiveOut() {
   const el = $('#live-out');
-  el.classList.remove('hidden');
-  const entered = state.live.size;
-  if (!entered) {
-    el.innerHTML = `<h3>No results entered</h3>
-      <p class="hint" style="margin-top:-4px">Click a round box in the list and choose W (win), D (draw) or L (loss).
-        The forecast then uses only the runs that agree with these results.</p>`;
+  if (!LIVE.state || !LIVE.state.roundsPlayed.length) {
+    el.innerHTML = `<section class="panel body-pad" style="margin-top:18px">
+      <h2>No results yet</h2>
+      <p class="hint">Paste the boards and results of round 1 above. The other tabs show the model before the event;
+        this tab becomes the forecast for the real event after the first result.</p></section>`;
     return;
   }
-  const idx = matchingSims();
-  const n = idx.length;
-  if (!n) {
-    el.innerHTML = `<h3>No run matches these results</h3>
-      <p class="hint" style="margin-top:-4px">These results never happen together in the model.
-        Check the results, or clear one of them.</p>`;
+  if (!LIVE.sim) {
+    el.innerHTML = `<section class="panel body-pad" style="margin-top:18px">
+      <h2>Playing the rest of the event from the real standings…</h2>
+      <p class="hint">${LIVE.progress ? Math.round(LIVE.progress * 100) + '%' : ''}</p></section>`;
     return;
   }
-  const sum = new Float64Array(N), medal = new Float64Array(N), first = new Float64Array(N), place = new Float64Array(N);
-  const cut = Math.min(DATA.prizes.medalPlaces, N);
-  for (const s of idx) {
-    const row = Array.from({ length: N }, (_, i) => i);
-    row.sort((a, b) => SC[s * N + b] - SC[s * N + a]);
-    const cutScore = SC[s * N + row[cut - 1]];
-    for (let k = 0; k < N;) {
-      let e = k;
-      const sc = SC[s * N + row[k]];
-      while (e + 1 < N && SC[s * N + row[e + 1]] === sc) e++;
-      for (let j = k; j <= e; j++) {
-        const i = row[j];
-        place[i] += k + 1 + (e - k) / 2;
-        if (k === 0) first[i] += 1 / (e - k + 1);
-        if (sc >= cutScore) medal[i]++;
-      }
-      k = e + 1;
-    }
-    for (let i = 0; i < N; i++) sum[i] += SC[s * N + i] / 2;
-  }
-  const rows = Array.from({ length: N }, (_, i) => i)
-    .sort((a, b) => sum[b] - sum[a] || a - b).slice(0, 15);
-  const record = (i) => Array.from({ length: DATA.meta.rounds }, (_, r) => LIVE_CODE[state.live.get(`${i}:${r + 1}`) || 0]).join('');
-  const pctN = (x) => (x > 0 && x < 1
-    ? `${pct(x)} <span class="pm" title="95% sampling error on ${n.toLocaleString()} runs">±${(1.96 * Math.sqrt(x * (1 - x) / n) * 100).toFixed(1)}</span>`
-    : pct(x));
+  const { rows, rDone, runs } = liveRows();
+  const sim = LIVE.sim;
+  const total = DATA.meta.rounds;
+  const next = LIVE.cfg ? LIVE.cfg.fromRound : total + 1;
+  const P2 = (x) => (x > 0 && x < 1
+    ? `${pct(x)}<span class="pm">±${(1.96 * Math.sqrt(x * (1 - x) / runs) * 100).toFixed(1)}</span>` : pct(x));
+  const q = norm(LIVE.find);
+  const keep = (r) => !q || norm(r.p.name).includes(q) || (r.p.team && norm(r.p.team).includes(q));
+  const wasTyping = document.activeElement && document.activeElement.id === 'live-find';
 
-  el.innerHTML = `<h3>Live forecast · ${n.toLocaleString()} of ${DSIMS.toLocaleString()} stored runs still possible</h3>
-    <p class="hint" style="margin-top:-4px">Scores on the left are the results you entered. A blank round is still open.
-      The change is against the forecast before any result.</p>
-    <table>
-      <thead><tr><th>Player</th><th>Results</th><th class="num">Exp. final points</th><th class="num">Change</th>
-        <th class="num">Medal</th><th class="num">Chance of 1st</th><th class="num">Average place</th></tr></thead>
-      <tbody>${rows.map((i) => {
-        const p = byIndex.get(i);
-        const avg = sum[i] / n;
-        const diff = avg - p.avg;
-        return `<tr class="clickable" data-player="${i}">
-          <td><div class="who"><span>${esc(p.name)}</span><span class="s">${esc(p.team || 'no team')}</span></div></td>
-          <td class="mono">${record(i)}</td>
-          <td class="num mono"><b>${avg.toFixed(2)}</b></td>
-          <td class="num mono ${diff > 0.02 ? 'good' : diff < -0.02 ? 'bad' : 'muted'}">${diff > 0 ? '+' : ''}${diff.toFixed(2)}</td>
-          <td class="num mono">${pctN(medal[i] / n)}</td>
-          <td class="num mono">${pctN(first[i] / n)}</td>
-          <td class="num mono muted">${(place[i] / n).toFixed(1)}</td>
-        </tr>`
-      }).join('')}</tbody>
-    </table>
-    <p class="hint">A blank box is a round with no result yet. A requested bye shows as no game.</p>`;
+  const stand = rows.filter(keep).slice(0, 25);  const standRows = stand.map((r) => `<tr class="clickable" data-player="${r.i}">
+    <td class="num muted">${r.rank}</td>
+    <td><div class="who"><span>${esc(r.p.name)}</span><span class="s">${esc(r.p.team || 'no team')} · ${r.p.estimated ? '≈' : ''}${r.p.rating}</span></div></td>
+    <td class="res-strip">${strip(pidOf(r.i), total)}</td>
+    <td class="num mono"><b>${r.pts.toFixed(1)}</b></td>
+    <td class="num mono ${r.delta > 0.05 ? 'good' : r.delta < -0.05 ? 'bad' : 'muted'}">${r.delta > 0 ? '+' : ''}${r.delta.toFixed(1)}</td>
+    <td class="num mono">${r.final.toFixed(2)}</td>
+    <td class="num mono">${P2(r.medal)}</td>
+    <td class="num mono muted">${P2(r.first)}</td>
+  </tr>`).join('');
+
+  const over = [...rows].sort((a, b) => b.delta - a.delta).filter((r) => r.delta > 0.02).slice(0, 8);
+  const under = [...rows].sort((a, b) => a.delta - b.delta).filter((r) => r.delta < -0.02).slice(0, 8);
+  const deltaRow = (r) => `<tr class="clickable" data-player="${r.i}">
+    <td><div class="who"><span>${esc(r.p.name)}</span><span class="s">${esc(r.p.team || 'no team')} · ${esc(r.p.class || 'no class')}</span></div></td>
+    <td class="res-strip">${strip(pidOf(r.i), total)}</td>
+    <td class="num mono">${r.pts.toFixed(1)}</td>
+    <td class="num mono muted">${r.exp.toFixed(1)}</td>
+    <td class="num mono ${r.delta > 0 ? 'good' : 'bad'}">${r.delta > 0 ? '+' : ''}${r.delta.toFixed(1)}</td>
+  </tr>`;
+
+  const teams = LIVE.cfg.teams.map((t, ti) => {
+    const vals = Array.from(t.idxs).map((i) => LIVE.state.score0[i]).sort((a, b) => b - a);
+    const exps = Array.from(t.idxs).map((i) => preExpectAfter(P[i], rDone)).sort((a, b) => b - a);
+    const now = vals.slice(0, 3).reduce((a, b) => a + b, 0);
+    const exp = exps.slice(0, 3).reduce((a, b) => a + b, 0);
+    const before = teamPrizeByName.get(t.name);
+    return {
+      ti, name: t.name, n: t.idxs.length, now, exp, delta: now - exp,
+      trophy: sim.teamTrophy[ti] / runs,
+      trophyBefore: before ? before.pTrophy : null,
+      first: sim.teamFirst[ti] / runs,
+      rank: sim.teamRank[ti] / runs,
+    };
+  }).sort((a, b) => b.now - a.now || b.trophy - a.trophy);
+
+  const teamRows = teams.slice(0, 20).map((t, k) => `<tr>
+    <td class="num muted">${k + 1}</td>
+    <td><div class="who"><span>${esc(t.name)}</span><span class="s">${t.n} players</span></div></td>
+    <td class="num mono"><b>${t.now.toFixed(1)}</b></td>
+    <td class="num mono muted">${t.exp.toFixed(1)}</td>
+    <td class="num mono ${t.delta > 0.05 ? 'good' : t.delta < -0.05 ? 'bad' : 'muted'}">${t.delta > 0 ? '+' : ''}${t.delta.toFixed(1)}</td>
+    <td class="num mono"><b>${P2(t.trophy)}</b></td>
+    <td class="num mono muted">${t.trophyBefore == null ? '—' : pct(t.trophyBefore)}</td>
+    <td class="num mono muted">${t.rank.toFixed(1)}</td>
+  </tr>`).join('');
+
+  let nextHtml = '';
+  if (next <= total) {
+    const nextRows = [...rows].sort((a, b) => b.final - a.final || b.pts - a.pts).filter(keep).slice(0, 25).map((r) => {
+      const mp = sim.nextOpp[r.i];
+      let best = -1, bestC = 0;
+      for (const [o, v] of mp) if (v.c > bestC) { bestC = v.c; best = o; }
+      const opp = best >= 0 ? P[best] : null;
+      const chance = bestC / runs;
+      return `<tr class="clickable" data-player="${r.i}">
+        <td><div class="who"><span>${esc(r.p.name)}</span><span class="s">${r.pts.toFixed(1)} points</span></div></td>
+        <td>${opp ? `<div class="who"><span>${esc(opp.name)}</span><span class="s">${opp.estimated ? '≈' : ''}${opp.rating} · ${esc(opp.team || 'no team')}</span></div>` : '<span class="muted">bye</span>'}</td>
+        <td class="num mono">${opp ? pct(chance, 0) : '—'}</td>
+        <td class="num mono">${pct(sim.nextW[r.i] / runs, 0)} / ${pct(sim.nextD[r.i] / runs, 0)} / ${pct(sim.nextL[r.i] / runs, 0)}</td>
+        <td class="num mono"><b>${(sim.nextPts[r.i] / runs).toFixed(2)}</b></td>
+      </tr>`;
+    }).join('');
+    nextHtml = `<section class="panel body-pad" style="margin-top:18px">
+      <h2>Round ${next} — who each player is likely to meet</h2>
+      <p class="hint" style="margin-top:-6px">The pairings of round ${next} are not known yet, so the model plays them
+        from the real standings. The opponent is the one that comes up most often in ${runs.toLocaleString()} runs,
+        with the chance to meet that round. Win, draw and loss are per game.</p>
+      <table><thead><tr><th>Player</th><th>Most likely opponent</th><th class="num">Chance to meet</th>
+        <th class="num">Win / draw / loss</th><th class="num">Exp. points</th></tr></thead>
+        <tbody>${nextRows}</tbody></table></section>`;
+  }
+
+  const medalRows = [...rows].sort((a, b) => b.medal - a.medal).slice(0, 12).map((r) => `<tr class="clickable" data-player="${r.i}">
+    <td><div class="who"><span>${esc(r.p.name)}</span><span class="s">${esc(r.p.team || 'no team')}</span></div></td>
+    <td class="res-strip">${strip(pidOf(r.i), total)}</td>
+    <td class="num mono">${r.pts.toFixed(1)}</td>
+    <td class="num mono"><b>${P2(r.medal)}</b></td>
+    <td class="num mono muted">${r.p.class ? P2(r.cls) : '—'}</td>
+    <td class="num mono muted">${P2(r.first)}</td>
+  </tr>`).join('');
+
+  const winScore = sim.winScore.reduce((best, c, k) => (c > sim.winScore[best] ? k : best), 0);
+  const cutScore = sim.cutScore.reduce((best, c, k) => (c > sim.cutScore[best] ? k : best), 0);
+  const medals = rows.reduce((a, r) => a + r.medal, 0);
+
+  el.innerHTML = `<section class="panel body-pad" style="margin-top:18px">
+      <div class="live-head">
+        <div>
+          <h2>Where the event stands</h2>
+          <p class="hint" style="margin-top:-6px">${rDone} of ${total} rounds entered.
+            Every number comes from ${runs.toLocaleString()} new tournaments played from the real standings.
+            “Model before” is what the model expected the player to score in these ${rDone} rounds.</p>
+        </div>
+        <input id="live-find" type="search" class="live-find" placeholder="Find a player or school…" value="${esc(LIVE.find)}">
+      </div>
+      <table><thead><tr><th class="num">#</th><th>Player</th><th class="col-res">Results</th><th class="num">Points</th>
+        <th class="num">vs model</th><th class="num">Exp. final</th><th class="num">Medal</th><th class="num">1st</th></tr></thead>
+        <tbody>${standRows || '<tr><td colspan="8" class="empty">No player matches that search.</td></tr>'}</tbody></table>
+    </section>
+
+    <div class="cols2" style="margin-top:18px">
+      <section class="panel body-pad">
+        <h3>Beating the model</h3>
+        <table><thead><tr><th>Player</th><th class="col-res">Results</th><th class="num">Pts</th><th class="num">Model</th><th class="num">+</th></tr></thead>
+          <tbody>${over.map(deltaRow).join('') || '<tr><td colspan="5" class="empty">Nobody is ahead of the model.</td></tr>'}</tbody></table>
+      </section>
+      <section class="panel body-pad">
+        <h3>Below the model</h3>
+        <table><thead><tr><th>Player</th><th class="col-res">Results</th><th class="num">Pts</th><th class="num">Model</th><th class="num">−</th></tr></thead>
+          <tbody>${under.map(deltaRow).join('') || '<tr><td colspan="5" class="empty">Nobody is behind the model.</td></tr>'}</tbody></table>
+      </section>
+    </div>
+
+    <section class="panel body-pad" style="margin-top:18px">
+      <h2>Teams now — top 3 players count</h2>
+      <p class="hint" style="margin-top:-6px">Team score is the three best scores of that school, so far.
+        “Before” is its chance of a team trophy before the event; “now” is the chance from the real standings.
+        A team above the model is having a good event.</p>
+      <table><thead><tr><th class="num">#</th><th>School</th><th class="num">Top 3 now</th>
+        <th class="num">Model before</th><th class="num">Gain</th><th class="num">Trophy now</th>
+        <th class="num">Before</th><th class="num">Avg. place</th></tr></thead>
+        <tbody>${teamRows}</tbody></table>
+    </section>
+
+    ${nextHtml}
+
+    <section class="panel body-pad" style="margin-top:18px">
+      <h2>Prizes from here</h2>
+      <div class="live-kpis">
+        <div class="kpi"><div class="k">Likely winning score</div><div class="v">${winScore / 2}</div></div>
+        <div class="kpi"><div class="k">Likely last medal score</div><div class="v">${cutScore / 2}</div></div>
+        <div class="kpi"><div class="k">Medals given</div><div class="v">${medals.toFixed(0)}</div></div>
+        <div class="kpi"><div class="k">Players still on 0</div><div class="v">${rows.filter((r) => r.pts === 0).length}</div></div>
+      </div>
+      <table style="margin-top:12px"><thead><tr><th>Player</th><th class="col-res">Results</th><th class="num">Points</th>
+        <th class="num">Medal now</th><th class="num">Class medal</th><th class="num">1st now</th></tr></thead>
+        <tbody>${medalRows}</tbody></table>
+    </section>`;
+
+  // keep the caret in the search box while the table redraws
+  const find = $('#live-find');
+  if (find && wasTyping) {
+    find.focus();
+    find.setSelectionRange(find.value.length, find.value.length);
+  }
 }
 
 /* ----------------------------------------------------------------- prizes */

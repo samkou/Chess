@@ -7,6 +7,25 @@ prize analysis.
 
 Live site: https://for-this-list-of-o2legg.freebuff.site
 
+## Live results during the event
+
+The Live tab takes the real boards and results of each round. After every round
+the app plays the rest of the tournament again from the real standings, so all
+its numbers are a forecast for this event.
+
+- Enter a round by pasting the boards: `Doe, Jane ; Smith, John ; 1-0`,
+  `Doe, Jane vs Smith, John 0-1`, or `Lee, Max ; bye ; 1` for a bye.
+- Unpaired players get a full-point bye (28L). You can change it to half a point,
+  zero, or a withdrawal.
+- The results are saved in a D1 database by `worker.js`, so every phone that opens
+  the page shows the same event. The page asks the server for new results every
+  six seconds.
+- The dashboard shows the standings now, who is above and below the model,
+  the team race with a live trophy chance, the likely opponent of each player in
+  the next round, and the prize chances from here.
+
+The old pre-event forecast stays on the Players, Teams and Prizes tabs.
+
 ## What it does
 
 - Simulates the full 7-round Swiss tournament 5,000 times for 2nd grade.
@@ -26,6 +45,8 @@ Live site: https://for-this-list-of-o2legg.freebuff.site
 - `sim/simulate.mjs` - the Monte Carlo simulator (Node).
 - `sim-rs/` - the same simulator in Rust, about 6x faster.
 - `sim/parse.mjs`, `sim/refresh.mjs`, `sim/build-all.mjs` - data pipeline.
+- `live-sim.js` - plays the rest of the event from the real standings.
+- `worker.js` - serves the page and the shared live results (D1 binding `DB`).
 - `sim/pack.mjs` - rebuilds `freebuff-sites-build/` for deploy.
 - `sim/calibrate.mjs`, `sim/backtest.mjs` - calibration and dispersion checks.
 
@@ -94,6 +115,15 @@ Sections and Prizes rules for each grade.
 
 **Q: Can I rerun for a different grade?**
 A: Yes. The app has a grade picker. Other grades use precomputed 1,000-run data.
+
+**Q: Do the live results survive a redeploy?**
+A: Yes. They live in the D1 database of the site, not in the page. A new deploy
+of the code keeps the results.
+
+**Q: Who can enter results?**
+A: Anyone who opens the page. Writes are accepted only from the site's own
+origin, and each round is saved as one block, so a mistake touches one round.
+Ask for an editing code if you want the tab locked to the scorekeepers.
 
 **Q: Is the bundle committed?**
 A: No. `freebuff-sites-build/` is gitignored. Run `node sim/pack.mjs` to create it.

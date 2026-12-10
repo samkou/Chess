@@ -76,20 +76,35 @@
 
   <section id="view-live" class="view hidden">
     <section class="panel body-pad" id="live-entry">
-      <h2>Live results</h2>
-      <p class="hint" style="margin-top:-6px">When the event starts, enter each result here. The app keeps only the
-        runs that agree with the results, so the forecast follows the real event. Click a round box to change it:
-        W is a win, D a draw, L a loss, and the dot clears it.</p>
-      <div class="live-tools">
-        <label>Round
-          <select id="live-round"></select>
-        </label>
-        <input id="live-search" type="search" placeholder="Find a player…" autocomplete="off">
-        <button class="btn" id="live-clear">Clear results</button>
+      <div class="live-head">
+        <div>
+          <h2>Live results</h2>
+          <p class="hint" style="margin-top:-6px">Enter the results of a round when the pairings and results get posted.
+            The app then simulates the rest of the event from the real standings. Every phone that opens this page shows
+            the same results.</p>
+        </div>
+        <div class="live-status" id="live-status"></div>
       </div>
-      <div class="live-list" id="live-players"></div>
+      <div class="round-tabs" id="live-rounds"></div>
+      <div class="cols2 live-grid">
+        <div>
+          <h3>Paste a round</h3>
+          <textarea id="live-paste" spellcheck="false" placeholder="Doe, Jane ; Smith, John ; 1-0&#10;Roe, Ann ; Poe, Sam ; 1/2-1/2&#10;Doe, Jane vs Poe, Sam 0-1&#10;Lee, Max ; bye ; 1"></textarea>
+          <div class="row">
+            <button class="btn primary" id="live-check">Check</button>
+            <button class="btn" id="live-save" disabled>Save round</button>
+            <button class="btn ghost" id="live-clear">Clear round</button>
+            <label class="mini-check"><input type="checkbox" id="live-auto-bye" checked> add a bye for each unpaired player</label>
+          </div>
+          <div id="live-parse-out"></div>
+        </div>
+        <div>
+          <h3>Saved for this round <span id="live-count" class="muted"></span></h3>
+          <div id="live-boards" class="live-boards"></div>
+        </div>
+      </div>
     </section>
-    <section class="panel body-pad" id="live-out" style="margin-top:18px"></section>
+    <div id="live-out"></div>
   </section>
 
   <section id="view-method" class="view hidden">
@@ -165,10 +180,16 @@
         <li><b>Last year's result.</b> <span id="m-lastyear">…</span> players in this field also played the 2025
           K-12 in the grade below. Their real score adds a small trend: 25 rating points for each point above 3.5 last year,
           up to 60. The player page shows that result.</li>
-        <li><b>Live results.</b> The Live tab stores the win, draw or loss of every player in every round of every run.
-          Enter the results of the event as they happen, and the app keeps only the runs that agree.
-          Every chance on the page then becomes a forecast for this event. A round with no game (a bye)
-          is never a result you enter.</li>
+        <li><b>Live results.</b> The Live tab holds the real boards and results of each round. They are saved on the
+          site server, so every phone that opens the page sees the same event, and the page checks for new results every
+          few seconds. The app then plays the rest of the event again from the real standings: it takes the scores,
+          the colors and the opponents that are already known, and simulates the remaining rounds with the same
+          pairing rules and the same game model as above. A new simulation starts after each round, so every chance
+          on the Live tab is a forecast for this event, not for the field before it started.
+          Enter white, black and the result of each board. If the results are pasted, a line can be
+          <code>Doe, Jane ; Smith, John ; 1-0</code>, <code>Doe, Jane vs Smith, John 0-1</code> or a single
+          <code>Lee, Max ; bye ; 1</code>. Unpaired players get a full-point bye (28L) unless you set the bye to
+          half a point, zero, or a withdrawal.</li>
         <li><b>Check against another forecast.</b> The entry list also gives the organizer's projected points
           for each player. On the rated players this model is within 0.3 points of that projection on average,
           and the two agree closely (see <code>node sim/calibrate.mjs</code>). The model has not been checked against a past event yet:
@@ -186,6 +207,7 @@
   </section>
 </main>
 
+<script src="live-sim.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

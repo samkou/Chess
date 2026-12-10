@@ -3,3 +3,4 @@
 *.bundle
 .ssh-deploy/
 *.log
+shots/

@@ -14,6 +14,7 @@ const copy = (from, to = from) => {
 
 copy('index.html');
 copy('app.js');
+copy('live-sim.js');
 copy('styles.css');
 copy('data.json');
 copy('data/players.txt');
@@ -29,6 +30,10 @@ for (const slug of fs.readdirSync(secDir)) {
   if (!fs.existsSync(file)) continue;
   copy(path.join('data', 'sections', slug, 'data.json'), path.join('data', 'sections', slug, 'data.json'));
 }
+
+// The Worker sits at the bundle root. It serves the page and keeps the live
+// results in the D1 binding DB.
+fs.copyFileSync(path.join(root, 'worker.js'), path.join(root, 'freebuff-sites-build', 'worker.js'));
 
 let bytes = 0;
 const walk = (d) => {
