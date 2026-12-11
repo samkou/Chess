@@ -234,6 +234,8 @@ struct Cfg {
     team_trophies: usize,
     sims: usize,
     detail_sims: usize,
+    // runs that count the opponent and score-by-score tables (the detail sample)
+    detail_runs: usize,
     live: bool,
     seed: u32,
     prior: Vec<Option<LastYear>>,
@@ -278,6 +280,10 @@ fn load() -> Cfg {
     let live = arg("live", "1") != "0";
     let detail_sims: usize = arg("detail", &sims.to_string()).parse().unwrap_or(sims);
     let detail_sims = detail_sims.min(sims);
+    // the opponent and score-by-score tables use more runs than the stored
+    // per-run matrices; every one of those counts is divided by this number
+    let detail_runs: usize = arg("detailruns", "50000").parse().unwrap_or(50000);
+    let detail_runs = detail_runs.min(sims).max(1);
     let default_input = if section == "2nd Grade" {
         "data".to_string()
     } else {
@@ -550,6 +556,7 @@ fn load() -> Cfg {
         team_trophies,
         sims,
         detail_sims,
+        detail_runs,
         live,
         seed: arg("seed", &SEED.to_string()).parse().unwrap_or(SEED),
         prior,
@@ -587,6 +594,8 @@ struct Agg {
     top3_share: Vec<f64>,
     bye_count: Vec<i64>,
     score_hist: Vec<i64>,
+    // score histogram over the detail runs only, so it matches score_medal
+    detail_hist: Vec<i64>,
     medal_count: Vec<i64>,
     class_medal_count: Vec<i64>,
     class_win_count: Vec<i64>,
@@ -616,6 +625,7 @@ impl Agg {
             top3_share: vec![0.0; n],
             bye_count: vec![0; n],
             score_hist: vec![0; n * r2],
+            detail_hist: vec![0; n * r2],
             medal_count: vec![0; n],
             class_medal_count: vec![0; n],
             class_win_count: vec![0; n],
@@ -667,6 +677,7 @@ impl Agg {
         add_f(&mut self.top3_share, &o.top3_share);
         add_i(&mut self.bye_count, &o.bye_count);
         add_i(&mut self.score_hist, &o.score_hist);
+        add_i(&mut self.detail_hist, &o.detail_hist);
         add_i(&mut self.medal_count, &o.medal_count);
         add_i(&mut self.class_medal_count, &o.class_medal_count);
         add_i(&mut self.class_win_count, &o.class_win_count);
@@ -1197,6 +1208,8 @@ fn run_range(
     let mut keys: Vec<i64> = vec![0; n];
 
     for sidx in start..end {
+        // the opponent tables count this run only inside the detail sample
+        let detail = detail && sidx < cfg.detail_runs;
         t_group = 0;
         t_match = 0;
         t_play = 0;
@@ -1440,6 +1453,9 @@ fn run_range(
             let pts = sim.score[i];
             agg.score_sum[i] += pts;
             agg.score_hist[i * r2 + (pts * 2.0).round() as usize] += 1;
+            if detail {
+                agg.detail_hist[i * r2 + (pts * 2.0).round() as usize] += 1;
+            }
             if detail && sidx < cfg.detail_sims {
                 if let Some(m) = agg.scores_matrix.as_mut() {
                     m[sidx * n + i] = (pts * 2.0).round() as u8;
@@ -1759,13 +1775,19 @@ fn main() {
         }
         d.to_string()
     };
-    let cfg = load();
+    let mut cfg = load();
     let n = cfg.n;
     let r2 = 2 * ROUNDS + 1;
     let out_path = arg("out", "data.json");
     let threads: usize = arg("threads", &std::thread::available_parallelism().map(|v| v.get()).unwrap_or(1).to_string())
         .parse()
         .unwrap_or(1);
+    // the detail sample is the first chunk of runs; keep the counts inside it
+    if threads > 1 {
+        let chunk = (cfg.sims + threads - 1) / threads;
+        cfg.detail_runs = cfg.detail_runs.min(chunk);
+        cfg.detail_sims = cfg.detail_sims.min(chunk);
+    }
 
     println!(
         "{}: {} players, rated {}, unrated {}, teams {}",
@@ -1777,8 +1799,9 @@ fn main() {
     );
     println!("unrated fit: rating = {:.0} + {:.0} * projPts", cfg.intercept, cfg.slope);
     println!(
-        "{} runs (detail {}), {} thread{}",
+        "{} runs (detail {} for the tables, {} for the matrices), {} thread{}",
         cfg.sims,
+        cfg.detail_runs,
         cfg.detail_sims,
         threads,
         if threads == 1 { "" } else { "s" }
@@ -1814,6 +1837,8 @@ fn main() {
     // per player opponent lists
     let nn = n * n;
     let detail = base.meet.is_some();
+    // every opponent table count comes from the detail runs, not from all runs
+    let detail_f = if detail { cfg.detail_runs as f64 } else { 1.0 };
     let meet = base.meet.as_ref();
     let pair_pts = base.pair_pts.as_ref();
     let pair_round = base.pair_round.as_ref();
@@ -1852,7 +1877,7 @@ fn main() {
     json_str(&mut out, &cfg.section);
     out.push_str(&format!(",\"rounds\":{},\"sims\":{}", ROUNDS, cfg.sims));
     out.push_str(&format!(",\"detailSims\":{}", if detail { cfg.detail_sims } else { 0 }));
-    out.push_str(&format!(",\"players\":{},\"seed\":{}", n, cfg.seed));
+    out.push_str(&format!(",\"detailRuns\":{}", if detail { cfg.detail_runs } else { 0 }));    out.push_str(&format!(",\"players\":{},\"seed\":{}", n, cfg.seed));
     out.push_str(",\"pairing\":\"USCF 7th edition, chapter 2 (28J, 28N, 29C1, 29D1, 29E)\"");
     out.push_str(",\"tiebreaks\":\"Modified Median, Solkoff, cumulative, head-to-head, then random\"");
     out.push_str(&format!(
@@ -2012,7 +2037,7 @@ fn main() {
             if k > 0 {
                 out.push(',');
             }
-            let all = dist[k];
+            let all = base.detail_hist[i * r2 + k];
             if all > 0 {
                 out.push_str(&num(base.score_medal[i * r2 + k] as f64 / all as f64, 4));
             } else {
@@ -2024,7 +2049,7 @@ fn main() {
             if k > 0 {
                 out.push(',');
             }
-            let all = dist[k];
+            let all = base.detail_hist[i * r2 + k];
             if all > 0 {
                 out.push_str(&num(base.score_class[i * r2 + k] as f64 / all as f64, 4));
             } else {
@@ -2058,7 +2083,7 @@ fn main() {
             out.push_str(&format!(
                 "{{\"i\":{},\"p\":{},\"e\":{},\"r\":{}}}",
                 o.0,
-                num(o.1 as f64 / sims, 4),
+                num(o.1 as f64 / detail_f, 4),
                 num(o.2, 4),
                 o.3
             ));
@@ -2091,7 +2116,7 @@ fn main() {
                 out.push_str(&format!(
                     "{{\"i\":{},\"p\":{},\"e\":{},\"c\":{}}}",
                     o.0,
-                    num(o.1 as f64 / sims, 4),
+                    num(o.1 as f64 / detail_f, 4),
                     num(o.2, 4),
                     num(o.3, 3)
                 ));

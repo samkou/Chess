@@ -869,6 +869,8 @@ const payload = {
     rounds: ROUNDS,
     sims: SIMS,
     detailSims: base.scoresMatrix ? DETAIL_SIMS : 0,
+    // the opponent tables in this build count every run
+    detailRuns: base.meet ? SIMS : 0,
     players: N,
     seed: SEED,
     pairing: 'USCF 7th edition, chapter 2 (28J, 28N, 29C1, 29D1, 29E)',

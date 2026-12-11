@@ -5,7 +5,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]/g, '');
 
-let DATA, P, N, SIMS, DSIMS, R2, SC, LIVE16, byIndex, idIndex, pairMap, teamPrizeByName;
+let DATA, P, N, SIMS, DSIMS, DRUNS, R2, SC, LIVE16, byIndex, idIndex, pairMap, teamPrizeByName;
 const state = {
   sel: 0, sort: 'avg', q: '', teamSel: null, watch: new Set(), order: [],
   live: new Map(), liveRound: 1,
@@ -58,6 +58,8 @@ async function init() {
   SIMS = DATA.meta.sims;
   // run-by-run detail may be stored for fewer runs than the totals use
   DSIMS = DATA.meta.detailSims || SIMS;
+  // the opponent tables count this many runs (the rest of the totals use SIMS)
+  DRUNS = DATA.meta.detailRuns || SIMS;
   R2 = DATA.meta.scoreBuckets;
   teamPrizeByName = new Map((DATA.teamPrizes || []).map((t) => [t.name, t]));
 
@@ -67,7 +69,7 @@ async function init() {
   const bin = atob(DATA.scoresB64);
   SC = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) SC[i] = bin.charCodeAt(i);
-  // every opponent pair with a chance of 0.2% or more, for the compare tool
+  // the stored opponent pairs (the most likely ones for each player), for the compare tool
   pairMap = new Map();
   for (const p of P) {
     for (const o of p.opps) {
@@ -382,7 +384,7 @@ function renderPlayer() {
 
     <section class="panel body-pad">
       <h3>Most likely matchups</h3>
-      <p class="hint" style="margin-top:-4px">Chance to meet in at least one round, the most likely round, and the average points for ${esc(p.name.split(' ')[0])} in that game over ${SIMS.toLocaleString()} runs.</p>
+      <p class="hint" style="margin-top:-4px">Chance to meet in at least one round, the most likely round, and the average points for ${esc(p.name.split(' ')[0])} in that game over ${DRUNS.toLocaleString()} runs.</p>
       <table>
         <thead><tr><th class="num">#</th><th>Opponent</th><th class="num">Chance to meet</th><th class="num">Likely round</th><th>Avg points in the game</th></tr></thead>
         <tbody>${oppRows}</tbody>
@@ -481,7 +483,7 @@ function renderCompare() {
     </table>
     <p class="hint">${rec
       ? `Chance they meet in at least one round: <b>${pct(rec.p)}</b>. Most likely round: <b>${rec.r}</b>.`
-      : 'These two meet in less than 0.2% of the runs.'}</p>`;
+      : 'The model does not list a round in which these two meet. Their chance to meet is below the most likely opponents shown.'}</p>`;
 }
 
 /* ------------------------------------------------------------------ teams */

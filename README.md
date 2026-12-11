@@ -1,6 +1,6 @@
 # Chess K-12 Monte Carlo (2nd grade)
 
-A web app that runs a 7-round Swiss, 5,000-run Monte Carlo for the 230+ player
+A web app that runs a 7-round Swiss, 250,000-run Monte Carlo for the 230+ player
 2nd grade section of the 2026 US Chess K-12 Grade Championships. It shows each
 player's most likely matchups and results, plus separate team competition and
 prize analysis.
@@ -28,7 +28,7 @@ The old pre-event forecast stays on the Players, Teams and Prizes tabs.
 
 ## What it does
 
-- Simulates the full 7-round Swiss tournament 5,000 times for 2nd grade.
+- Simulates the full 7-round Swiss tournament 250,000 times for every grade.
 - Shows per-player likely opponents, expected score, and score distribution.
 - Runs separate team competition analysis (best 3 players per school).
 - Computes individual medals, class prizes, and team trophies per US Chess rules.
@@ -40,7 +40,7 @@ The old pre-event forecast stays on the Players, Teams and Prizes tabs.
 ## Project files
 
 - `index.html`, `app.js`, `styles.css` - the front end.
-- `data.json` - 2nd grade simulation output (5,000 runs).
+- `data.json` - 2nd grade simulation output (250,000 runs).
 - `data/` - entry lists, teams, per-section data, and last-year results.
 - `sim/simulate.mjs` - the Monte Carlo simulator (Node).
 - `sim-rs/` - the same simulator in Rust, about 6x faster.
@@ -107,7 +107,9 @@ A: A team is a school with at least 2 players. Its score is the sum of its top 3
 players' points. Tiebreaks: Modified Median, then Solkoff, then total.
 
 **Q: How many runs are used?**
-A: 5,000 for 2nd grade (with per-round live data). 1,000 for each other grade.
+A: 250,000 for every grade. The opponent tables and the score-by-score medal
+chances use the first 50,000 runs; every count is divided by the number of runs
+it came from.
 
 **Q: What prizes are computed?**
 A: Medals, class prizes (by rating band), and team trophies, following the 2026
