@@ -600,7 +600,7 @@ const LIVE = {
   sim: null,
   cfg: null,
   state: null,
-  runs: 1500,
+  runs: 40000,
   progress: 0,
   busy: false,
   parsed: null,

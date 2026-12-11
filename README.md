@@ -1,6 +1,6 @@
 # Chess K-12 Monte Carlo (2nd grade)
 
-A web app that runs a 7-round Swiss, 250,000-run Monte Carlo for the 230+ player
+A web app that runs a 7-round Swiss, 40,000-run Monte Carlo for the 230+ player
 2nd grade section of the 2026 US Chess K-12 Grade Championships. It shows each
 player's most likely matchups and results, plus separate team competition and
 prize analysis.
@@ -44,7 +44,7 @@ The old pre-event forecast stays on the Players, Teams and Prizes tabs.
 
 ## What it does
 
-- Simulates the full 7-round Swiss tournament 250,000 times for every grade.
+- Simulates the full 7-round Swiss tournament 40,000 times for every grade.
 - Shows per-player likely opponents, expected score, and score distribution.
 - Runs separate team competition analysis (best 3 players per school).
 - Computes individual medals, class prizes, and team trophies per US Chess rules.
@@ -56,7 +56,7 @@ The old pre-event forecast stays on the Players, Teams and Prizes tabs.
 ## Project files
 
 - `index.html`, `app.js`, `styles.css` - the front end.
-- `data.json` - 2nd grade simulation output (250,000 runs).
+- `data.json` - 2nd grade simulation output (40,000 runs).
 - `data/` - entry lists, teams, per-section data, and last-year results.
 - `sim/simulate.mjs` - the Monte Carlo simulator (Node).
 - `sim-rs/` - the same simulator in Rust, about 6x faster.
@@ -89,21 +89,20 @@ pairing rules and output file. It splits the runs over the CPU cores.
 ```
 sh sim/build-rust.sh                 # build the binary (needs cargo)
 node sim/build-all.mjs               # uses Rust when the binary exists
-node sim/build-250k.mjs              # 250,000 runs for every section
+node sim/build-250k.mjs              # 40,000 runs for every section
 SIM_JS=1 node sim/build-all.mjs      # force the Node version
 ```
 
-Measured on 2 CPU cores, 2nd grade (236 players, 250,000 runs):
+Measured on 2 CPU cores, 2nd grade (241 players, 40,000 runs):
 
 | Version | Time |
 | --- | --- |
-| Node (`sim/simulate.mjs`) | 37 min |
-| Rust (`sim-rs`) | 4 min 15 s |
+| Node (`sim/simulate.mjs`) | about 6 min |
+| Rust (`sim-rs`) | 50 s |
 
-The Rust run gives the same totals as the Node run: expected points 828.5, mean
-score spread 0.87, 46.7 medal places, 12 class medals, 10 team trophies and
-27,496 stored opponent pairs. Per-player expected scores match the Node run
-with a correlation of 0.999996.
+The run prints its own checks: expected points 843.5 (843 plus byes), mean
+score spread 0.89, 47.5 medal places, 12 class medals, 10 team trophies and
+28,549 stored opponent pairs.
 
 `SIM_PROFILE=1` prints where the time goes (rounds, tiebreaks, team prizes).
 
@@ -124,8 +123,8 @@ A: A team is a school with at least 2 players. Its score is the sum of its top 3
 players' points. Tiebreaks: Modified Median, then Solkoff, then total.
 
 **Q: How many runs are used?**
-A: 250,000 for every grade. The opponent tables and the score-by-score medal
-chances use the first 50,000 runs; every count is divided by the number of runs
+A: 40,000 for every grade. The opponent tables and the score-by-score medal
+chances use all 40,000 runs; every count is divided by the number of runs
 it came from.
 
 **Q: What prizes are computed?**
@@ -133,7 +132,7 @@ A: Medals, class prizes (by rating band), and team trophies, following the 2026
 Sections and Prizes rules for each grade.
 
 **Q: Can I rerun for a different grade?**
-A: Yes. The app has a grade picker. Other grades use precomputed 1,000-run data.
+A: Yes. The app has a grade picker. Other grades use precomputed 40,000-run data.
 
 **Q: Do the live results survive a redeploy?**
 A: Yes. They live in the D1 database of the site, not in the page. A new deploy

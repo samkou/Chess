@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-// 250,000 runs for every section. The totals use all the runs. The opponent and
-// score-by-score tables count the first 50,000 runs (--detailruns), and the
+// 40,000 runs for every section. The totals use all the runs. The opponent and
+// score-by-score tables count all 40,000 runs (--detailruns), and the
 // stored per-run matrices use the first 5,000 (--detail) so the data files stay
 // small enough to publish. Every count is divided by the number of runs it came
 // from. Re-running skips finished sections unless FORCE=1 is set.
@@ -11,9 +11,9 @@ import { execFileSync } from 'node:child_process';
 const root = path.dirname(new URL(import.meta.url).pathname);
 const project = path.join(root, '..');
 const dataDir = path.join(project, 'data');
-const SIMS = 250000;
-const DETAIL = 5000;      // stored per-run matrices
-const DETAIL_RUNS = 50000; // opponent and score-by-score tables
+const SIMS = 40000;
+const DETAIL = 5000;       // stored per-run matrices
+const DETAIL_RUNS = 40000; // opponent and score-by-score tables
 const rustBin = path.join(project, 'sim-rs', 'target', 'release', 'swiss-sim');
 const useRust = !process.env.SIM_JS && fs.existsSync(rustBin);
 const label = (slug) => (slug === 'kindergarten' ? 'Kindergarten'
