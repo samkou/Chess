@@ -7,6 +7,7 @@
 | Matthew Wang | 1840 |  | 6.3 | 30902582 |
 | Akhil Gopu | 1813 |  | 6.2 | 32029095 |
 | Srihan Komarina | 1735 |  | 6.0 | 31894452 |
+| Suraj Tavhare | 1727 |  | 6.0 | 33168625 |
 | Dario Neshvadian | 1700 |  | 5.9 | 32205615 |
 | Ryan Lai | 1698 |  | 5.9 | 31354152 |
 | Rihaan Rahul | 1695 |  | 5.9 | 31619668 |
@@ -23,7 +24,6 @@
 | Justin Pang | 1554 |  | 5.5 | 30839927 |
 | Aadvik Iyer | 1550 |  | 5.5 | 31465705 |
 | Parth Shetty | 1539 |  | 5.5 | 31635119 |
-| Suraj Tavhare | 1520 |  | 5.4 | 33168625 |
 | Benjamin Abramowitz | 1512 |  | 5.4 | 31743130 |
 | Matias Falk | 1508 |  | 5.4 | 31667822 |
 | Vidhaath Sasisekar | 1493 |  | 5.3 | 32335801 |
@@ -151,6 +151,7 @@
 | Jingxi Lucas Yang | 810 |  | 3.5 | 31939722 |
 | Natalie Roth | 806 |  | 3.5 | 32023540 |
 | Amrith B Ram | 801 |  | 3.5 | 32446870 |
+| Luis Nieto | 798 |  | 3.4 | 32333329 |
 | Glenn Kim | 788 |  | 3.4 | 32174623 |
 | Henry Deneault | 781 |  | 3.4 | 32084280 |
 | Atharvaa Prasad | 771 |  | 3.4 | 32500228 |
@@ -183,7 +184,7 @@
 | Lavie Shapiro | 643 |  | 3.0 | 32625240 |
 | Lucas Meyer | 637 |  | 3.0 | 32821168 |
 | Jacqueline Liang | 636 |  | 3.0 | 32206862 |
-| Ori Raz | 635 |  | 3.0 | 31884712 |
+| Ori Raz | 635 | 6,7 | 3.0 | 31884712 |
 | Jasper Chau | 632 |  | 3.0 | 32694410 |
 | Shiv Amde | 627 |  | 3.0 | 32391882 |
 | Matthew Otunchiev | 622 |  | 3.0 | 31809387 |
@@ -199,16 +200,14 @@
 | Desmond Lee | 565 |  | 2.8 | 32248349 |
 | Vivian Deblock | 564 |  | 2.8 | 32608412 |
 | Aarosh Hariharan | 564 |  | 2.8 | 32197192 |
-| Henry Thomas | 564 |  | 2.8 | 32397604 |
 | Zachariah Marano | 556 |  | 2.8 | 32618247 |
 | Solomiia Haichenia | 552 |  | 2.8 | 33241533 |
 | Advith Gopinath | 534 |  | 2.7 | 32863418 |
-| Yogitha Krishna Nadella | 532 |  | 2.7 | 32119393 |
 | Sai Vora | 530 |  | 2.7 | 32631160 |
 | Xavier Li | 525 |  | 2.7 | 32689827 |
 | Leo Meconiates | 525 |  | 2.7 | 32875817 |
 | Arthur Zhu | 523 |  | 2.7 | 32609487 |
-| Yusuf Ziauddin | 521 | 7 | 2.7 | 33146541 |
+| Yusuf Ziauddin | 521 | 1,2 | 2.7 | 33146541 |
 | Nivaan Anand | 515 |  | 2.7 | 32160930 |
 | Mason McCutcheon | 511 |  | 2.7 | 31245338 |
 | Suhan Vijay | 478 |  | 2.6 | 32797652 |
@@ -231,12 +230,14 @@
 | Sricharan Manikandan | 372 |  | 2.3 | 32568585 |
 | Elizabeth Turner | 368 |  | 2.3 | 33346408 |
 | Levi Mekhtiyev | 365 |  | 2.3 | 31747393 |
+| Manuel Diaz Puentes | 362 |  | 2.3 | 32332202 |
+| Jose Campos | 360 |  | 2.3 | 32614020 |
 | Remington Johnson | 349 |  | 2.2 | 31938382 |
 | Ethan Stromfeld | 348 |  | 2.2 | 33119875 |
 | Kyle Sirui Wu | 347 |  | 2.2 | 31564322 |
 | Lincoln Joseph Rocco | 344 | 7 | 2.2 | 31541209 |
-| Simon Mitrofanov | 326 |  | 2.2 | 32029498 |
 | Alexander Skelton | 324 |  | 2.2 | 32658796 |
+| Gigi Martinez | 316 |  | 2.1 | 32805948 |
 | Jake Ford | 313 |  | 2.1 | 32264548 |
 | Daario Salvato | 304 |  | 2.1 | 33284912 |
 | Camila Diaz | 295 |  | 2.1 | 32201441 |
@@ -245,7 +246,6 @@
 | Raghav Gupta | 250 |  | 2.0 | 32865609 |
 | Aadvik Ganesh | 241 |  | 1.9 | 32638153 |
 | Oliver Flick | 240 |  | 1.9 | 32416782 |
-| Nila Arvind | 219 |  | 1.9 | 32605199 |
 | Kyson Johnson Liu | 196 |  | 1.8 | 31839211 |
 | Jett Hudson Griffin | 194 |  | 1.8 | 32913808 |
 | Aidan Yanczak | 186 | 5 | 1.8 | 33311432 |
@@ -253,8 +253,11 @@
 | Thomas Gleim | 139 |  | 1.7 | 32608396 |
 | Joseph Ahanobi-Ikekwere | 137 |  | 1.6 | 33122262 |
 | Valentina Philippakos | 131 |  | 1.6 | 32055413 |
+| Mia Leyva | 129 |  | 1.6 | 33360198 |
+| Adrian Hernandez | 117 |  | 1.6 | 33303863 |
 | Michael Guirguis | 109 |  | 1.6 | 32233918 |
 | Sophia Arno | 105 | 5 | 1.6 | 33305742 |
+| Anas Abdulaziz |  |  | 3.5 | 33422516 |
 | Caleb Armstrong |  | 3 | 3.5 | 33339769 |
 | Arjun Deshmukh |  |  | 3.5 | 33341446 |
 | Muhammad Quddus |  |  | 3.5 | 33302752 |

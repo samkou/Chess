@@ -24,7 +24,7 @@
 | Soham Patel | 1925 |  | 6.5 | 16590246 |
 | Lilian Eshkol | 1917 |  | 6.5 | 32809394 |
 | Prajit Manivannan | 1896 |  | 6.4 | 16776803 |
-| Aliana WCM Fausto | 1894 |  | 6.4 | 16089084 |
+| Aliana WCM Fausto | 1894 | 1 | 6.4 | 16089084 |
 | Lisa Sun | 1873 |  | 6.4 | 16057292 |
 | Lyric Barai | 1864 |  | 6.4 | 16347440 |
 | Aaron Krayn | 1834 |  | 6.3 | 15908552 |
@@ -59,7 +59,6 @@
 | Catherine Jiang | 1253 |  | 4.7 | 16293897 |
 | Rowan Liro | 1240 |  | 4.7 | 30357512 |
 | Juan Antonio Hidalgo | 1233 |  | 4.6 | 32062565 |
-| Parvati Chakrabarti | 1216 |  | 4.6 | 16255751 |
 | Samuel Brown | 1210 |  | 4.6 | 31576786 |
 | Kahla Morales | 1190 |  | 4.5 | 16117120 |
 | Derek Carrasco | 1180 |  | 4.5 | 31748063 |

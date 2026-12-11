@@ -29,6 +29,7 @@
 | Nethra Vinayagaram | 1922 |  | 6.5 | 30041004 |
 | Riaan Javeri | 1909 |  | 6.5 | 16378238 |
 | Alexander Hrithik Soll | 1901 |  | 6.5 | 16948262 |
+| Sparsh Panja | 1899 |  | 6.4 | 30557421 |
 | Alisher Ulugbekovich Khasanov | 1894 |  | 6.4 | 17028741 |
 | Khushi Kumari | 1884 |  | 6.4 | 30637081 |
 | Fiona Tushman | 1852 |  | 6.3 | 16503231 |
@@ -43,7 +44,6 @@
 | Shankaranarayanan Rajagopal | 1765 |  | 6.1 | 30369578 |
 | Anjyu Fujita | 1763 |  | 6.1 | 16878594 |
 | Rishab Ganesh | 1754 |  | 6.1 | 32558060 |
-| Kyla McRoy | 1732 |  | 6.0 | 17137715 |
 | Philip Parizianu | 1710 |  | 5.9 | 16138477 |
 | William Chen | 1696 |  | 5.9 | 30346009 |
 | Archit Dev | 1677 |  | 5.8 | 32350748 |
@@ -54,7 +54,7 @@
 | Katy Lee Liao | 1518 |  | 5.4 | 17063652 |
 | Coco Yao | 1492 |  | 5.3 | 16335651 |
 | Kiaan Javeri | 1464 |  | 5.3 | 16378244 |
-| Michael Khasis | 1462 |  | 5.3 | 16224282 |
+| Michael Khasis | 1462 | 1 | 5.3 | 16224282 |
 | Julian Ghatak | 1454 |  | 5.2 | 31804931 |
 | Dheeran S Koripella | 1453 |  | 5.2 | 30534714 |
 | Shannor Qiang | 1425 |  | 5.2 | 31362437 |
@@ -71,7 +71,7 @@
 | Bryce Chen | 1317 |  | 4.9 | 32425691 |
 | Roshni Alvarez | 1301 |  | 4.8 | 16873644 |
 | Dyland Quintero | 1299 |  | 4.8 | 31477370 |
-| Sky Wolf Rubinson Shashoua | 1281 |  | 4.8 | 30718877 |
+| Sky Wolf Rubinson Shashoua | 1281 | 1 | 4.8 | 30718877 |
 | Abram Felix Crystal | 1262 |  | 4.7 | 16184640 |
 | Emett Apple | 1259 |  | 4.7 | 30266074 |
 | Daryn Williams | 1236 |  | 4.6 | 17121834 |
@@ -81,7 +81,6 @@
 | Sahasra Degala | 1212 |  | 4.6 | 31825777 |
 | Pranavarjun Thungathurthi | 1207 |  | 4.6 | 30346752 |
 | Camden Mueller Keesee | 1136 |  | 4.4 | 31523042 |
-| Rosalie Hagen | 1120 | 1,2 | 4.3 | 31211252 |
 | Brian Howard Jones | 1097 |  | 4.3 | 32276672 |
 | Ronit Prasad | 1092 | 1 | 4.2 | 16630835 |
 | Aanya Kumar | 1090 |  | 4.2 | 16619791 |
@@ -92,7 +91,7 @@
 | Arnesh Mohanty | 976 |  | 3.9 | 32223281 |
 | Ahad Afzaal | 959 |  | 3.9 | 32620144 |
 | Aundrae Chang Jr | 950 |  | 3.9 | 30640581 |
-| James Duncan | 950 |  | 3.9 | 32329080 |
+| James Duncan | 950 | 1 | 3.9 | 32329080 |
 | Noah Perkins | 932 | 1 | 3.8 | 32032129 |
 | Lee Sandoval | 931 |  | 3.8 | 31011479 |
 | Michael Galbmillion | 904 |  | 3.7 | 30570633 |
@@ -102,6 +101,6 @@
 | Meredith Sosa Sanchez | 250 |  | 2.0 | 33175271 |
 | Micaela Aguilar-Chamorro |  |  | 3.5 | 33402401 |
 | Ken Ban |  |  | 3.5 | 33341694 |
-| Arrow Blaze Howe |  |  | 3.5 | 33373430 |
+| Arrow Blaze Howe |  | 6 | 3.5 | 33373430 |
 | Mohith Pallala |  |  | 3.5 | 33278246 |
 | Leandro Valentin |  |  | 3.5 | 33366998 |

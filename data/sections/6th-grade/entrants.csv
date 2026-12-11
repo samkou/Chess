@@ -7,7 +7,7 @@ Advik CM Manchanda,2102,30054176,TX,6th Grade,,BASIS Cedar Park
 Jack Boyer-Olson,2099,30489449,NY,6th Grade,,NEST+M
 Idan Eshkol,2088,32809389,GA,6th Grade,,Holy Innocents Episcopal School
 Jayden Li,2077,30082341,NJ,6th Grade,,
-Elizabeth WFM Zhou,2073,30081108,NY,6th Grade,,
+Elizabeth WFM Zhou,2073,30081108,NY,6th Grade,,Scarsdale Middle School
 Adrian Sommerstein,2067,30575100,NY,6th Grade,,IS 318 Eugeno Maria De Hostos
 Wan Qin WCM Li,2020,30427379,NY,6th Grade,,Success Academy Midtown West
 Evan Y Jin,2017,30495540,MO,6th Grade,,Community School
@@ -48,7 +48,7 @@ Oliver Chan,1703,30721528,NY,6th Grade,,Ethical Culture Fieldston School (Bronx)
 Addison Baumstark,1697,30048663,FL,6th Grade,,Oak Hall Lower School
 Avery Goodrich,1693,17355875,NY,6th Grade,,Dalton School
 Shlok Kaushik,1680,30522189,NC,6th Grade,,Harris Road Middle
-Zhong Rui Zachary Zheng,1674,31325486,CA,6th Grade,,Canyon Middle School
+Zhong Rui Zachary Zheng,1674,31325486,CA,6th Grade,3,Canyon Middle School
 Aadi Doshi,1672,30068480,NY,6th Grade,,Dalton School
 James McDonald,1658,30132859,FL,6th Grade,,Oak Hall Lower School
 Yoav Bloom,1657,32555463,NY,6th Grade,,Robert Cushman Murphy Junior High School
@@ -78,7 +78,6 @@ Sarvesh Sakthivel,1561,32653224,NJ,6th Grade,,
 Gowtham Chowdary Bodapati,1560,31665582,GA,6th Grade,,Piney Grove Middle School
 Dharsh Patibandla,1556,30141875,NJ,6th Grade,,Princeton Charter School
 Tarun Vinayagaram,1556,30154104,TX,6th Grade,,Uplift Education-North Hills Prep Middle
-Vivan Ghule,1547,30676227,NC,6th Grade,,Community House Middle
 Ziyang Su,1524,32544084,NY,6th Grade,,Scarsdale Middle School
 Drew Sigworth,1517,30804234,NY,6th Grade,,The Browning School
 Jonathan Masri,1514,32287249,NY,6th Grade,,Hebrew Academy of Nassau County
@@ -116,10 +115,9 @@ Ella Enhan Wang,1307,30451701,NY,6th Grade,,Haycock Elementary School
 Rahul Sreraman,1292,31161208,WA,6th Grade,,BASIS Independent Bothell School
 Adrian Chikosh,1282,31263754,MA,6th Grade,,Buckingham Browne & Nichols School
 Isabella Cheng,1281,32093572,NY,6th Grade,,Success Academy Midtown West
-Vihaan Nadella,1275,31557574,TN,6th Grade,,White Station Middle School
 Anastasia Keck,1274,32623274,MO,6th Grade,,
 Roman De Los Reyes,1256,31683725,NY,6th Grade,,IS 318 Eugeno Maria De Hostos
-Miles Chayun Huang,1251,31337180,MI,6th Grade,,GT Anywhere
+Miles Chayun Huang,1251,31337180,MI,6th Grade,,
 Alex Aminetzah,1238,17328420,NJ,6th Grade,7,The Elisabeth Morrow School
 Russell Cinquegrana,1235,30336616,NY,6th Grade,,NEST+M
 Mariam Kuruvilla,1226,30047105,NY,6th Grade,,Dalton School
@@ -133,12 +131,12 @@ Akastiya Vijay,1193,30892320,NC,6th Grade,,Alston Ridge Middle School
 Zijin Yang,1187,31339395,VA,6th Grade,,Spring Hill Elementary School
 Harper I Kim,1186,30109091,NY,6th Grade,,Basis Independent Brooklyn
 Pierce Mathis,1179,31907049,NY,6th Grade,,Columbia Grammar & Preparatory School
-Siddharth Shakya,1175,31845065,FL,6th Grade,,Horizon West Middle School
+Siddharth Shakya,1175,31845065,FL,6th Grade,,Horizon West Middle
 Nolan Gray,1169,30931671,FL,6th Grade,,Julia Landon College Prepartory & Leadership Development School
 Isaiah Kim,1165,30292009,FL,6th Grade,,Ruth K. Broad Bay Harbor K-8 Center
 Xingdi Lin,1151,33221135,CA,6th Grade,,Genevieve Didion School
-Brady Xu Anzivino,1148,32084097,MA,6th Grade,,The Fessenden School
-Anirudh Prabu,1142,31128148,CA,6th Grade,,Mission Hills Middle School/KLC Team (Kings Land Chess Academy)
+Brady Xu Anzivino,1148,32084097,MA,6th Grade,,Fessenden School
+Anirudh Prabu,1142,31128148,CA,6th Grade,,Mission Hills Middle
 Henry Teaford,1112,31351886,FL,6th Grade,,The Frazer School
 Om Palan,1102,31298638,CA,6th Grade,,Hopkins Middle School
 Alden Sato,1097,30980615,NY,6th Grade,,The Browning School
@@ -149,6 +147,7 @@ Alexander Schain,1074,31142388,NH,6th Grade,,McKelvie Intermediate School
 Shalin Sarin Gupta,1072,17207232,MA,6th Grade,,Learning Project Elementary School
 Daniel Powers,1064,32651716,FL,6th Grade,,Powers House Academy
 Dhruv Kurudi,1051,31659235,NJ,6th Grade,,South Jersey Innovation Center
+Luke Derek Arche Mosqueda,1051,32334797,WA,6th Grade,,
 Alexander J Mathew,1049,32509985,FL,6th Grade,,Mater Academy Northwood
 Chase Yuen,1041,30041382,NY,6th Grade,,The Speyer Legacy School
 Shyam Garg,1013,30970943,FL,6th Grade,,Lake Highland Preparatory School
@@ -163,32 +162,32 @@ Tristan Young,970,31835747,CA,6th Grade,,Harvest Park Middle School
 Rhys Siavash Stewart,968,30637242,NY,6th Grade,,Trinity School
 Ulas Suer,964,31575300,FL,6th Grade,,Lake Mary Preparatory School
 Ziv Tsai,955,30498940,FL,6th Grade,1,Orlando Science Elementary Charter School
-Luke Derek Arche Mosqueda,954,32334797,WA,6th Grade,,
 Eva Spielman,954,30069991,GA,6th Grade,,
 Felix Tellez-Garcia,952,31919203,AR,6th Grade,,Pulaski Academy
 Eva Sarin Pradhan,938,30103562,NY,6th Grade,,School of The Blessed Sacrament School
 Vihaan Gogineni,917,32030915,FL,6th Grade,,Liberty Middle School
-Maria Johanna Jayabarath,909,31025497,SC,6th Grade,,
 Nirvaan Dharak Patel,885,30454826,TX,6th Grade,,West Ridge Middle
 Edgar Zhou,871,31858238,CA,6th Grade,,
 Risa Dadala,870,32349920,MN,6th Grade,,4122 - Eagle Ridge Academy - Is
-John Petito,869,17355717,WA,6th Grade,,GT Anywhere
-Andrew Ichiro Rohrs,867,30081470,CT,6th Grade,,Speyer Legacy School
+John Petito,869,17355717,WA,6th Grade,,
+Andrew Ichiro Rohrs,867,30081470,CT,6th Grade,,The Speyer Legacy School
+Ruby Anria,860,31480625,FL,6th Grade,,John F. Kennedy Middle School
 Stowe French,855,31037617,FL,6th Grade,,Audubon Park Elementary School
-Vishnu Sai Vinay,845,32551075,CA,6th Grade,,GT Anywhere
+Logan Evan Perez,852,33348972,FL,6th Grade,,Howard D. McMillan Middle School
+Vishnu Sai Vinay,845,32551075,CA,6th Grade,,
 Daniel Diaz,839,32856711,FL,6th Grade,,Imater Academy Middle School
+Yvensky Marseille,790,31756971,FL,6th Grade,,John F. Kennedy Middle School
 Joseph Mathew,778,33202670,NJ,6th Grade,,
 Aadhavan Manikandan,772,33202008,FL,6th Grade,,Julia Landon College Prepartory & Leadership Development School
 Shreya Balu,763,30800805,FL,6th Grade,,Patriot Oaks Academy
-Andre Alexander Ramirez Puente,761,31828757,BC,6th Grade,,Colegio Alemán
+Andre Alexander Ramirez Puente,761,31828757,BC,6th Grade,,Colegio Aleman
 Paolo Olano,759,33300262,FL,6th Grade,,Mater Academy Lakes Middle School
 Kennan James Cranston,752,31613564,OR,6th Grade,,Sherman Junior/Senior High School
-Shin Tong Tsai,739,31656456,NC,6th Grade,,Salem Middle
+Andrea Shin Tong Tsai,739,31656456,NC,6th Grade,,Salem Middle
 Albert Alsheuski,729,31504831,NY,6th Grade,4,Yorkville East Middle School
-Sengkathir Hariprasad,728,32532664,FL,6th Grade,,
+Rodrigo Rodriguez,725,31480694,FL,6th Grade,,John F. Kennedy Middle School
 Grant Breunig,722,32245409,FL,6th Grade,1,Lake Highland Preparatory School
 Viaan Goyal,713,31721304,FL,6th Grade,"1,2",Lake Highland Preparatory School
-Viyaan Rao Puppala,711,31974878,TN,6th Grade,,East Brainerd Elementary School
 Sai Arunachalam Manickam,707,32751617,FL,6th Grade,,
 Damian Rodriguez,704,32564233,FL,6th Grade,,Academy Prep Center of Lakeland
 Aaladivetriselvan Sudalai,703,33067511,WA,6th Grade,,Odle Middle School
@@ -201,7 +200,9 @@ Pranavi K Chakravarthy,667,32000443,FL,6th Grade,,
 John Monsour,667,32750836,FL,6th Grade,,The Greene School
 Sawyer Anderson,659,31468041,FL,6th Grade,,Audubon Park Elementary School
 Max Wolf Banyan,658,32494247,PA,6th Grade,,Science Leadership Academy Middle School
+Samya Lapommeray,656,30814323,FL,6th Grade,,John F. Kennedy Middle School
 Finley Burton-Sparks,652,31046641,FL,6th Grade,"1,2",Audubon Park Elementary School
+Tristan Jacobson,644,30419411,FL,6th Grade,,Howard D. McMillan Middle School
 Gabriel Gutierrez Maruani,630,31310403,NY,6th Grade,,Ethical Culture Fieldston School (Bronx)
 Lubna Momin,608,31894839,NY,6th Grade,,
 Elijah Moore,607,32610426,FL,6th Grade,,Academy Prep Center of Lakeland
@@ -210,37 +211,48 @@ Elijah Cummings,595,32681105,FL,6th Grade,,Academy Prep Center of Tampa
 Zoran Kivich,595,32195936,NJ,6th Grade,,Pierrepont Elementary School
 Otis Wang,594,30127866,NY,6th Grade,,Avenues: The World School
 Jude J Leibfried-Dunleavy,578,31472497,NY,6th Grade,7,Birch Wathen Lenox School
+Lucas Hidalgo,563,33293600,FL,6th Grade,,South Miami Middle School
 Olivia Hoang,558,32565521,FL,6th Grade,,Academy Prep Center of Tampa
+David Phillip Espinet,552,32097908,FL,6th Grade,,Howard D. McMillan Middle School
 Niranjana Reji,549,32704228,GA,6th Grade,,
 Cadence Hayes,543,32673172,FL,6th Grade,,Academy Prep Center of Lakeland
 Diego Alejandro Lopez,537,33296342,FL,6th Grade,,Miami Lakes Middle School
 Krishav Mokhasania,531,32810100,FL,6th Grade,,River City Science Academy
 Andrea Nogura Bencomo,527,32564215,FL,6th Grade,,Academy Prep Center of Lakeland
+Víctor Gabriel Rivero,521,33360451,FL,6th Grade,,Howard D. McMillan Middle School
 Dasanii Andrews,512,32565566,FL,6th Grade,,Academy Prep Center of Tampa
 Amelie Johnson,503,31188029,FL,6th Grade,,The Bolles School
 Max Kulenovic,500,32032399,FL,6th Grade,,Ruth K. Broad Bay Harbor K-8 Center
 Aiden Flaherty,498,31644690,NY,6th Grade,,Avenues: The World School
-Harvey Thomas,487,32431416,NY,6th Grade,,The Anderson School
 Summer Lester,457,32565654,FL,6th Grade,,Academy Prep Center of Tampa
 Avyan Pande,442,32947288,WA,6th Grade,,Northstar Middle School
+Ana Briceno,439,33311005,FL,6th Grade,,John F. Kennedy Middle School
 Bilal Aquil,415,32565648,FL,6th Grade,,Academy Prep Center of Tampa
-George Poland,401,32304804,FL,6th Grade,,Lake Highland Preparatory School
+George Poland,401,32304804,FL,6th Grade,"1,3",Lake Highland Preparatory School
 Nithilan Gopinath,373,31967971,FL,6th Grade,,
 Jonathan Sayavan,345,32865071,FL,6th Grade,,One School of The Arts
 Alibeth Abad,335,32201395,FL,6th Grade,,E.W.F. Stirrup Elementary School
-Ryan Gutierrez,308,33305498,FL,6th Grade,,
+Ryan Gutierrez,308,33305498,FL,6th Grade,,Miami Lakes Middle School
 Theodore Speiser,306,30938242,NY,6th Grade,5,Collegiate School
 Nicolas Arias,249,32331367,FL,6th Grade,,Lake Highland Preparatory School
-William Groene,195,31435685,MD,6th Grade,,
-Reyansh Modi,195,32272099,FL,6th Grade,"1,2",Lake Highland Preparatory School
+Reyansh Modi,195,32272099,FL,6th Grade,1,Lake Highland Preparatory School
+Jack Carroll,190,32292516,FL,6th Grade,"1,2",Glenridge Middle School
 Vincent Mangano-Sather,184,33318407,FL,6th Grade,,
 Jayson Martin,172,33343675,FL,6th Grade,,Mater Academy Lakes Middle School
 Evan Robinson,158,33242626,FL,6th Grade,,Academy Prep Center of Lakeland
-Noor Allahwali,104,31574469,TX,6th Grade,,GT Anywhere
+David Gangadaw,156,33368773,FL,6th Grade,,John F. Kennedy Middle School
+Jayden Zelaya,121,33303346,FL,6th Grade,,South Miami Middle School
+Noor Allahwali,104,31574469,TX,6th Grade,,
+Christopher Toledo,101,33301796,FL,6th Grade,,South Miami Middle School
 HENRY VAUGHN WILSON,101,33275881,FL,6th Grade,,
 David Chan,,33310195,FL,6th Grade,,Orlando Science Elementary Charter School
+Dylan Chavez,,33426121,FL,6th Grade,,Howard D. McMillan Middle School
 Eli Fueyo,,33299313,FL,6th Grade,,South Miami Middle School
+Sara I Garcia,,33440007,FL,6th Grade,,Howard D. McMillan Middle School
+Kathleen Gunnells,,33446994,FL,6th Grade,,Howard D. McMillan Middle School
+Danny Hurtado,,33379512,FL,6th Grade,,Howard D. McMillan Middle School
 Alexa S. Lopez,,33439986,FL,6th Grade,,Howard D. McMillan Middle School
 Vihaan Mallampalli,,33227630,FL,6th Grade,,
-Maximo Maniatis,,33419838,NY,6th Grade,"1,2, 0pt: 7",Avenues: The World School
+Maximo Maniatis,,33419838,NY,6th Grade,"4,5, 0pt: 7",Avenues: The World School
 Matteo Nader-Facello,,33214889,TN,6th Grade,,Memphis University School
+Angelina Rodríguez,,33426347,FL,6th Grade,,Howard D. McMillan Middle School

@@ -236,6 +236,10 @@ struct Cfg {
     detail_sims: usize,
     // runs that count the opponent and score-by-score tables (the detail sample)
     detail_runs: usize,
+    // round 1 pairings that are already published: (white, black, white)
+    fixed_r1: Vec<(usize, usize, usize)>,
+    // round 1 byes from the published list: (player, points)
+    fixed_byes: Vec<(usize, f64)>,
     live: bool,
     seed: u32,
     prior: Vec<Option<LastYear>>,
@@ -538,8 +542,57 @@ fn load() -> Cfg {
         trend_bias[i] = b;
     }
 
+    // Published round 1 pairings. The file has one board per line,
+    // "White name|Black name". The real pairings replace the 28J pairing of
+    // round 1, so every chance in the output starts from the real board.
+    let pair_file = arg("pairings", "");
+    let mut fixed_r1: Vec<(usize, usize, usize)> = Vec::new();
+    let mut fixed_byes: Vec<(usize, f64)> = Vec::new();
+    if !pair_file.is_empty() {
+        match fs::read_to_string(&pair_file) {
+            Ok(txt) => {
+                let mut by_name: HashMap<String, usize> = HashMap::new();
+                for (i, p) in players.iter().enumerate() {
+                    by_name.insert(norm_name(&p.name), i);
+                }
+                for line in txt.split(['\n', '\r']) {
+                    let t = line.trim();
+                    if t.is_empty() || t.starts_with('#') {
+                        continue;
+                    }
+                    let f: Vec<&str> = t.split('|').map(|s| s.trim()).collect();
+                    if f.len() < 2 {
+                        continue;
+                    }
+                    if f[1].eq_ignore_ascii_case("bye") {
+                        if let Some(&i) = by_name.get(&norm_name(f[0])) {
+                            let pts = f.get(2).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.5);
+                            fixed_byes.push((i, pts));
+                        }
+                        continue;
+                    }
+                    if let (Some(&w), Some(&b)) =
+                        (by_name.get(&norm_name(f[0])), by_name.get(&norm_name(f[1])))
+                    {
+                        if w != b {
+                            fixed_r1.push((w, b, w));
+                        }
+                    }
+                }
+            }
+            Err(e) => eprintln!("cannot read pairings file {}: {}", pair_file, e),
+        }
+        eprintln!(
+            "published round 1 pairings: {} boards, {} byes",
+            fixed_r1.len(),
+            fixed_byes.len()
+        );
+    }
+
     let rating = players.iter().map(|p| p.rating).collect();
     Cfg {
+        fixed_r1,
+        fixed_byes,
         section,
         n,
         players,
@@ -1271,6 +1324,20 @@ fn run_range(
                 avail.push(i);
             }
 
+            // a published round 1 bye is not a board, and it must leave the
+            // list before the odd-man check below
+            if round == 1 {
+                for &(i, pts) in cfg.fixed_byes.iter() {
+                    if let Some(pos) = avail.iter().position(|&x| x == i) {
+                        sim.score[i] += pts;
+                        sim.had_bye[i] = 1;
+                        agg.bye_count[i] += 1;
+                        sim.round_res[i * ROUNDS] = pts;
+                        avail.remove(pos);
+                    }
+                }
+            }
+
             if avail.len() % 2 == 1 {
                 let mut pool: Vec<usize> = avail
                     .iter()
@@ -1299,7 +1366,32 @@ fn run_range(
                 avail.remove(pos);
             }
 
-            if round == 1 {
+            if round == 1 && !cfg.fixed_r1.is_empty() {
+                // The organizers have already paired round 1. Play exactly those
+                // boards, with the printed colors, so the output answers "what
+                // happens from this board" and not "what if they re-paired".
+                let mut mask = vec![false; n];
+                for &i in avail.iter() {
+                    mask[i] = true;
+                }
+                let mut used = vec![false; n];
+                for &(w, b, white) in cfg.fixed_r1.iter() {
+                    if used[w] || used[b] || !mask[w] || !mask[b] {
+                        continue;
+                    }
+                    sim.play(w, b, Some(white), detail, &mut agg);
+                    used[w] = true;
+                    used[b] = true;
+                }
+                // anyone the published list does not pair (a late entry) is
+                // paired the normal 28J way
+                let mut rest: Vec<usize> = avail.iter().copied().filter(|&i| !used[i]).collect();
+                rest.sort_by_key(|&i| sim.pno[i]);
+                let half = rest.len() / 2;
+                for b in 0..half {
+                    sim.play(rest[b], rest[half + b], None, detail, &mut agg);
+                }
+            } else if round == 1 {
                 avail.sort_by_key(|&i| sim.pno[i]);
                 let half = avail.len() / 2;
                 let start_color = if sim.rng.next_f() < 0.5 { 0 } else { 1 };
@@ -1877,7 +1969,9 @@ fn main() {
     json_str(&mut out, &cfg.section);
     out.push_str(&format!(",\"rounds\":{},\"sims\":{}", ROUNDS, cfg.sims));
     out.push_str(&format!(",\"detailSims\":{}", if detail { cfg.detail_sims } else { 0 }));
-    out.push_str(&format!(",\"detailRuns\":{}", if detail { cfg.detail_runs } else { 0 }));    out.push_str(&format!(",\"players\":{},\"seed\":{}", n, cfg.seed));
+    out.push_str(&format!(",\"detailRuns\":{}", if detail { cfg.detail_runs } else { 0 }));
+    out.push_str(&format!(",\"round1Fixed\":{}", cfg.fixed_r1.len()));
+    out.push_str(&format!(",\"players\":{},\"seed\":{}", n, cfg.seed));
     out.push_str(",\"pairing\":\"USCF 7th edition, chapter 2 (28J, 28N, 29C1, 29D1, 29E)\"");
     out.push_str(",\"tiebreaks\":\"Modified Median, Solkoff, cumulative, head-to-head, then random\"");
     out.push_str(&format!(

@@ -1,4 +1,5 @@
 Name,Rating,USCF ID,State,Section,Byes,School
+Alexander Jasinski,2303,30029349,FL,7th Grade,,K12 Private Academy
 Lev CM Shangin,2293,17117362,NY,7th Grade,,The Speyer Legacy School
 Ariv Debmisra,2210,17314200,PA,7th Grade,,Garnet Valley Middle School
 Rishith Bhoopathi,2195,30394882,NJ,7th Grade,,
@@ -63,15 +64,17 @@ Julian Warren,1690,30982540,NY,7th Grade,,IS 318 Eugeno Maria De Hostos
 Damien Nguyen,1688,32128047,VA,7th Grade,,Carson Middle School
 Pranav Khandelwal,1684,31756384,CA,7th Grade,,Folsom Middle School
 Advaith Rangaramanujam Muthu,1643,30595584,NJ,7th Grade,,Woodrow Wilson Middle School
+Trishaan Dhamija,1642,30314974,NY,7th Grade,,
 Tapasya Karry,1642,30183968,TX,7th Grade,,Perry Middle
 Jacob Yang,1639,30736873,NY,7th Grade,,Success Academy Hudson Yards
 Vinay Karthik,1632,32090110,MN,7th Grade,,Scott Highlands Middle
 Atreya Marballi,1631,30163466,NY,7th Grade,,Hunter College Elementary and High School
 Holden Wen,1616,30603646,NJ,7th Grade,,Avenues: The World School
-Moksh Maru,1600,32507440,FL,7th Grade,,Sanford Middle School
+Moksh Maru,1600,32507440,FL,7th Grade,"3,4",Sanford Middle School
 Henry Arnold,1591,17321097,NY,7th Grade,,Hunter College Elementary and High School
 Timothy S Wang,1585,30496380,NY,7th Grade,,Scarsdale Middle School
 Evelyn Crawford,1581,30928459,FL,7th Grade,,Julia Landon College Prepartory & Leadership Development School
+Rogelio Ordaz,1580,31843529,FL,7th Grade,,Herbert A. Ammons Middle School
 Dimitri Alexander Smalley,1577,31119430,ME,7th Grade,,N/A
 Raenan Ho,1575,30714188,NY,7th Grade,,The Anderson School
 Max Debenedittis,1572,30761164,NY,7th Grade,,IS 318 Eugeno Maria De Hostos
@@ -82,7 +85,7 @@ Michael Szwarc,1537,31896096,NY,7th Grade,,IS 318 Eugeno Maria De Hostos
 Jose Rondeau,1528,16829698,NY,7th Grade,,Dalton School
 Nico Nemeth,1519,32141919,FL,7th Grade,,
 Jack Myer Bryant,1508,17051245,TX,7th Grade,,O Henry Middle
-Reyaansh Madala,1507,31564526,FL,7th Grade,,Saint Stephen's Episcopal School
+Reyaansh Madala,1507,31564526,FL,7th Grade,,St Stephen's Episcopal School
 Yaseen Helmy,1506,32055890,WA,7th Grade,,Chinook Middle School
 Kabir Shankar Bhatia,1505,17242975,NY,7th Grade,,Collegiate School
 Mateo Maurentt,1500,30208512,NY,7th Grade,,IS 318 Eugeno Maria De Hostos
@@ -101,7 +104,7 @@ Prahalad Raghavendran,1443,30310037,CA,7th Grade,,Stratford School (Fremont)
 Aarush Jupudi,1441,17322875,TX,7th Grade,,Carroll Middle
 Shreya Om Vemulapalli,1433,30729152,NY,7th Grade,,
 Oliver Fox Mueller,1429,30803299,NY,7th Grade,,MS 442 Carroll Gardens School for Innovation
-Cian Munjal,1417,30746192,TX,7th Grade,,Austin International School
+Cian Munjal,1417,30746192,TX,7th Grade,7,Austin International School
 Viaan Mohan,1415,30614338,FL,7th Grade,,Lake Nona Middle School
 Sayan Sivaganesh Nagavalli,1410,31876340,FL,7th Grade,,Luminary Middle School
 Teddy Giuliano,1402,30060913,NY,7th Grade,,Dalton School
@@ -121,7 +124,6 @@ Jason Silverman,1318,30779993,NY,7th Grade,,Lower Manhattan Community Middle Sch
 Gaurang Yadav Vanamula,1318,32195650,GA,7th Grade,,Desana Middle School
 Sasha Anjali Chugh,1299,30923072,CA,7th Grade,,Presidio Knolls School
 Theo Yook,1291,31148937,NY,7th Grade,,Dalton School
-Landon Watkins,1287,32698742,IL,7th Grade,,Calvary Academy
 Luka Lee Ferrell,1277,32240370,WA,7th Grade,,
 Akash Vadlamani,1266,31185080,TX,7th Grade,,T.H. Rogers School
 Lucy Aymin Siu,1264,30579201,NY,7th Grade,"5,6, 0pt: 7",Scarsdale Middle School
@@ -130,7 +132,7 @@ David Elay Sari,1261,31839954,DE,7th Grade,,Conrad Schools of Science
 Davin Elay Sari,1255,31840015,DE,7th Grade,,Conrad Schools of Science
 Mithran Prasanna Balachander,1249,31791878,NC,7th Grade,,Harris Road Middle
 Gabriel Moguillansky,1234,17149436,FL,7th Grade,1,Oak Hall Lower School
-Mark Ekizian,1214,30573912,NY,7th Grade,7,The Browning School
+Mark Ekizian,1214,30573912,NY,7th Grade,,The Browning School
 Pooja Sreekumar,1208,30139208,VA,7th Grade,,Poplar Tree Elementary School
 Sanjoli Ghosh,1202,30686774,FL,7th Grade,,Sanford Middle School
 Agastya Rana,1202,30858211,TN,7th Grade,,
@@ -139,30 +141,37 @@ Briant Hodge,1189,30308788,VA,7th Grade,,St Gregory The Great School
 Shardul Praful Patil,1186,31771917,NC,7th Grade,,Alston Ridge Middle School
 Rishaan Dholakia,1182,30072424,GA,7th Grade,,
 Timmly Huang,1146,30089394,FL,7th Grade,,Pine View School
-Keshav Bhuyan,1133,17191668,NY,7th Grade,"1,2",Collegiate School
+Keshav Bhuyan,1133,17191668,NY,7th Grade,,Collegiate School
 Akhilesh Kattamuri,1133,30056393,TX,7th Grade,,Florence W Stiles Middle
 Akhil Sakthiraj,1130,32517398,OH,7th Grade,,Olentangy Shanahan Middle School
 Alex Jacobson,1128,32382283,FL,7th Grade,2,Glenridge Middle School
 Siddharth Prabu,1099,31726744,FL,7th Grade,,
 Mukilan Karthik,1079,30363665,FL,7th Grade,,
+Sophia Ramos,1078,17282526,FL,7th Grade,,John F. Kennedy Middle School
 Ryan Semnani,1068,31545256,OH,7th Grade,,Maumee Valley Country Day School
 Reyaansh Patel,1056,32233002,FL,7th Grade,,Switzerland Point Middle School
 Michael Terentiev,1053,32196068,NY,7th Grade,7,
 Vihaan Gosai,1031,32852912,TN,7th Grade,,Central Magnet School
+Jeremy Torresobando,1028,33097186,FL,7th Grade,,Howard D. McMillan Middle School
 Uma Hannah Kelner Hallum,1017,30328186,NY,7th Grade,,Basis Independent Brooklyn
 Josiah Mateo Apuyan,1016,32234165,FL,7th Grade,,Abraham Lincoln Middle School
 Igor Malyi,1014,31423199,FL,7th Grade,,Ruth K. Broad Bay Harbor K-8 Center
+Joel Estupinan,1008,31720008,FL,7th Grade,,Howard D. McMillan Middle School
 Panos Kyriakou,1006,30337905,FL,7th Grade,,Lake Highland Preparatory School
 Avishka Bommakanti,997,31973008,FL,7th Grade,,Farnell Middle School
+Kenny Martinez,997,30759253,FL,7th Grade,,John F. Kennedy Middle School
 Landon Worley,988,32902909,FL,7th Grade,,Lake Forrest Preparatory School
 Jackson Rocco,987,16984526,NY,7th Grade,7,Collegiate School
+Aiden Naidoo,980,32697198,FL,7th Grade,,Howard D. McMillan Middle School
 Aikam Sharma,980,30514536,FL,7th Grade,,Abraham Lincoln Middle School
 Nathan Silverberg,976,32511584,NJ,7th Grade,,Yavneh Academy
 Dhruva Peyyeti,975,30877739,GA,7th Grade,,Lost Mountain Middle School
 Pranav Raman,964,32207585,CA,7th Grade,,Hopkins Middle School
 Bodhi Herman,961,32361104,FL,7th Grade,,Audubon Park Elementary School
 Grayson Ho,960,30760900,MD,7th Grade,"1,2",Hampstead Hill Academy
+Lucas Torry,950,33309003,FL,7th Grade,,Howard D. McMillan Middle School
 Elijah Brinkley,942,32275931,FL,7th Grade,,Academy Prep Center of Lakeland
+Matthew Garcia,942,32378314,FL,7th Grade,,Irving & Beatrice Peskoe K-8 Center
 Julian Moguillansky,939,17149594,FL,7th Grade,1,Oak Hall Lower School
 Viren Reddy,936,30589078,TN,7th Grade,,Central Magnet School
 Diana Sishodia,932,17121065,NY,7th Grade,,Hunter College Elementary and High School
@@ -172,7 +181,7 @@ Boris John Ellsworth,919,30337729,FL,7th Grade,3,Windermere Preparatory School
 Knox Wilder,917,30970966,FL,7th Grade,1,Lake Highland Preparatory School
 Haley Kaminsky,913,30955503,NY,7th Grade,,
 Ishaan Pokala,912,31761867,FL,7th Grade,,
-Eli Li,897,33314564,NY,7th Grade,,The Madeleine Brennan School
+Eli Li,897,33314564,NY,7th Grade,,IS 201 Madeleine Brennan
 Hari Mylavarapu,897,32407784,MN,7th Grade,,Dakota Hills Middle
 Abhimanyu Ramakrishnan,893,32371164,FL,7th Grade,,
 Norlan Wang,891,32243512,FL,7th Grade,,Indian Trails Middle School
@@ -180,44 +189,57 @@ Daniel Zhu,878,32363752,DE,7th Grade,,Tower Hill School
 Neil Yogeshkumar Kuite,876,31903096,CA,7th Grade,,The Quarry Lane School
 Jahleel Bryant,849,32275913,FL,7th Grade,,Academy Prep Center of Tampa
 Nicholas Morales,799,32075573,FL,7th Grade,,Divine Savior Academy
+Luis Paez Marín,782,32323202,FL,7th Grade,,Rockway Middle School
 Amogh Kalluru,778,31884333,FL,7th Grade,,Abraham Lincoln Middle School
 Chance Owens,776,32565504,FL,7th Grade,,Academy Prep Center of Tampa
 Yaroslav Pylypenko,775,31681003,FL,7th Grade,,iPrep Academy North
 Matviy Pelesh,748,33198759,MD,7th Grade,,Bel Air Middle School
 John Blackburn Dempsey,742,31754557,DC,7th Grade,,St Albans School
 Shravya Ramkumar,719,31831783,CA,7th Grade,,
+David Mendez,718,33373077,FL,7th Grade,,Shenandoah Middle School
 Jake Nian Cheyne,707,30802082,FL,7th Grade,,Ruth K. Broad Bay Harbor K-8 Center
+Lazaro Morffi,696,32380472,FL,7th Grade,,Shenandoah Middle School
 Anuj Mangula,688,31615802,CA,7th Grade,,Juan Cabrillo Middle School
 Lloyd Jacob Zerbe,685,30620416,FL,7th Grade,,Trinity Educational Academy Home School (TEACH)
 Joseph Highfield,663,30968976,FL,7th Grade,,Lake Highland Preparatory School
 Josiah McKenzie,656,33242560,FL,7th Grade,,Academy Prep Center of Lakeland
+Samuel Lyles,646,32380482,FL,7th Grade,,Shenandoah Middle School
 Ayden Anjarwalla,627,30969006,FL,7th Grade,,Bridgewater Middle School
 Travis Fasion,612,32565558,FL,7th Grade,,Academy Prep Center of Tampa
 Guhan Reddy Ganta,609,33175556,GA,7th Grade,,Brandywine Elementary School
 Samridh Bhattacharyya,599,30873635,NC,7th Grade,,Triangle Math and Science Academy
 Faith Brijkumar,599,32564176,FL,7th Grade,,Academy Prep Center of Lakeland
 Jaiden S Suratwala,590,32883596,NY,7th Grade,,Ethical Culture Fieldston School (Bronx)
+Bodhi Liro,586,30766067,FL,7th Grade,,Howard D. McMillan Middle School
+Adhir Yzquierdo,560,32614379,FL,7th Grade,,Howard D. McMillan Middle School
 Penn Carolan,546,32318128,FL,7th Grade,,Audubon Park Elementary School
 Kingston Balloon,537,32348047,FL,7th Grade,,Academy Prep Center of Tampa
 Alejandro Garcia,520,32565311,FL,7th Grade,,Academy Prep Center of Lakeland
+Julius Lapommeray,513,30814341,FL,7th Grade,,John F. Kennedy Middle School
 Asher Jones,509,32811570,FL,7th Grade,,Academy Prep Center of Lakeland
 Daniel Rojas Machado,509,32652705,FL,7th Grade,,Mater Academy Lakes Middle School
 Dylan Munoz,489,32009504,FL,7th Grade,,Academy Prep Center of Tampa
+Nathan Gonzalez,465,33301871,FL,7th Grade,,Irving & Beatrice Peskoe K-8 Center
 Gautham Satishkumar,452,30737793,WA,7th Grade,"1,2",Evergreen Middle School (Redmond)
-Mariia Mitrofanova,431,31716760,FL,7th Grade,,
+Kevin Carlos Sosa,449,33306736,FL,7th Grade,,Howard D. McMillan Middle School
+Joshuan Sanchez,435,33306671,FL,7th Grade,,Howard D. McMillan Middle School
 Sarai Kelly,416,32565490,FL,7th Grade,,Academy Prep Center of Tampa
 Mia Hoang,412,32565668,FL,7th Grade,,Academy Prep Center of Tampa
 Torrie Mason,411,32681141,FL,7th Grade,,Academy Prep Center of Tampa
 Jaymes Martin,407,32629780,FL,7th Grade,,Mater Academy Lakes Middle School
 Alexandros Peter Philippakos,387,32055327,FL,7th Grade,,Westlake Christian School
 Leandra Diggs,370,32009594,FL,7th Grade,,Academy Prep Center of Tampa
+Abrian Rodriguez,364,32609449,FL,7th Grade,,Irving & Beatrice Peskoe K-8 Center
 Naitree Sachin Badole,334,33115730,TX,7th Grade,,Quail Valley Middle
 Julia Zavala,301,33392308,NY,7th Grade,,Dalton School
 Honey Kirschbaum,258,17268785,NC,7th Grade,,
+Derek Rivas Rocha,250,31526180,FL,7th Grade,,Shenandoah Middle School
+Ian Tze-Yan Poon,111,33356089,FL,7th Grade,,John F. Kennedy Middle School
 Lucia Bellavia,105,32416603,FL,7th Grade,,Gifford Middle School
-Luke Begehr,,0,FL,7th Grade,,One School of the Arts and Science
+Luke Begehr,,0,FL,7th Grade,,One School of The Arts and Science
 SPENCER COHEN,,33422298,FL,7th Grade,,One School of The Arts
-aneesh ponnathota,,0,FL,7th Grade,,
+Valentina Fernandez,,33439992,FL,7th Grade,,Howard D. McMillan Middle School
 Veronica Gonzalez,,33343094,FL,7th Grade,,Mater Academy Lakes Middle School
 KIRK GUNTHER,,33333852,FL,7th Grade,,One School of The Arts
+Aneesh Ponnathota,,33447924,FL,7th Grade,,
 Fernando Rodriguez,,33343631,FL,7th Grade,,St Mary Magdalen Catholic School

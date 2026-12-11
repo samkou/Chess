@@ -24,6 +24,14 @@ copy('data/last-year.csv');
 copy('data/backtest-summary.json');
 copy('sim/simulate.mjs');
 
+// the official pairings and results, one file per grade
+const pubDir = path.join(root, 'published');
+if (fs.existsSync(pubDir)) {
+  for (const f of fs.readdirSync(pubDir)) {
+    if (f.endsWith('.json')) copy(path.join('published', f), path.join('published', f));
+  }
+}
+
 const secDir = path.join(root, 'data', 'sections');
 for (const slug of fs.readdirSync(secDir)) {
   const file = path.join(secDir, slug, 'data.json');

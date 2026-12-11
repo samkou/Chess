@@ -5,7 +5,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]/g, '');
 
-let DATA, P, N, SIMS, DSIMS, DRUNS, R2, SC, LIVE16, byIndex, idIndex, pairMap, teamPrizeByName;
+let DATA, P, N, SIMS, DSIMS, DRUNS, R2, SC, LIVE16, byIndex, idIndex, pairMap, teamPrizeByName, PUB;
 const state = {
   sel: 0, sort: 'avg', q: '', teamSel: null, watch: new Set(), order: [],
   live: new Map(), liveRound: 1,
@@ -62,6 +62,7 @@ async function init() {
   DRUNS = DATA.meta.detailRuns || SIMS;
   R2 = DATA.meta.scoreBuckets;
   teamPrizeByName = new Map((DATA.teamPrizes || []).map((t) => [t.name, t]));
+  PUB = await loadPublished();
 
   byIndex = new Map(P.map((p) => [p.i, p]));
   idIndex = new Map(P.filter((p) => p.uscf && p.uscf !== '0').map((p) => [p.uscf, p.i]));
@@ -156,6 +157,7 @@ async function init() {
   initCompare();
   renderPrizes();
   initLive();
+  initPairings();
 
   // deep link: #p=<USCF id>
   const m = location.hash.match(/^#p=(.+)$/);
@@ -178,7 +180,7 @@ function initTabs() {
     const b = e.target.closest('button[data-tab]');
     if (!b) return;
     for (const t of $('#tabs').querySelectorAll('button')) t.classList.toggle('active', t === b);
-    for (const v of ['players', 'teams', 'prizes', 'live', 'method']) {
+    for (const v of ['players', 'teams', 'prizes', 'pairings', 'live', 'method']) {
       $('#view-' + v).classList.toggle('hidden', v !== b.dataset.tab);
     }
   });
@@ -345,6 +347,7 @@ function renderPlayer() {
             <span>USCF ${esc(p.uscf || '—')}</span>
             <span>Organizer projected ${p.proj.toFixed(1)}</span>
             <span>Byes: ${byeRounds.length ? esc(byeRounds.join(', ')) : 'none'}</span>
+            ${pairingText(p)}
             ${p.lastYear ? `<span>Last year: <b>${p.lastYear.pts.toFixed(1)}</b> points (${esc(p.lastYear.section)}${p.lastYear.place ? ', place ' + p.lastYear.place : ''})</span>` : ''}
           </div>
         </div>
@@ -606,7 +609,27 @@ const LIVE = {
 let PID_MAP = null;
 let NAME_MAP = null;
 const pidOf = (i) => (P[i].uscf && P[i].uscf !== '0' ? 'u' + P[i].uscf : 'n' + norm(P[i].name));
-const roundOf = (r) => (LIVE.rounds[r] && LIVE.rounds[r].boards) || [];
+// The published pairings come from the official US Chess results page and are
+// saved by sim/fetch-results.mjs. A saved board list for a round wins over them,
+// so a corrected result in the Live tab stays corrected.
+const pubRound = (r) => (PUB && PUB.rounds && PUB.rounds[r]) || [];
+const roundOf = (r) => {
+  const saved = (LIVE.rounds[r] && LIVE.rounds[r].boards) || [];
+  return saved.length ? saved : pubRound(r);
+};
+const roundHasResult = (r) => roundOf(r).some((b) => b.res != null);
+
+async function loadPublished() {
+  const slug = gradeSlug() || '2nd-grade';
+  try {
+    const r = await fetch(`published/${slug}.json`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.rounds ? j : null;
+  } catch (e) {
+    return null;
+  }
+}
 
 function initLive() {
   PID_MAP = new Map();
@@ -765,6 +788,7 @@ function renderBoards() {
       <code>Doe, Jane ; Smith, John ; 1-0</code>.</p>`;
     return;
   }
+  const played = list.filter((b) => b.kind === 'game' && b.res != null).length;
   const rows = list.map((b, k) => {
     const wi = PID_MAP.get(b.w);
     if (wi == null) return '';
@@ -776,6 +800,7 @@ function renderBoards() {
         <span class="lv-p"><span class="cl w"></span>${esc(P[wi].name)}</span>
         <span class="lv-p"><span class="cl b"></span>${esc(P[bi].name)}</span>
         <select class="lv-res" data-board="${k}">
+          <option value="none"${b.res == null ? ' selected' : ''}>not played</option>
           <option value="1"${b.res === 1 ? ' selected' : ''}>1-0</option>
           <option value="0.5"${b.res === 0.5 ? ' selected' : ''}>½-½</option>
           <option value="0"${b.res === 0 ? ' selected' : ''}>0-1</option>
@@ -797,8 +822,11 @@ function renderBoards() {
     </div>`;
   }).join('');
   const unpaired = N - new Set(list.filter((b) => b.kind === 'game').flatMap((b) => [b.w, b.b])).size;
+  const official = !(LIVE.rounds[r] && LIVE.rounds[r].boards);
   $('#live-boards').innerHTML = `<div class="lv-head"><span></span><span>White</span><span>Black</span><span class="num">Result</span><span></span></div>
     <div class="lv-scroll">${rows || '<p class="hint">Nothing to show.</p>'}</div>
+    ${official && games ? `<p class="hint">These pairings come from the official US Chess page.
+      ${played} of ${games} games have a result. Set the result of each finished game and it is saved for everyone.</p>` : ''}
     ${games && unpaired > 0 ? `<p class="hint">${unpaired} player${unpaired === 1 ? '' : 's'} without a game in this round.</p>` : ''}`;
 }
 
@@ -811,6 +839,7 @@ function onBoardEdit(e) {
   const b = list[k];
   if (!b) return;
   if (sel.value === 'out') { list[k] = { w: b.w, b: null, res: 0, kind: 'out' }; }
+  else if (sel.value === 'none') { list[k] = { ...b, res: null }; }
   else if (b.kind === 'game') { list[k] = { ...b, res: Number(sel.value) }; }
   else { list[k] = { w: b.w, b: null, res: Number(sel.value), kind: 'bye' }; }
   postRound(r, list);
@@ -963,24 +992,34 @@ function buildLiveState() {
   const roundsPlayed = [];
   for (let r = 1; r <= DATA.meta.rounds; r++) {
     const list = roundOf(r);
-    if (!list.length) continue;
-    let any = false;
+    if (!list.length) break;
+    // a round counts only when every board of it has a result. A round that is
+    // still being played leaves the forecast on the last finished round.
+    if (list.some((b) => b.res == null)) break;
+    const seen = new Set();
     for (const b of list) {
       const wi = PID_MAP.get(b.w);
       if (wi == null) continue;
-      if (b.kind === 'out') { out[wi] = 1; hadBye0[wi] = 1; any = true; continue; }
-      if (b.kind === 'bye') { score0[wi] += b.res; hadBye0[wi] = 1; any = true; continue; }
+      seen.add(b.w);
+      if (b.kind === 'out') { out[wi] = 1; hadBye0[wi] = 1; continue; }
+      if (b.kind === 'bye') { score0[wi] += b.res; hadBye0[wi] = 1; continue; }
       const bi = PID_MAP.get(b.b);
       if (bi == null) continue;
+      seen.add(b.b);
       score0[wi] += b.res;
       score0[bi] += 1 - b.res;
       wc0[wi]++; bc0[bi]++;
       hist0[wi * DATA.meta.rounds + r - 1] = 1;
       hist0[bi * DATA.meta.rounds + r - 1] = 2;
       played0.add(Math.min(wi, bi) * N + Math.max(wi, bi));
-      any = true;
     }
-    if (any) roundsPlayed.push(r);
+    // a player the official list does not pair takes the odd-man full-point bye
+    for (let i = 0; i < N; i++) {
+      if (out[i] || seen.has(pidOf(i))) continue;
+      score0[i] += 1;
+      hadBye0[i] = 1;
+    }
+    roundsPlayed.push(r);
   }
   return { score0, wc0, bc0, hist0, played0, out, hadBye0, roundsPlayed };
 }
@@ -1043,24 +1082,35 @@ function buildLiveCfg(st) {
   let last = 0;
   for (const r of st.roundsPlayed) last = Math.max(last, r);
 
+  // The pairings of the next round are often up before the games are played.
+  // The simulation then starts from those exact boards, not from a guess.
+  const fixed = [];
+  for (const b of pubRound(last + 1)) {
+    if (b.kind !== 'game' || b.res != null) continue;
+    const a = PID_MAP.get(b.w), c = PID_MAP.get(b.b);
+    if (a == null || c == null) continue;
+    fixed.push([a, c, a]);
+  }
+
   return {
     n: N, rating, pno, formSd, trendBias, halfByes, zeroRounds, unrated,
     out: st.out, hadBye0: st.hadBye0, score0: st.score0, wc0: st.wc0, bc0: st.bc0,
     hist0: st.hist0, played0: st.played0, classOf, nClass: classes.length,
     teams, medalPlaces: DATA.prizes.medalPlaces, teamTrophies: DATA.prizes.teamTrophies,
     fromRound: last + 1,
+    fixed,
     mates: (a, b) => mateSet.has(Math.min(a, b) * N + Math.max(a, b)),
   };
 }
 
 function rebuildLive() {
   LIVE.state = buildLiveState();
-  if (!LIVE.state.roundsPlayed.length) {
+  const cfg = buildLiveCfg(LIVE.state);
+  if (!LIVE.state.roundsPlayed.length && !cfg.fixed.length) {
     LIVE.sim = null; LIVE.progress = 0; LIVE.cfg = null;
     renderStatus(); renderLiveOut();
     return;
   }
-  const cfg = buildLiveCfg(LIVE.state);
   LIVE.cfg = cfg;
   LIVE.sim = null;
   LIVE.progress = 0;
@@ -1132,7 +1182,7 @@ function liveRows() {
 
 function renderLiveOut() {
   const el = $('#live-out');
-  if (!LIVE.state || !LIVE.state.roundsPlayed.length) {
+  if (!LIVE.sim && (!LIVE.state || !LIVE.state.roundsPlayed.length)) {
     el.innerHTML = `<section class="panel body-pad" style="margin-top:18px">
       <h2>No results yet</h2>
       <p class="hint">Paste the boards and results of round 1 above. The other tabs show the model before the event;
@@ -1218,11 +1268,15 @@ function renderLiveOut() {
         <td class="num mono"><b>${(sim.nextPts[r.i] / runs).toFixed(2)}</b></td>
       </tr>`;
     }).join('');
+    const publishedNext = LIVE.cfg && LIVE.cfg.fixed.length > 0;
     nextHtml = `<section class="panel body-pad" style="margin-top:18px">
-      <h2>Round ${next} — who each player is likely to meet</h2>
-      <p class="hint" style="margin-top:-6px">The pairings of round ${next} are not known yet, so the model plays them
-        from the real standings. The opponent is the one that comes up most often in ${runs.toLocaleString()} runs,
-        with the chance to meet that round. Win, draw and loss are per game.</p>
+      <h2>${publishedNext ? `Round ${next} — the posted pairings` : `Round ${next} — who each player is likely to meet`}</h2>
+      <p class="hint" style="margin-top:-6px">${publishedNext
+        ? `The organizers have posted the round ${next} pairings, so every player meets the posted opponent.
+          Win, draw and loss are per game over ${runs.toLocaleString()} runs from those boards.`
+        : `The pairings of round ${next} are not known yet, so the model plays them
+          from the real standings. The opponent is the one that comes up most often in ${runs.toLocaleString()} runs,
+          with the chance to meet that round. Win, draw and loss are per game.`}</p>
       <table><thead><tr><th>Player</th><th>Most likely opponent</th><th class="num">Chance to meet</th>
         <th class="num">Win / draw / loss</th><th class="num">Exp. points</th></tr></thead>
         <tbody>${nextRows}</tbody></table></section>`;
@@ -1245,8 +1299,10 @@ function renderLiveOut() {
       <div class="live-head">
         <div>
           <h2>Where the event stands</h2>
-          <p class="hint" style="margin-top:-6px">${rDone} of ${total} rounds entered.
-            Every number comes from ${runs.toLocaleString()} new tournaments played from the real standings.
+          <p class="hint" style="margin-top:-6px">${rDone} of ${total} rounds finished.
+            Every number comes from ${runs.toLocaleString()} new tournaments ${rDone
+              ? 'played from the real standings'
+              : 'played from the posted round 1 pairings'}.
             “Model before” is what the model expected the player to score in these ${rDone} rounds.</p>
         </div>
         <input id="live-find" type="search" class="live-find" placeholder="Find a player or school…" value="${esc(LIVE.find)}">
@@ -1449,6 +1505,116 @@ function renderTeamDetail(name) {
           when this player withdraws or misses every round.</p>
       </div>
     </div>`;
+}
+
+/* ------------------------------------------------------------- pairings */
+// The board list of each round, straight from the official US Chess page.
+// Before the event these are the pairings; as the rounds finish they become
+// the results.
+const PAIR = { round: null, q: '' };
+const SOURCE = 'https://uschess.org/results/2026/k12/';
+
+const resText = (b) => {
+  if (b.kind === 'bye') return b.res == null ? 'bye' : `bye ${b.res === 1 ? '1' : b.res === 0.5 ? '½' : '0'}`;
+  if (b.res == null) return '—';
+  return b.res === 1 ? '1-0' : b.res === 0 ? '0-1' : '½-½';
+};
+
+function pairRounds() {
+  const out = [];
+  for (let r = 1; r <= DATA.meta.rounds; r++) if (roundOf(r).length) out.push(r);
+  return out;
+}
+
+function initPairings() {
+  const tabs = $('#pair-rounds');
+  if (tabs) {
+    tabs.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pround]');
+      if (!b) return;
+      PAIR.round = Number(b.dataset.pround);
+      renderPairings();
+    });
+  }
+  const find = $('#pair-find');
+  if (find) find.addEventListener('input', (e) => { PAIR.q = e.target.value; renderPairings(); });
+  renderPairings();
+}
+
+function personCell(pid) {
+  const i = PID_MAP ? PID_MAP.get(pid) : null;
+  if (i == null) return '<span class="muted">—</span>';
+  const p = P[i];
+  return `<div class="who"><span>${esc(p.name)}</span>
+    <span class="s">${p.estimated ? '≈' : ''}${p.rating}${p.team ? ' · ' + esc(p.team) : ''}</span></div>`;
+}
+
+function renderPairings() {
+  const el = $('#pair-boards');
+  if (!el) return;
+  const note = $('#pair-note');
+  const when = PUB ? new Date(PUB.fetched).toLocaleString(undefined,
+    { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  if (note) {
+    note.innerHTML = PUB
+      ? `Official boards from the <a href="${SOURCE}" target="_blank" rel="noopener">US Chess results page</a>,
+        copied ${esc(when)}. The Live tab adds results and plays the rest of the event from them.`
+      : `No official pairings are posted for this section yet.
+        <a href="${SOURCE}" target="_blank" rel="noopener">Open the US Chess results page</a>.`;
+  }
+  const rs = pairRounds();
+  if (!rs.length) { $('#pair-rounds').innerHTML = ''; el.innerHTML = ''; return; }
+  if (PAIR.round == null || !rs.includes(PAIR.round)) PAIR.round = rs[rs.length - 1];
+  const r = PAIR.round;
+  const list = roundOf(r);
+  $('#pair-rounds').innerHTML = rs.map((x) => `<button class="rtab${x === r ? ' on' : ''}" data-pround="${x}">
+    <span>Round ${x}</span><i>${roundOf(x).length}</i></button>`).join('');
+  const q = norm(PAIR.q);
+  const keep = (b) => {
+    if (!q) return true;
+    for (const pid of [b.w, b.b]) {
+      if (!pid) continue;
+      const i = PID_MAP && PID_MAP.get(pid);
+      if (i == null) continue;
+      if (norm(P[i].name).includes(q) || (P[i].team && norm(P[i].team).includes(q))) return true;
+    }
+    return false;
+  };
+  const shown = list.filter(keep);
+  const rows = shown.map((b) => `<tr>
+    <td class="num muted nowrap">${b.bd == null ? '' : b.bd}</td>
+    <td>${personCell(b.w)}</td>
+    <td class="num mono">${resText(b)}</td>
+    <td>${b.b ? personCell(b.b) : '<span class="muted">' + (b.kind === 'bye' ? 'requested bye' : '—') + '</span>'}</td>
+  </tr>`).join('');
+  const played = list.filter((b) => b.res != null).length;
+  el.innerHTML = `<table><thead><tr><th class="num">Bd</th><th>White</th><th class="num">Result</th><th>Black</th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="4" class="empty">${list.length ? 'No player or school matches that search.' : 'The pairings of this round are not posted yet.'}</td></tr>`}</tbody></table>
+    <p class="hint">${list.length} boards, ${played} with a result.</p>`;
+}
+
+function pairingText(p) {
+  const pr = pairingFor(p.i);
+  if (!pr) return '';
+  if (pr.kind === 'bye') return `<span>Round ${pr.r}: requested bye${pr.res === 0.5 ? ' (½ point)' : ''}</span>`;
+  const op = PID_MAP.get(pr.other);
+  if (op == null) return '';
+  const mine = pr.white ? pr.res : (pr.res == null ? null : 1 - pr.res);
+  const word = mine == null ? '' : mine === 1 ? ' · won' : mine === 0 ? ' · lost' : ' · drew';
+  return `<span>Round ${pr.r}: ${pr.white ? 'White' : 'Black'} vs <b>${esc(P[op].name)}</b>${word}</span>`;
+}
+
+// The published board of a player, for the player page.
+function pairingFor(i) {
+  if (!PID_MAP) return null;
+  const pid = pidOf(i);
+  for (let r = 1; r <= DATA.meta.rounds; r++) {
+    for (const b of roundOf(r)) {
+      if (b.w === pid) return { r, other: b.b, white: true, res: b.res, kind: b.kind };
+      if (b.b === pid) return { r, other: b.w, white: false, res: b.res, kind: b.kind };
+    }
+  }
+  return null;
 }
 
 init();

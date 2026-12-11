@@ -1,5 +1,5 @@
 Name,Rating,USCF ID,State,Section,Byes,School
-Ethan IM Guo,2430,16761994,CA,8th Grade,,GT Anywhere
+Ethan IM Guo,2430,16761994,CA,8th Grade,,
 Elliott Goodrich,2307,16831504,NY,8th Grade,,Dalton School
 Tariq CM Yue,2289,30014129,PA,8th Grade,,
 Matthew CM Tikhomirov,2272,30026331,IL,8th Grade,,Latin School of Chicago Upper
@@ -24,6 +24,7 @@ Advait Upadrasta,1968,31452967,TX,8th Grade,,Lawler Middle
 Warren Liang,1901,16874605,NY,8th Grade,,Hunter College Elementary and High School
 Sanchit Haripradeep,1899,31851961,FL,8th Grade,,Martinez Middle School
 Daisy Yuen,1892,17036117,NY,8th Grade,,The Speyer Legacy School
+Siddhant Tavhare,1877,33168511,PR,8th Grade,,The Palmas Academy
 Nihal Vajja,1875,17141011,FL,8th Grade,,Martinez Middle School
 Soumili Dey,1869,30237854,MA,8th Grade,,Oak Middle School
 Ivan Tam,1849,17267452,CA,8th Grade,,Piedmont Middle School
@@ -35,7 +36,6 @@ Maddox Jackson,1834,17048985,VA,8th Grade,,Jackson Homeschool
 Arjun Sai Kommineni,1824,32067235,OH,8th Grade,,Berkshire Middle School
 Richard Liu,1813,30055113,FL,8th Grade,,The Frazer School
 Nirav Sukkal,1809,30864715,VA,8th Grade,,
-Dihren Hemdev,1806,17302150,NY,8th Grade,,Scarsdale Middle School
 Henry Sondag,1805,31026867,IL,8th Grade,,St Teresa
 Mason LouMason Zhou,1781,16827638,NY,8th Grade,,Hunter College Elementary and High School
 Devin V Wang,1767,16820766,NY,8th Grade,,Yorkville East Middle School
@@ -48,7 +48,6 @@ Charith Reddy Morreddi Gari,1731,30821471,NC,8th Grade,,West Cary Middle School
 Henry Thomas,1729,16790331,FL,8th Grade,,Oak Hall Lower School
 Gus Bleakley,1726,30969032,FL,8th Grade,,Audubon Park Elementary School
 Ethan Nazimowitz,1724,17325702,NY,8th Grade,,MS 255 Salk School of Science
-Ibrahim Muhammad Riyaz,1716,17316007,SC,8th Grade,,Homeschool
 Aadarsh Sundarapandian,1716,16828605,FL,8th Grade,,The Bolles School
 Aadyav Kattakindi,1706,31950835,FL,8th Grade,,Dr. John Long Middle School
 Aaradhya Nitin Patil,1699,17349055,VA,8th Grade,,Old Donation School
@@ -58,7 +57,6 @@ Caleb Sharma,1682,17250666,NY,8th Grade,,The Browning School
 Mattingly Taveras,1681,30600257,NY,8th Grade,,Success Academy Hudson Yards
 Carlo He,1678,30337885,NY,8th Grade,,Success Academy Hudson Yards
 Patrick Vitale,1678,30067723,NY,8th Grade,,Pelham Middle School
-Siddhant Tavhare,1673,33168511,PR,8th Grade,,The Palmas Academy
 Emma Phu,1666,16882611,NY,8th Grade,,Nyc Lab MS For Collaborative Studies
 Vladimir Chesbro,1665,30849108,NY,8th Grade,,IS 318 Eugeno Maria De Hostos
 Ian Gagnier,1665,30364160,WA,8th Grade,,
@@ -66,10 +64,10 @@ Ely Aminetzah,1654,16860852,NJ,8th Grade,7,The Elisabeth Morrow School
 Noah B Blatt,1645,31710443,NY,8th Grade,,Rodeph Sholom School
 Chase Liu,1642,31661911,NJ,8th Grade,,Rosa International Middle School
 Emmanuel Kopec Vazquez,1624,30790055,NY,8th Grade,,IS 318 Eugeno Maria De Hostos
-Bradley L Harger,1620,30545920,CA,8th Grade,,Mission Hills Middle School
-Teejan Jallow,1619,30367067,NY,8th Grade,,Success Academy Bronx K12
+Bradley L Harger,1620,30545920,CA,8th Grade,,Mission Hills Middle
+Teejan Jallow,1619,30367067,NY,8th Grade,,Success Academy Bronx Middle School
 Anika Shambhavi Kaul,1618,17072545,TX,8th Grade,,Pearson Ranch Middle
-Joseph Fermin,1610,17303126,NY,8th Grade,,Success Academy Bronx K12
+Joseph Fermin,1610,17303126,NY,8th Grade,,Success Academy Bronx Middle School
 Alan Bogdanowicz,1602,30215413,FL,8th Grade,,Aventura City of Excellence School
 Maximilian Sharma,1596,17250672,NY,8th Grade,,The Browning School
 Oliver H.Y. Lam,1592,17131014,NY,8th Grade,,The Anderson School
@@ -91,19 +89,19 @@ Mark G Rysin,1497,16875038,FL,8th Grade,,Pine Crest School
 Nicolas Chahin,1496,17277066,FL,8th Grade,,Divine Savior Academy
 Ethan Bahk,1494,31434775,NY,8th Grade,,Avenues: The World School
 Hamsini Chittibomma,1491,30718723,FL,8th Grade,,Davidsen Middle School
-Ishaan Adhikari,1471,31291081,FL,8th Grade,,Sanford Middle School
 Leo Y. Wang,1443,31522389,NJ,8th Grade,,Glen Rock Middle School
 Elisey Kulichenko,1442,30462372,FL,8th Grade,,Allison Academy
 Anton Poliannikov,1435,30308225,MA,8th Grade,,Star Academy Boston
 Saifan Syed Hashmi,1431,16943458,NY,8th Grade,,Pelham Middle School
-Jonathan Pulaha,1430,30286952,VA,8th Grade,,Lime Kiln Middle
+Jonathan Pulaha,1430,30286952,VA,8th Grade,,Lime Kiln Middle School
 Derek Valladares,1429,32070960,FL,8th Grade,,Miami Lakes Middle School
 Wythe Wang,1429,16693113,NY,8th Grade,,Avenues: The World School
 Aaden Anderson,1416,32103591,NY,8th Grade,,IS 318 Eugeno Maria De Hostos
 Jaiden Sukhram,1391,17304910,NY,8th Grade,,Valley Stream South High School
-Elijah Bernard,1388,30723069,NY,8th Grade,,Success Academy Bronx K12
+Elijah Bernard,1388,30723069,NY,8th Grade,,Success Academy Bronx Middle School
 Zane Tsai,1379,30498953,FL,8th Grade,1,Orlando Gifted Academy
 George Wyatt Junkin,1373,31945533,FL,8th Grade,,New Smyrna Beach Middle School
+Julian Vega,1363,32164504,FL,8th Grade,,Howard D. McMillan Middle School
 Denzel Guerra-Elys,1360,30308825,FL,8th Grade,,Divine Savior Academy
 Alicia Alonso,1354,31845654,FL,8th Grade,,Nautilus Middle School
 Dingding Chen,1350,31974856,CA,8th Grade,,Challenger School - Ardenwood
@@ -111,12 +109,11 @@ Audrey Keller,1340,16981128,NY,8th Grade,,The Spence School
 Murat Aguzarov,1339,30794018,MA,8th Grade,,Star Academy Boston
 Ayush Ajanth,1321,32094317,GA,8th Grade,,Vickery Creek Middle School
 Miles Jellinek,1320,32040070,NY,8th Grade,,IS 318 Eugeno Maria De Hostos
-Emily Springer,1307,17305405,NY,8th Grade,,Success Academy Bronx K12
+Emily Springer,1307,17305405,NY,8th Grade,,Success Academy Bronx Middle School
 Riya Sridhar,1296,32500775,WA,8th Grade,,Gateway Middle School
 Yohan Esakkimuthu,1277,31624828,FL,8th Grade,,Fairview Middle School
-Alenur Raimbekov,1272,32120531,FL,8th Grade,,Acellus Academy
 Rito Saito-Sim,1271,32105605,NY,8th Grade,,IS 318 Eugeno Maria De Hostos
-Oliver Goh,1249,17163356,NY,8th Grade,,JHS 104 Simon Baruch
+Mark Gunnells,1259,31395826,FL,8th Grade,,Howard D. McMillan Middle School
 Dylan Chen,1235,17255918,NY,8th Grade,,Success Academy Hudson Yards
 Shivam Gupta,1233,31096663,FL,8th Grade,,Ransom Everglades School
 Andy Lin,1227,33296867,NY,8th Grade,,IS 318 Eugeno Maria De Hostos
@@ -126,17 +123,19 @@ Ashwinth Gopinath,1191,17196911,FL,8th Grade,,Lawton Chiles Middle Academy
 Karthik Palaniappan Meenakshi Sundaram,1183,31492866,FL,8th Grade,,Williams Middle Magnet School
 Aayush Sheth,1182,30788784,FL,8th Grade,,
 Evan Lushnikov,1168,31313863,FL,8th Grade,1,Bak Middle School of The Arts
-Alyssa J. Cameron,1153,16921306,NC,8th Grade,,South Academy of International Languages (SAIL)
+Alyssa J. Cameron,1153,16921306,NC,8th Grade,,South Academy of International Languages
 Mikhail A Trushin-Jimenez,1120,30442955,FL,8th Grade,,Miam
 Fia (Sofia) Fanti,1119,31128412,NY,8th Grade,,Columbia Grammar & Preparatory School
+Sebastian Pastora-Lopez,1114,32297873,FL,8th Grade,,Shenandoah Middle School
 Srishti Jain,1090,16513347,NJ,8th Grade,,Community Middle School
 Vijwal Reddy Chintamani,1071,30430879,FL,8th Grade,,Carrollwood Day School
-Imran Allahwali,1064,31577675,TX,8th Grade,,GT Anywhere
+Imran Allahwali,1064,31577675,TX,8th Grade,,
 Sebastien Lakomy,1012,32758367,FL,8th Grade,,Mater Academy Lakes Middle School
-Bryant Pena,1009,31480388,FL,8th Grade,,BPA Doral Middle-High
+Bryant Pena,1009,31480388,FL,8th Grade,,BridgePrep Academy Doral Middle High
 Michael Rodriguez,1007,16973348,FL,8th Grade,,Pacetti Bay Middle School
 Chase Newborn,1001,31990589,VA,8th Grade,,Belmont Ridge Middle School
 Matthew Eckian Leslie,998,32274708,FL,8th Grade,,Glenridge Middle School
+Luis Castillo,991,32895542,FL,8th Grade,,Howard D. McMillan Middle School
 Luke Roberts,977,33142600,FL,8th Grade,1,
 Ishani Sarin Gupta,971,17012655,MA,8th Grade,,
 Danthony Boza,968,32868964,FL,8th Grade,,Miami Lakes Middle School
@@ -150,39 +149,48 @@ Kenton Formanes,905,33134524,NE,8th Grade,,Elkhorn Grandview Middle School
 Emmett Kadosh,888,30338777,NY,8th Grade,,MS 255 Salk School of Science
 Pranavi Karthikeyan,888,31765537,FL,8th Grade,,Orlando Science Middle High Charter School
 Liana Toranzo,877,32611544,FL,8th Grade,,Miami Lakes Middle School
+Marcos Daubar,855,32164461,FL,8th Grade,,Howard D. McMillan Middle School
 Justin Greene,830,30715560,FL,8th Grade,,Queen of Peace Catholic Academy
 Ishaan Chawla,826,32212536,CA,8th Grade,,Pine Valley Middle School
 Aiden Devlaeminck,808,32553336,OR,8th Grade,,Sherman Junior/Senior High School
 Elijah Powers,801,32651706,FL,8th Grade,,Powers House Academy
+Roy Suarez,799,32075545,FL,8th Grade,,Howard D. McMillan Middle School
 Shruthika Dega,787,32237100,FL,8th Grade,,Fruit Cove Middle School
 Luke Bennett,781,31534768,NJ,8th Grade,"1,2",The Pingry School
 Juan Trujillo,777,32868977,FL,8th Grade,,Miami Lakes Middle School
 William R. Dobrindt,764,32918489,FL,8th Grade,,American Heritage School
 Mason Ariel Fernandez,754,32608895,FL,8th Grade,,Miami Lakes Middle School
 Ruben Blumstein,747,31421490,FL,8th Grade,,Ruth K. Broad Bay Harbor K-8 Center
+Ediel Hondares,740,32751206,FL,8th Grade,,Hialeah Gardens Middle School
 Nika Semenov,732,30586192,FL,8th Grade,,Homeschool
 Navadeep Sai Ayinampudi,717,31276847,FL,8th Grade,"1,2",
 Michael Govoni,714,33232016,MD,8th Grade,,
+Job Inestroza,714,33308022,FL,8th Grade,,Shenandoah Middle School
 Ryder Fulford,699,32912193,FL,8th Grade,,One School of The Arts
 Diego Elejaga,676,32604303,FL,8th Grade,,Hialeah Gardens Middle School
+Aaron S Arroliga,658,32751853,FL,8th Grade,,Hialeah Gardens Middle School
 Hayden Morgan,641,31693151,FL,8th Grade,,Academy Prep Center of Tampa
 Arian Burnett,626,32037459,OR,8th Grade,,Sherman Junior/Senior High School
 Amir Harvey,612,31422341,FL,8th Grade,,Academy Prep Center of Tampa
 Gabriel Broche,600,32610764,FL,8th Grade,,Miami Lakes Middle School
 Alaina Karthikeyan,588,32596880,FL,8th Grade,7,Patriot Oaks Academy
 Yuvansh Nellutla,585,31016979,FL,8th Grade,,Fruit Cove Middle School
-Alex Betancourt,580,33389142,FL,8th Grade,,Queen of Peace Catholic Academy
+Alex Betancourt,580,33389142,FL,8th Grade,"1,2",Queen of Peace Catholic Academy
 Sienna Fortier,546,31460869,FL,8th Grade,,Ruth K. Broad Bay Harbor K-8 Center
 Joshua Willis,543,32949246,FL,8th Grade,,One School of The Arts
 Noah Haynes,532,31719633,FL,8th Grade,,
+Reynaldo Rodriguez,531,32086349,FL,8th Grade,,Shenandoah Middle School
 Lucas Ramirez,488,31480475,FL,8th Grade,,
-Kyriacos Loupis,460,30303176,NY,8th Grade,,Hunter College Elementary and High School
+Kyriacos Loupis,460,30303176,NY,8th Grade,"2,3",Hunter College Elementary and High School
 Elvina Kagarmanova,414,33264278,FL,8th Grade,,Ruth K. Broad Bay Harbor K-8 Center
-Lennon Kraus,410,32353754,TX,8th Grade,,GT Anywhere
-Jackson Brister,401,33287131,TX,8th Grade,,GT Anywhere
-Gabriel Coltro,324,30451546,FL,8th Grade,,Miami Country Day School
-Cole Hamlin,307,32282225,FL,8th Grade,,Julia Landon Middle School
-Dylan Santana,295,33355288,FL,8th Grade,,Bridgeprep Doral Middle High
+Lennon Kraus,410,32353754,TX,8th Grade,,
+Celine Gutierrez,408,32805706,FL,8th Grade,,Howard D. McMillan Middle School
+Jackson Brister,401,33287131,TX,8th Grade,,
+Dominic Enrique Valdes,359,33306422,FL,8th Grade,,Howard D. McMillan Middle School
+Dominick Alvarez,320,32647086,FL,8th Grade,,Hialeah Gardens Middle School
+Cole Hamlin,307,32282225,FL,8th Grade,,Julia Landon College Prepartory & Leadership Development School
+Dylan Santana,295,33355288,FL,8th Grade,,BridgePrep Academy Doral Middle High
+Noah Millan,254,31843307,FL,8th Grade,,South Miami Middle School
 Timothy McDonald,220,33232993,AL,8th Grade,,
 Lakhi Bandreddy,213,32829107,FL,8th Grade,,Fruit Cove Middle School
 George Copeland,,32861153,FL,8th Grade,,

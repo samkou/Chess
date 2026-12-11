@@ -24,6 +24,9 @@ const done = (file) => {
     return d.meta && d.meta.sims === SIMS && d.meta.detailRuns === DETAIL_RUNS;
   } catch { return false; }
 };
+// the published round 1 boards, so the run starts from the real pairings
+const pairFile = path.join(project, 'published', '2nd-grade-round1.txt');
+const hasPairs = fs.existsSync(pairFile);
 
 console.log(useRust ? 'engine: Rust (sim-rs)' : 'engine: Node (sim/simulate.mjs)');
 
@@ -36,6 +39,8 @@ for (const slug of fs.readdirSync(path.join(dataDir, 'sections')).sort()) {
 }
 
 for (const job of jobs) {
+  if (process.env.ONLY && !job.name.toLowerCase().includes(process.env.ONLY.toLowerCase())) continue;
+  if (process.env.SKIP && job.name.toLowerCase().includes(process.env.SKIP.toLowerCase())) continue;
   if (!process.env.FORCE && done(job.out)) { console.log(`skip ${job.name}: already ${SIMS} runs`); continue; }
   console.log(`\n${job.name}, ${SIMS} runs (detail ${DETAIL_RUNS})…  ${new Date().toISOString()}`);
   const flags = [
@@ -44,6 +49,7 @@ for (const job of jobs) {
     '--detailruns', String(DETAIL_RUNS),
     '--live', job.name === '2nd Grade' ? '1' : '0',
   ];
+  if (job.name === '2nd Grade' && hasPairs) flags.push('--pairings', pairFile);
   if (useRust) {
     execFileSync(rustBin, flags, { stdio: 'inherit', cwd: project });
   } else {

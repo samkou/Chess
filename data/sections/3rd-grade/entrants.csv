@@ -6,6 +6,7 @@ Samir P Salem,1847,31750106,KY,3rd Grade,,Kentucky Country Day School
 Matthew Wang,1840,30902582,CA,3rd Grade,,BASIS Independent Silicon Valley Lower
 Akhil Gopu,1813,32029095,TX,3rd Grade,,Elsa England Elementary
 Srihan Komarina,1735,31894452,IL,3rd Grade,,Seth Paine Elementary
+Suraj Tavhare,1727,33168625,PR,3rd Grade,,The Palmas Academy
 Dario Neshvadian,1700,32205615,FL,3rd Grade,,True North Classical Academy
 Ryan Lai,1698,31354152,WA,3rd Grade,,Sunny Hills Elementary School
 Rihaan Rahul,1695,31619668,OR,3rd Grade,,Sato Elementary School
@@ -20,9 +21,8 @@ Julian Cho,1581,31643959,NY,3rd Grade,,NEST+M
 Dhanvanth Prem Kumar,1575,31816882,MA,3rd Grade,,Pawtucketville Memorial Elementary School
 Ethan Ing,1564,31283884,CT,3rd Grade,,Whitby School
 Justin Pang,1554,30839927,CA,3rd Grade,,
-Aadvik Iyer,1550,31465705,NJ,3rd Grade,,Deerfield Elementary School
+Aadvik Iyer,1550,31465705,NJ,3rd Grade,,Deerfield Elementary School (Short Hills)
 Parth Shetty,1539,31635119,VA,3rd Grade,,Short Pump Elementary School
-Suraj Tavhare,1520,33168625,PR,3rd Grade,,The Palmas Academy
 Benjamin Abramowitz,1512,31743130,NY,3rd Grade,,PS 333 Manhattan School For Children
 Matias Falk,1508,31667822,NY,3rd Grade,,PS 166 The Richard Rogers School of The Arts and S
 Vidhaath Sasisekar,1493,32335801,GA,3rd Grade,,New Hope Elementary School
@@ -104,14 +104,14 @@ Isaac Kim,1022,31830406,FL,3rd Grade,,Ruth K. Broad Bay Harbor K-8 Center
 Zoe Wu,1017,32710715,NY,3rd Grade,,Edgewood School
 Adhvith Gautham,1016,31484502,CA,3rd Grade,,Mission San Jose Elementary School
 Jigyaansh Mendiratta,1012,32414395,NJ,3rd Grade,,Lincoln Elementary School
-Riyom Dhamija,1004,32108208,NJ,3rd Grade,7,Deerfield Elementary School
+Riyom Dhamija,1004,32108208,NJ,3rd Grade,7,Deerfield Elementary School (Short Hills)
 Aryahi Chinara,988,31828276,PA,3rd Grade,,Winding Creek Elementary School
 Alora Zenn,988,31364772,FL,3rd Grade,,Coconut Grove Elementary School
 Maya Madhani,987,31322319,NY,3rd Grade,,Hunter College Elementary and High School
 Yara Alexandria Lahiji,980,32131775,NY,3rd Grade,,Dalton School
 Bwohua Wang,979,32298474,NY,3rd Grade,,The Browning School
 Isabella Lu,978,32871631,NY,3rd Grade,,Columbia Grammar & Preparatory School
-Ethan Liu,976,32025160,NJ,3rd Grade,,Deerfield Elementary School
+Ethan Liu,976,32025160,NJ,3rd Grade,,Deerfield Elementary School (Short Hills)
 Tharsikan Ravikumar,974,31850398,CA,3rd Grade,,Vallejo Mill Elementary School
 Mateo Messuti,969,33124456,FL,3rd Grade,,
 Namish Sachdev,969,32181953,UT,3rd Grade,,North Star Academy
@@ -132,7 +132,7 @@ Maxwell Hu,895,31992130,WA,3rd Grade,7,Somerset Elementary School
 Casswyn Kurani,891,32125155,FL,3rd Grade,,
 Julian Wilson,886,31834858,NY,3rd Grade,,PS 130 The Parkside
 Nolan Yin,869,32000809,WA,3rd Grade,7,Somerset Elementary School
-Cameron Yang Anzivino,858,32620284,MA,3rd Grade,,The Fessenden School
+Cameron Yang Anzivino,858,32620284,MA,3rd Grade,,Fessenden School
 Theodore Cinquegrana,855,31247052,NY,3rd Grade,,NEST+M
 Caelum Krishna,854,32170999,NY,3rd Grade,,PS 166 The Richard Rogers School of The Arts and S
 Adrian Arslan Metghalchi,852,31362958,NY,3rd Grade,,PS 77 Lower Lab School
@@ -150,6 +150,7 @@ Alan Ardelean,810,32874385,FL,3rd Grade,,Luminary Elementary
 Jingxi Lucas Yang,810,31939722,CA,3rd Grade,,Challenger School - Ardenwood
 Natalie Roth,806,32023540,FL,3rd Grade,,Oak Hall Lower School
 Amrith B Ram,801,32446870,CA,3rd Grade,,Merryhill School
+Luis Nieto,798,32333329,FL,3rd Grade,,Irving & Beatrice Peskoe K-8 Center
 Glenn Kim,788,32174623,NJ,3rd Grade,,Columbia Grammar & Preparatory School
 Henry Deneault,781,32084280,NY,3rd Grade,,PS 41 Greenwich Village
 Atharvaa Prasad,771,32500228,TX,3rd Grade,,BASIS Cedar Park
@@ -182,7 +183,7 @@ Quentin Pak Hei Leung,643,31469396,NY,3rd Grade,,
 Lavie Shapiro,643,32625240,NY,3rd Grade,,NEST+M
 Lucas Meyer,637,32821168,FL,3rd Grade,,Lakemont Elementary School
 Jacqueline Liang,636,32206862,NY,3rd Grade,,The Anderson School
-Ori Raz,635,31884712,NJ,3rd Grade,,Princeton Charter School
+Ori Raz,635,31884712,NJ,3rd Grade,"6,7",Princeton Charter School
 Jasper Chau,632,32694410,NY,3rd Grade,,Brooklyn School of Inquiry
 Shiv Amde,627,32391882,CA,3rd Grade,,Tassajara Hills Elementary School
 Matthew Otunchiev,622,31809387,NY,3rd Grade,,Collegiate School
@@ -197,19 +198,17 @@ Saiyam Halder,571,32255226,NJ,3rd Grade,,Knollwood Elementary School
 Abigail Goldberg,568,32034578,FL,3rd Grade,,Ruth K. Broad Bay Harbor K-8 Center
 Desmond Lee,565,32248349,NY,3rd Grade,,Brooklyn School of Inquiry
 Vivian Deblock,564,32608412,FL,3rd Grade,,Oak Hall Lower School
-Aarosh Hariharan,564,32197192,FL,3rd Grade,,Florida High
-Henry Thomas,564,32397604,NY,3rd Grade,,The Anderson School
+Aarosh Hariharan,564,32197192,FL,3rd Grade,,Florida State University School
 Zachariah Marano,556,32618247,NY,3rd Grade,,PS 41 Greenwich Village
 Solomiia Haichenia,552,33241533,FL,3rd Grade,,Blue Lake Elementary (Boca Raton)
 Advith Gopinath,534,32863418,FL,3rd Grade,,Lincoln Avenue Academy
-Yogitha Krishna Nadella,532,32119393,TN,3rd Grade,,Grahamwood Elementary School
 Sai Vora,530,32631160,NY,3rd Grade,,PS 41 Greenwich Village
 Xavier Li,525,32689827,NC,3rd Grade,,
 Leo Meconiates,525,32875817,CT,3rd Grade,,Whitby School
 Arthur Zhu,523,32609487,CA,3rd Grade,,Audubon Elementary School
-Yusuf Ziauddin,521,33146541,NY,3rd Grade,7,PS 130 The Parkside
+Yusuf Ziauddin,521,33146541,NY,3rd Grade,"1,2",PS 130 The Parkside
 Nivaan Anand,515,32160930,WA,3rd Grade,,Mill Creek Elementary School
-Mason McCutcheon,511,31245338,NJ,3rd Grade,,Deerfield Elementary School
+Mason McCutcheon,511,31245338,NJ,3rd Grade,,Deerfield Elementary School (Short Hills)
 Suhan Vijay,478,32797652,CA,3rd Grade,,Birch Grove Intermediate
 William Pineiro,475,32135439,FL,3rd Grade,,Phyllis R. Miller Elementary School
 Melanie Martinez,464,32274126,FL,3rd Grade,,John G. Dupuis Elementary School
@@ -230,30 +229,34 @@ Vivaan Kandoor,395,32486822,FL,3rd Grade,,Patriot Oaks Academy
 Sricharan Manikandan,372,32568585,FL,3rd Grade,,Seminole Science Charter School
 Elizabeth Turner,368,33346408,NY,3rd Grade,,PS 41 Greenwich Village
 Levi Mekhtiyev,365,31747393,NY,3rd Grade,,Basis Independent Brooklyn
+Manuel Diaz Puentes,362,32332202,FL,3rd Grade,,Coral Terrace Elementary School
+Jose Campos,360,32614020,FL,3rd Grade,,Irving & Beatrice Peskoe K-8 Center
 Remington Johnson,349,31938382,FL,3rd Grade,,Oak Hall Lower School
 Ethan Stromfeld,348,33119875,TX,3rd Grade,,GT School
 Kyle Sirui Wu,347,31564322,FL,3rd Grade,,Partin Elementary School
 Lincoln Joseph Rocco,344,31541209,NY,3rd Grade,7,Collegiate School
-Simon Mitrofanov,326,32029498,FL,3rd Grade,,
 Alexander Skelton,324,32658796,NY,3rd Grade,,PS 41 Greenwich Village
+Gigi Martinez,316,32805948,FL,3rd Grade,,Irving & Beatrice Peskoe K-8 Center
 Jake Ford,313,32264548,FL,3rd Grade,,The Greene School
-Daario Salvato,304,33284912,CO,3rd Grade,,GT Anywhere
+Daario Salvato,304,33284912,CO,3rd Grade,,
 Camila Diaz,295,32201441,FL,3rd Grade,,E.W.F. Stirrup Elementary School
 Anagha Behara Venkata,275,32823574,CA,3rd Grade,,The Quarry Lane School
 Arianna Herrera,251,32071357,AZ,3rd Grade,,New Vistas Center For Education
 Raghav Gupta,250,32865609,FL,3rd Grade,,Durbin Creek Elementary School
 Aadvik Ganesh,241,32638153,TN,3rd Grade,,Chattanooga School For The Liberal Arts
 Oliver Flick,240,32416782,FL,3rd Grade,,One School of The Arts
-Nila Arvind,219,32605199,FL,3rd Grade,,Patriot Oaks Academy
 Kyson Johnson Liu,196,31839211,CA,3rd Grade,,The Quarry Lane School
-Jett Hudson Griffin,194,32913808,FL,3rd Grade,,One School of the Arts and Sciences
+Jett Hudson Griffin,194,32913808,FL,3rd Grade,,One School of The Arts and Science
 Aidan Yanczak,186,33311432,FL,3rd Grade,5,Millhopper Montessori School
 Estelle Kadosh,150,31567843,NY,3rd Grade,,PS 33 Chelsea Prep
 Thomas Gleim,139,32608396,FL,3rd Grade,,Oak Hall Lower School
 Joseph Ahanobi-Ikekwere,137,33122262,TX,3rd Grade,,GT School
 Valentina Philippakos,131,32055413,FL,3rd Grade,,Westlake Christian School
-Michael Guirguis,109,32233918,FL,3rd Grade,,Saint Mary Magdalene
+Mia Leyva,129,33360198,FL,3rd Grade,,Hialeah Gardens Elementary School
+Adrian Hernandez,117,33303863,FL,3rd Grade,,Irving & Beatrice Peskoe K-8 Center
+Michael Guirguis,109,32233918,FL,3rd Grade,,St Mary Magdalen Catholic School
 Sophia Arno,105,33305742,FL,3rd Grade,5,Millhopper Montessori School
+Anas Abdulaziz,,33422516,FL,3rd Grade,,Coral Terrace Elementary School
 Caleb Armstrong,,33339769,FL,3rd Grade,3,
 Arjun Deshmukh,,33341446,FL,3rd Grade,,Windermere Preparatory School
 Muhammad Quddus,,33302752,IL,3rd Grade,,Islamic Foundation School

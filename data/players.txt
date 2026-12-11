@@ -7,7 +7,6 @@
 | Bhagavat Nair | 1675 |  | 5.6 | 32495453 |
 | Austin Schnitzer | 1613 |  | 5.4 | 32336773 |
 | Zihe Zachary Zhao | 1575 |  | 5.6 | 31705698 |
-| Francis Zhou | 1564 |  | 5.3 | 31535718 |
 | Aidan Wang | 1537 |  | 5.4 | 31644872 |
 | Luke Asher Ta | 1512 |  | 5.2 | 31989874 |
 | Agastya C Srikanth | 1486 |  | 5.4 | 31877845 |
@@ -45,7 +44,6 @@
 | Luca Falk | 1221 |  | 4.7 | 32154042 |
 | Risheek Reddy Palle | 1213 |  | 4.8 | 32032305 |
 | Arie Roma | 1212 |  | 4.5 | 33190578 |
-| Jasvik Vasireddy | 1211 |  | 4.5 | 32780598 |
 | Melody Zeng | 1207 |  | 4.3 | 32137289 |
 | Sean Stuart | 1199 |  | 4.5 | 32172683 |
 | Leo Li | 1195 |  | 4.3 | 32363975 |
@@ -67,7 +65,7 @@
 | Jacob Hoelscher | 1074 |  | 4.0 | 31951605 |
 | Abhinav Sharma | 1069 |  | 4.9 | 32554963 |
 | Devin Swan | 1069 |  | 4.2 | 32103733 |
-| Deethya R Sankar | 1068 |  | 4.4 | 31992260 |
+| Deethya R Sankar | 1068 | 1 | 4.4 | 31992260 |
 | Greyson Chaeho Eun | 1062 | 6 | 3.8 | 33125954 |
 | Ramona Petrus | 1057 |  | 4.1 | 32615426 |
 | Eli Delbridge | 1045 |  | 4.1 | 32530365 |
@@ -232,7 +230,14 @@
 | Lola Talipova |  |  | 1.9 | 33373614 |
 | Victor Matos | 323 |  | 2.2 | 32943503 |
 | Victor Ernesto Perez Blanco | 244 |  | 1.9 | 32886538 |
-| Jeremy L Palacios | 239 |  | 1.9 | 33078591 |
 | Andres Savinon | 176 |  | 1.8 | 32334645 |
 | Luke Del Sol | 128 |  | 1.6 | 32086668 |
 | Aval Allongo | 120 |  | 1.6 | 32333915 |
+| Aaron Gutierrez Pardo | 713 |  | 3.2 | 33360217 |
+| Pennson Marseille | 382 |  | 2.3 | 32135631 |
+| Ethan Villafane | 295 |  | 2.1 | 33362410 |
+| Jeremy Palacios | 252 |  | 2.0 | 32086677 |
+| Steve Villalba | 107 |  | 1.6 | 33362396 |
+| Agustin Collazo Morales |  |  | 3.0 | 33422551 |
+| Nolan Mederos |  |  | 3.0 | 33422544 |
+| Stephan Ovalle Lichenko |  |  | 3.0 | 33422533 |

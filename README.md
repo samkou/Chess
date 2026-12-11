@@ -7,6 +7,19 @@ prize analysis.
 
 Live site: https://for-this-list-of-o2legg.freebuff.site
 
+## Official pairings and results
+
+The Pairings tab lists every board of every round from the official US Chess
+results page (https://uschess.org/results/2026/k12/), with the results as they
+are posted. `node sim/fetch-results.mjs` copies the page into
+`published/2nd-grade.json`; the grade keeps its own file names, so a second
+section needs `--xsection 3 --grade "3rd Grade"`.
+
+A board with no result yet is still a pairing. The model then plays that exact
+board in round 1 with the printed colors (`published/2nd-grade-round1.txt`), and
+the Live tab simulates the rest of the event from those boards. Run the copy
+again after each round, then `node sim/pack.mjs`.
+
 ## Live results during the event
 
 The Live tab takes the real boards and results of each round. After every round
@@ -21,8 +34,11 @@ its numbers are a forecast for this event.
   the page shows the same event. The page asks the server for new results every
   six seconds.
 - The dashboard shows the standings now, who is above and below the model,
-  the team race with a live trophy chance, the likely opponent of each player in
-  the next round, and the prize chances from here.
+  the team race with a live trophy chance, the opponent of each player in the
+  next round (the posted pairing when the organizers have published it), and the
+  prize chances from here.
+- A round counts only when every board of it has a result. Until then the
+  forecast runs from the last finished round and the posted boards of the next.
 
 The old pre-event forecast stays on the Players, Teams and Prizes tabs.
 
@@ -45,6 +61,7 @@ The old pre-event forecast stays on the Players, Teams and Prizes tabs.
 - `sim/simulate.mjs` - the Monte Carlo simulator (Node).
 - `sim-rs/` - the same simulator in Rust, about 6x faster.
 - `sim/parse.mjs`, `sim/refresh.mjs`, `sim/build-all.mjs` - data pipeline.
+- `sim/fetch-results.mjs` - copies the official pairings and results into `published/`.
 - `live-sim.js` - plays the rest of the event from the real standings.
 - `worker.js` - serves the page and the shared live results (D1 binding `DB`).
 - `sim/pack.mjs` - rebuilds `freebuff-sites-build/` for deploy.

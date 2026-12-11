@@ -60,6 +60,7 @@
 | Raymond Soylemez | 651 |  | 3.0 | 32654820 |
 | Remy Surman | 646 |  | 3.0 | 32705284 |
 | Nicholas Augustin Neata | 641 |  | 3.0 | 32950056 |
+| Hamlet Pineiro | 641 |  | 3.0 | 32880080 |
 | Calder Surtees | 639 |  | 3.0 | 32649725 |
 | Theo Klocke | 625 |  | 3.0 | 32654843 |
 | Raj Alexander Gawalapu | 624 |  | 3.0 | 32687206 |
@@ -108,7 +109,6 @@
 | Noa Patt | 400 |  | 2.4 | 32580259 |
 | Allison Patterson | 394 |  | 2.3 | 32867123 |
 | Airen Rosa | 382 |  | 2.3 | 32870079 |
-| Liana Toth | 373 |  | 2.3 | 32088783 |
 | Ezra Bodwell-Gosier | 359 |  | 2.3 | 32616431 |
 | Liam Stelmach | 353 |  | 2.2 | 32780132 |
 | Leo Ayomide Ligan | 352 |  | 2.2 | 33060977 |
@@ -152,10 +152,11 @@
 | Emma Valdes-Kushpil | 109 | 3,4, 0pt: 5 | 1.6 | 33220520 |
 | Alvin Xie | 106 |  | 1.6 | 32674685 |
 | Jasper Wu | 105 |  | 1.6 | 33233086 |
+| Maximus Leyva | 103 |  | 1.6 | 33362436 |
 | Nathan Bergin | 102 |  | 1.6 | 33171232 |
 | Evelyn Arguelles |  |  | 3.5 | 0 |
 | Kings Colson |  |  | 3.5 | 33407247 |
-| Nikolas Fournaris |  | 6, 0pt: 3 | 3.5 | 0 |
+| Nikolas Fournaris |  |  | 3.5 | 33445822 |
 | Kuzhalmikan Kavimani |  |  | 3.5 | 33409842 |
 | Joaquin Agote |  |  | 3.5 | 33099217 |
 | Sidney Baxter |  |  | 3.5 | 33343122 |

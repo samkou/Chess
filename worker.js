@@ -24,8 +24,13 @@ const cleanBoard = (b) => {
   const kind = b.kind === 'bye' || b.kind === 'out' ? b.kind : 'game';
   const bb = kind === 'game' ? String(b.b || '').slice(0, 40) : null;
   if (kind === 'game' && !bb) return null;
-  let res = Number(b.res);
-  if (!(res === 0 || res === 0.5 || res === 1)) res = kind === 'out' ? 0 : 1;
+  // a board that is published but not played yet has no result
+  let res = b.res == null ? null : Number(b.res);
+  if (res === null) {
+    if (kind !== 'game') res = 0;
+  } else if (!(res === 0 || res === 0.5 || res === 1)) {
+    res = kind === 'out' ? 0 : 1;
+  }
   return { w, b: bb, res, kind };
 };
 

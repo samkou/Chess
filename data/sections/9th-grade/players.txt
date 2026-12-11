@@ -5,7 +5,6 @@
 | Kyle Yiwen CM Wang | 2236 |  | 7.0 | 16586700 |
 | Kushagra Bhargava | 2189 |  | 7.0 | 16956146 |
 | Nivaan Shrivastava | 2169 |  | 7.0 | 30075883 |
-| Connor Junda Wang | 2167 |  | 7.0 | 16470052 |
 | Diego Jimenez Leyva | 2163 |  | 7.0 | 30721391 |
 | Samant Robert CM Sen | 2153 |  | 7.0 | 16723842 |
 | Shriyan CM Vuyyuru | 2125 |  | 7.0 | 17035355 |
@@ -18,11 +17,11 @@
 | Marco Ciacci | 1990 |  | 6.7 | 30051673 |
 | Ishaan Rajendran | 1987 |  | 6.7 | 16484910 |
 | Jesse Lee | 1973 |  | 6.6 | 16262240 |
-| Rocco Jan Degeest | 1971 |  | 6.6 | 30438419 |
+| Rocco Jan Degeest | 1971 | 1,2 | 6.6 | 30438419 |
 | Mark Sunagatullin | 1922 |  | 6.5 | 30683123 |
 | Jeremy K Yoon | 1920 |  | 6.5 | 16880148 |
 | Somario Blagrove | 1903 |  | 6.5 | 17118570 |
-| Sasikar Sunkavalli | 1899 |  | 6.4 | 31633061 |
+| Sasikar Sunkavalli | 1899 | 1 | 6.4 | 31633061 |
 | Jonathan Tieng | 1893 |  | 6.4 | 16811454 |
 | Ahaan Alsisaria | 1888 |  | 6.4 | 31961053 |
 | Jaime Agustin Jariton | 1888 |  | 6.4 | 17292303 |
@@ -45,7 +44,6 @@
 | Anthony Tsybovsky | 1744 |  | 6.0 | 30024259 |
 | Prajwal Reddy Chintamani | 1738 |  | 6.0 | 17273428 |
 | Kenny Truong | 1735 |  | 6.0 | 32905839 |
-| Platon Kaidash | 1727 |  | 6.0 | 16638737 |
 | Jack Holder | 1722 |  | 6.0 | 30685259 |
 | Arjun Sarin Pradhan | 1716 |  | 5.9 | 16810507 |
 | Maadhav Dawda | 1701 | 1 | 5.9 | 17212452 |
@@ -70,7 +68,6 @@
 | Jacer Caraballo | 1498 |  | 5.4 | 30337414 |
 | Spencer Cappolla | 1496 |  | 5.3 | 17133665 |
 | Aahan Gupta | 1464 |  | 5.3 | 16708584 |
-| Mirudula Gopinath | 1438 |  | 5.2 | 31677872 |
 | Alvin Butler | 1437 |  | 5.2 | 30324168 |
 | Tattva Chevuri | 1423 |  | 5.1 | 31866785 |
 | Riya Dadala | 1422 |  | 5.1 | 31777503 |
@@ -86,7 +83,6 @@
 | Joshua Antony Aby | 1268 |  | 4.7 | 32759691 |
 | Ashwin Kush Rai | 1265 |  | 4.7 | 32757638 |
 | Mahmoud Mohamed Elsaadawy | 1262 |  | 4.7 | 33230605 |
-| Jinxin Chen | 1246 |  | 4.7 | 30826863 |
 | Ritika Nayak | 1241 |  | 4.7 | 31413793 |
 | Andrew Faustini | 1212 |  | 4.6 | 16529680 |
 | Jonas Teh | 1207 |  | 4.6 | 30654009 |

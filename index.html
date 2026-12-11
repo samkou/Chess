@@ -25,6 +25,7 @@
     <button data-tab="players" class="active">Players</button>
     <button data-tab="teams">Teams</button>
     <button data-tab="prizes">Prizes</button>
+    <button data-tab="pairings">Pairings</button>
     <button data-tab="live">Live</button>
     <button data-tab="method">Method</button>
   </nav>
@@ -74,6 +75,20 @@
     <section class="panel body-pad" id="prize-teams" style="margin-top:18px"></section>
   </section>
 
+  <section id="view-pairings" class="view hidden">
+    <section class="panel body-pad">
+      <div class="live-head">
+        <div>
+          <h2>Round pairings and results</h2>
+          <p class="hint" style="margin-top:-6px" id="pair-note">Loading the official pairings…</p>
+        </div>
+        <input id="pair-find" type="search" class="live-find" placeholder="Find a player or school…">
+      </div>
+      <div class="round-tabs" id="pair-rounds"></div>
+      <div id="pair-boards"></div>
+    </section>
+  </section>
+
   <section id="view-live" class="view hidden">
     <section class="panel body-pad" id="live-entry">
       <div class="live-head">
@@ -117,7 +132,10 @@
           (Kindergarten, 10th to 12th grade) to top 30 medals and 10 team trophies (5th grade).
           The other sections use 1,000 runs to keep the page small.</li>
         <li><b>Pairing.</b> US Chess Swiss rules, 7th edition, chapter 2.
-          Round 1 follows rule 28J: players are in rating order, the top half plays the bottom half,
+          In the 2nd grade the round 1 boards are the real published pairings, read from the official
+          US Chess results page. The model plays those exact boards with the printed colors, so every chance
+          on the page is conditional on the real first-round pairing, not on a new 28J pairing.
+          Without published pairings, round 1 follows rule 28J: players are in rating order, the top half plays the bottom half,
           and colors alternate down the boards. Later rounds follow 29B, 29C1 and 29D1:
           score groups from the top down, each even group is split in half and the upper half plays the lower half
           in order (first against eleventh in a group of 20). A transposition within a half avoids a repeat
@@ -181,6 +199,12 @@
         <li><b>Last year's result.</b> <span id="m-lastyear">…</span> players in this field also played the 2025
           K-12 in the grade below. Their real score adds a small trend: 25 rating points for each point above 3.5 last year,
           up to 60. The player page shows that result.</li>
+        <li><b>Official pairings and results.</b> The Pairings tab lists every board of every round from the
+          <a href="https://uschess.org/results/2026/k12/" target="_blank" rel="noopener">official results page</a>,
+          with the results as they are posted. <code>node sim/fetch-results.mjs</code> copies that page into
+          <code>published/2nd-grade.json</code>. A round with no result yet is still a pairing: the Live tab
+          then simulates the rest of the event from those exact boards. Run the copy again after each round,
+          then <code>node sim/pack.mjs</code>, and the page shows the new boards and results.</li>
         <li><b>Live results.</b> The Live tab holds the real boards and results of each round. They are saved on the
           site server, so every phone that opens the page sees the same event, and the page checks for new results every
           few seconds. The app then plays the rest of the event again from the real standings: it takes the scores,

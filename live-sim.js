@@ -286,7 +286,22 @@
           avail.splice(avail.indexOf(b), 1);
         }
 
-        if (round === 1) {
+        // The organizers (or the official page) may already have paired this
+        // round. Those boards are fixed: play them with the printed colors.
+        const fixed = round === from && cfg.fixed && cfg.fixed.length ? cfg.fixed : null;
+        if (fixed) {
+          const here = new Set(avail);
+          const used = new Set();
+          for (const [a, b, w] of fixed) {
+            if (!here.has(a) || !here.has(b) || used.has(a) || used.has(b)) continue;
+            play(a, b, w, rng);
+            used.add(a); used.add(b);
+          }
+          // anyone without a posted board is paired in score order
+          const rest = avail.filter((i) => !used.has(i));
+          rest.sort((x, y) => score[y] - score[x] || pno[x] - pno[y]);
+          for (let k = 0; k + 1 < rest.length; k += 2) play(rest[k], rest[k + 1], null, rng);
+        } else if (round === 1) {
           avail.sort((a, b) => pno[a] - pno[b]);
           const half = avail.length / 2;
           const start = rng() < 0.5 ? 0 : 1;

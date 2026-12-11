@@ -1,5 +1,6 @@
 | Name | Rating | Byes | Proj Pts | USCF ID |
 | --- | --- | --- | --- | --- |
+| Brewington GM Hardaway | 2591 |  | 7.0 | 15728407 |
 | Erick IM Zhao | 2540 |  | 7.0 | 15346712 |
 | Logan C FM Shafer | 2381 |  | 7.0 | 16019966 |
 | Ronen FM Wilson | 2294 |  | 7.0 | 15349011 |
@@ -53,7 +54,6 @@
 | Paras Cherukuri | 1375 |  | 5.0 | 16422322 |
 | Ashley Onofre | 1310 |  | 4.8 | 32279028 |
 | Anikait Gollakoti | 1296 |  | 4.8 | 31765481 |
-| Ruslan Raimbekov | 1279 |  | 4.8 | 32120459 |
 | Angel Vargas | 1243 |  | 4.7 | 31457233 |
 | Kostiantyn Lapko | 1166 |  | 4.4 | 32347582 |
 | Sheldon Taylor | 1115 |  | 4.3 | 30536010 |
@@ -70,7 +70,6 @@
 | Bryan Ayala | 852 |  | 3.6 | 31470825 |
 | Rowan Albertini | 817 |  | 3.5 | 17277155 |
 | Jonathan Polyak | 790 |  | 3.4 | 32066518 |
-| Elisha Waisanen | 660 |  | 3.1 | 31767908 |
 | Jaccob Nicholas Porter | 593 |  | 2.9 | 31419750 |
 | David Paul Graham | 527 |  | 2.7 | 31400363 |
 | Vinh Ba Phan | 450 |  | 2.5 | 33109582 |

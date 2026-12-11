@@ -1,5 +1,6 @@
 | Name | Rating | Byes | Proj Pts | USCF ID |
 | --- | --- | --- | --- | --- |
+| Alexander Jasinski | 2303 |  | 7.0 | 30029349 |
 | Lev CM Shangin | 2293 |  | 7.0 | 17117362 |
 | Ariv Debmisra | 2210 |  | 7.0 | 17314200 |
 | Rishith Bhoopathi | 2195 |  | 7.0 | 30394882 |
@@ -64,15 +65,17 @@
 | Damien Nguyen | 1688 |  | 5.9 | 32128047 |
 | Pranav Khandelwal | 1684 |  | 5.9 | 31756384 |
 | Advaith Rangaramanujam Muthu | 1643 |  | 5.7 | 30595584 |
+| Trishaan Dhamija | 1642 |  | 5.7 | 30314974 |
 | Tapasya Karry | 1642 |  | 5.7 | 30183968 |
 | Jacob Yang | 1639 |  | 5.7 | 30736873 |
 | Vinay Karthik | 1632 |  | 5.7 | 32090110 |
 | Atreya Marballi | 1631 |  | 5.7 | 30163466 |
 | Holden Wen | 1616 |  | 5.7 | 30603646 |
-| Moksh Maru | 1600 |  | 5.6 | 32507440 |
+| Moksh Maru | 1600 | 3,4 | 5.6 | 32507440 |
 | Henry Arnold | 1591 |  | 5.6 | 17321097 |
 | Timothy S Wang | 1585 |  | 5.6 | 30496380 |
 | Evelyn Crawford | 1581 |  | 5.6 | 30928459 |
+| Rogelio Ordaz | 1580 |  | 5.6 | 31843529 |
 | Dimitri Alexander Smalley | 1577 |  | 5.6 | 31119430 |
 | Raenan Ho | 1575 |  | 5.6 | 30714188 |
 | Max Debenedittis | 1572 |  | 5.6 | 30761164 |
@@ -102,7 +105,7 @@
 | Aarush Jupudi | 1441 |  | 5.2 | 17322875 |
 | Shreya Om Vemulapalli | 1433 |  | 5.2 | 30729152 |
 | Oliver Fox Mueller | 1429 |  | 5.2 | 30803299 |
-| Cian Munjal | 1417 |  | 5.1 | 30746192 |
+| Cian Munjal | 1417 | 7 | 5.1 | 30746192 |
 | Viaan Mohan | 1415 |  | 5.1 | 30614338 |
 | Sayan Sivaganesh Nagavalli | 1410 |  | 5.1 | 31876340 |
 | Teddy Giuliano | 1402 |  | 5.1 | 30060913 |
@@ -122,7 +125,6 @@
 | Gaurang Yadav Vanamula | 1318 |  | 4.9 | 32195650 |
 | Sasha Anjali Chugh | 1299 |  | 4.8 | 30923072 |
 | Theo Yook | 1291 |  | 4.8 | 31148937 |
-| Landon Watkins | 1287 |  | 4.8 | 32698742 |
 | Luka Lee Ferrell | 1277 |  | 4.8 | 32240370 |
 | Akash Vadlamani | 1266 |  | 4.7 | 31185080 |
 | Lucy Aymin Siu | 1264 | 5,6, 0pt: 7 | 4.7 | 30579201 |
@@ -131,7 +133,7 @@
 | Davin Elay Sari | 1255 |  | 4.7 | 31840015 |
 | Mithran Prasanna Balachander | 1249 |  | 4.7 | 31791878 |
 | Gabriel Moguillansky | 1234 | 1 | 4.6 | 17149436 |
-| Mark Ekizian | 1214 | 7 | 4.6 | 30573912 |
+| Mark Ekizian | 1214 |  | 4.6 | 30573912 |
 | Pooja Sreekumar | 1208 |  | 4.6 | 30139208 |
 | Sanjoli Ghosh | 1202 |  | 4.5 | 30686774 |
 | Agastya Rana | 1202 |  | 4.5 | 30858211 |
@@ -140,30 +142,37 @@
 | Shardul Praful Patil | 1186 |  | 4.5 | 31771917 |
 | Rishaan Dholakia | 1182 |  | 4.5 | 30072424 |
 | Timmly Huang | 1146 |  | 4.4 | 30089394 |
-| Keshav Bhuyan | 1133 | 1,2 | 4.4 | 17191668 |
+| Keshav Bhuyan | 1133 |  | 4.4 | 17191668 |
 | Akhilesh Kattamuri | 1133 |  | 4.4 | 30056393 |
 | Akhil Sakthiraj | 1130 |  | 4.4 | 32517398 |
 | Alex Jacobson | 1128 | 2 | 4.3 | 32382283 |
 | Siddharth Prabu | 1099 |  | 4.3 | 31726744 |
 | Mukilan Karthik | 1079 |  | 4.2 | 30363665 |
+| Sophia Ramos | 1078 |  | 4.2 | 17282526 |
 | Ryan Semnani | 1068 |  | 4.2 | 31545256 |
 | Reyaansh Patel | 1056 |  | 4.1 | 32233002 |
 | Michael Terentiev | 1053 | 7 | 4.1 | 32196068 |
 | Vihaan Gosai | 1031 |  | 4.1 | 32852912 |
+| Jeremy Torresobando | 1028 |  | 4.1 | 33097186 |
 | Uma Hannah Kelner Hallum | 1017 |  | 4.0 | 30328186 |
 | Josiah Mateo Apuyan | 1016 |  | 4.0 | 32234165 |
 | Igor Malyi | 1014 |  | 4.0 | 31423199 |
+| Joel Estupinan | 1008 |  | 4.0 | 31720008 |
 | Panos Kyriakou | 1006 |  | 4.0 | 30337905 |
 | Avishka Bommakanti | 997 |  | 4.0 | 31973008 |
+| Kenny Martinez | 997 |  | 4.0 | 30759253 |
 | Landon Worley | 988 |  | 4.0 | 32902909 |
 | Jackson Rocco | 987 | 7 | 4.0 | 16984526 |
+| Aiden Naidoo | 980 |  | 3.9 | 32697198 |
 | Aikam Sharma | 980 |  | 3.9 | 30514536 |
 | Nathan Silverberg | 976 |  | 3.9 | 32511584 |
 | Dhruva Peyyeti | 975 |  | 3.9 | 30877739 |
 | Pranav Raman | 964 |  | 3.9 | 32207585 |
 | Bodhi Herman | 961 |  | 3.9 | 32361104 |
 | Grayson Ho | 960 | 1,2 | 3.9 | 30760900 |
+| Lucas Torry | 950 |  | 3.9 | 33309003 |
 | Elijah Brinkley | 942 |  | 3.8 | 32275931 |
+| Matthew Garcia | 942 |  | 3.8 | 32378314 |
 | Julian Moguillansky | 939 | 1 | 3.8 | 17149594 |
 | Viren Reddy | 936 |  | 3.8 | 30589078 |
 | Diana Sishodia | 932 |  | 3.8 | 17121065 |
@@ -181,44 +190,57 @@
 | Neil Yogeshkumar Kuite | 876 |  | 3.7 | 31903096 |
 | Jahleel Bryant | 849 |  | 3.6 | 32275913 |
 | Nicholas Morales | 799 |  | 3.4 | 32075573 |
+| Luis Paez Marín | 782 |  | 3.4 | 32323202 |
 | Amogh Kalluru | 778 |  | 3.4 | 31884333 |
 | Chance Owens | 776 |  | 3.4 | 32565504 |
 | Yaroslav Pylypenko | 775 |  | 3.4 | 31681003 |
 | Matviy Pelesh | 748 |  | 3.3 | 33198759 |
 | John Blackburn Dempsey | 742 |  | 3.3 | 31754557 |
 | Shravya Ramkumar | 719 |  | 3.2 | 31831783 |
+| David Mendez | 718 |  | 3.2 | 33373077 |
 | Jake Nian Cheyne | 707 |  | 3.2 | 30802082 |
+| Lazaro Morffi | 696 |  | 3.2 | 32380472 |
 | Anuj Mangula | 688 |  | 3.1 | 31615802 |
 | Lloyd Jacob Zerbe | 685 |  | 3.1 | 30620416 |
 | Joseph Highfield | 663 |  | 3.1 | 30968976 |
 | Josiah McKenzie | 656 |  | 3.1 | 33242560 |
+| Samuel Lyles | 646 |  | 3.0 | 32380482 |
 | Ayden Anjarwalla | 627 |  | 3.0 | 30969006 |
 | Travis Fasion | 612 |  | 2.9 | 32565558 |
 | Guhan Reddy Ganta | 609 |  | 2.9 | 33175556 |
 | Samridh Bhattacharyya | 599 |  | 2.9 | 30873635 |
 | Faith Brijkumar | 599 |  | 2.9 | 32564176 |
 | Jaiden S Suratwala | 590 |  | 2.9 | 32883596 |
+| Bodhi Liro | 586 |  | 2.9 | 30766067 |
+| Adhir Yzquierdo | 560 |  | 2.8 | 32614379 |
 | Penn Carolan | 546 |  | 2.8 | 32318128 |
 | Kingston Balloon | 537 |  | 2.7 | 32348047 |
 | Alejandro Garcia | 520 |  | 2.7 | 32565311 |
+| Julius Lapommeray | 513 |  | 2.7 | 30814341 |
 | Asher Jones | 509 |  | 2.7 | 32811570 |
 | Daniel Rojas Machado | 509 |  | 2.7 | 32652705 |
 | Dylan Munoz | 489 |  | 2.6 | 32009504 |
+| Nathan Gonzalez | 465 |  | 2.5 | 33301871 |
 | Gautham Satishkumar | 452 | 1,2 | 2.5 | 30737793 |
-| Mariia Mitrofanova | 431 |  | 2.4 | 31716760 |
+| Kevin Carlos Sosa | 449 |  | 2.5 | 33306736 |
+| Joshuan Sanchez | 435 |  | 2.5 | 33306671 |
 | Sarai Kelly | 416 |  | 2.4 | 32565490 |
 | Mia Hoang | 412 |  | 2.4 | 32565668 |
 | Torrie Mason | 411 |  | 2.4 | 32681141 |
 | Jaymes Martin | 407 |  | 2.4 | 32629780 |
 | Alexandros Peter Philippakos | 387 |  | 2.3 | 32055327 |
 | Leandra Diggs | 370 |  | 2.3 | 32009594 |
+| Abrian Rodriguez | 364 |  | 2.3 | 32609449 |
 | Naitree Sachin Badole | 334 |  | 2.2 | 33115730 |
 | Julia Zavala | 301 |  | 2.1 | 33392308 |
 | Honey Kirschbaum | 258 |  | 2.0 | 17268785 |
+| Derek Rivas Rocha | 250 |  | 2.0 | 31526180 |
+| Ian Tze-Yan Poon | 111 |  | 1.6 | 33356089 |
 | Lucia Bellavia | 105 |  | 1.6 | 32416603 |
 | Luke Begehr |  |  | 3.5 | 0 |
 | SPENCER COHEN |  |  | 3.5 | 33422298 |
-| aneesh ponnathota |  |  | 3.5 | 0 |
+| Valentina Fernandez |  |  | 3.5 | 33439992 |
 | Veronica Gonzalez |  |  | 3.5 | 33343094 |
 | KIRK GUNTHER |  |  | 3.5 | 33333852 |
+| Aneesh Ponnathota |  |  | 3.5 | 33447924 |
 | Fernando Rodriguez |  |  | 3.5 | 33343631 |
