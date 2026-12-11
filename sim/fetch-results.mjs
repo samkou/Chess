@@ -114,8 +114,27 @@ const readResult = (s) => {
 };
 
 const rounds = {};
+// The pairings page prints only the next round, so it overwrites the rounds
+// before it. Keep the old file's finished rounds (results posted), and take
+// only rounds the page prints now. Round 1 boards for the engine come from
+// the merged rounds, so they survive too.
+const outPath0 = path.join(root, 'published', `${slug}.json`);
+if (fs.existsSync(outPath0)) {
+  try {
+    const prev = JSON.parse(fs.readFileSync(outPath0, 'utf8'));
+    for (const [r, list] of Object.entries(prev.rounds || {})) {
+      const finished = list.some((b) => b.res != null);
+      if (finished) rounds[r] = list;
+    }
+  } catch { /* start fresh */ }
+}
+// the pairings page prints only the next round, so an earlier printed round
+// keeps its lines; a round printed now replaces them below only if the page
+// also prints results for it. To be safe, clear any kept round the page is
+// about to print again before the loop fills it.
 const missing = new Map();
 let boards = 0, withResult = 0, byes = 0;
+const clearedRounds = new Set();
 for (const c of rows(pair.html)) {
   if (c.length < 7) continue;
   const rd = Number(c[0]);
@@ -150,6 +169,10 @@ for (const c of rows(pair.html)) {
   const rowB = standRows.find((r) => r.id === bp.uscf);
   const infoW = readCode(rowW ? rowW.codes[rd - 1] : null);
   const infoB = readCode(rowB ? rowB.codes[rd - 1] : null);
+  // The page now prints this round: drop the kept copy from the old file so
+  // the fresh lines below are the only ones for it.
+  if (clearedRounds.has(rd)) { /* already cleared */ }
+  else if (rounds[rd]) { delete rounds[rd]; clearedRounds.add(rd); }
   const forfeit = (infoW && infoW.letter === 'X' && infoB && infoB.letter === 'F')
     || (infoW && infoW.letter === 'F' && infoB && infoB.letter === 'X');
   if (forfeit) {
