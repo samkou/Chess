@@ -149,17 +149,18 @@
           A teammate pair only happens when the score group has no other legal opponent left.
           Team scores are made from these pairings, so they match a real scholastic event.</li>
         <li><b>Game result.</b> Elo expectation: <code>E = 1 / (1 + 10^((Ropp − R)/400))</code>.
-          Draw chance starts at 15% for equal ratings and falls fast as the rating gap grows
-          (<code>0.15 × e^(−|ΔR|/200)</code>). Win chance = <code>E − draw/2</code>.</li>
+          Draw chance is about 15% at a 2000 rating and lower for younger, lower-rated pairs, and falls fast
+          as the rating gap grows (<code>0.15 × rating factor × e^(−|ΔR|/200)</code>). Win chance = <code>E − draw/2</code>.
+          The Elo curve already holds the game-to-game noise, so no second per-game swing is added.</li>
         <li><b>Good week, bad week.</b> These are young children, so the model does not play them at the mean case.
-          Every run gives each child a form for the whole tournament: a normal draw with a standard deviation of
-          330 rating points under 800, 255 for 800-1199, 185 for 1200 and up, and 360 for unrated
-          With a chance of 8% each way the week is very good or very bad (1.8 times that size).
-          Each game also has its own swing of about 140 grading points.
+          Every run gives each child a form for the whole tournament: a normal draw with a standard deviation
+          that falls smoothly from 340 rating points at 0 to 160 at 1286 and up, and 360 for unrated.
+          There is no step at 800 or 1200, so a player one point below a line gets no extra chance.
           The model has no peak rating (the US Chess pages block automatic reads), so as a stand-in for a trend
           the organizer's projection is used: a player the organizer expects to score above the rating line
-          gets a small plus, a quarter of that gap. In one run a child can play 200 points better or worse than the
-          rating, and that is why a good player can finish on 4.5 and a 700 can win 5.</li>
+          gets a small plus, a quarter of that gap. Last year's real score adds a small trend too, but a large
+          rating jump since last year washes that old score out. In one run a child can play 200 points better or
+          worse than the rating, and that is why a good player can finish on 4.5 and a 700 can win 5.</li>
         <li><b>Tiebreaks.</b> Equal scores are ordered by the US Chess tiebreaks: Modified Median
           (opponents' scores, lowest dropped, and the highest too when the player scores 50% or more),
           then Solkoff (all opponents' scores), then cumulative score round by round, then the head-to-head game,
@@ -174,8 +175,9 @@
           <i>if the player scores exactly that many points</i>, from the stored runs. A percentage counts
           only the runs in which the player scored that many points.</li>
         <li><b>Byes.</b> Rule 28L: a bye is a full point. It goes to the lowest rated player in the lowest score group,
-          not to an unrated player, and not to the same player twice. A requested half-point bye gives 0.5 points
-          and covers the last rounds. <i>0pt: 7</i> is a zero-point bye in round 7.</li>
+          not to an unrated player, and not to the same player twice. A requested half-point bye gives 0.5 points.
+          The entry list gives its round ("6" means round 6, not six byes), and the model plays that exact round.
+          <i>0pt: 7</i> is a zero-point bye in round 7.</li>
         <li><b>Unrated players.</b> The rating is estimated from the organizer's projected points,
           using a straight-line fit on the rated players:
           <span id="m-fit">rating ≈ …</span>. These ratings show a ≈ sign.
@@ -198,7 +200,12 @@
           The sample is small and the rating bands disagree, so treat the ratio as a rough check, not a measurement.</li>
         <li><b>Last year's result.</b> <span id="m-lastyear">…</span> players in this field also played the 2025
           K-12 in the grade below. Their real score adds a small trend: 25 rating points for each point above 3.5 last year,
-          up to 60. The player page shows that result.</li>
+          up to 60. A player whose rating jumped more than 100 points since then keeps only part of that trend,
+          and a jump of 400 or more removes it, so a breakout improver is not punished for last year's low rating.
+          The player page shows that result.</li>
+        <li><b>Accelerated pairings.</b> The 2026 regulations declare accelerated pairings for the 3rd, 4th and
+          5th grade sections. In those sections rounds 1 and 2 pair the top half and the bottom half of the field
+          as two separate Swiss groups, so the leaders meet sooner.</li>
         <li><b>Official pairings and results.</b> The Pairings tab lists every board of every round from the
           <a href="https://uschess.org/results/2026/k12/" target="_blank" rel="noopener">official results page</a>,
           with the results as they are posted. <code>node sim/fetch-results.mjs</code> copies that page into
@@ -209,7 +216,9 @@
           site server, so every phone that opens the page sees the same event, and the page checks for new results every
           few seconds. The app then plays the rest of the event again from the real standings: it takes the scores,
           the colors and the opponents that are already known, and simulates the remaining rounds with the same
-          pairing rules and the same game model as above. A new simulation starts after each round, so every chance
+          pairing rules, the same tiebreaks (Modified Median, Solkoff, cumulative) and the same game model as above.
+          Results already played also move each player's form estimate, so a 750 who starts 4-0 against 1200s is
+          no longer treated as a 750 in round 5. A new simulation starts after each round, so every chance
           on the Live tab is a forecast for this event, not for the field before it started.
           Enter white, black and the result of each board. If the results are pasted, a line can be
           <code>Doe, Jane ; Smith, John ; 1-0</code>, <code>Doe, Jane vs Smith, John 0-1</code> or a single

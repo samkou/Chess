@@ -21,13 +21,13 @@ const DRAW_BASE = 0.15;      // draw rate at equal rating (2nd graders draw rare
 const DRAW_DECAY = 200;      // draw rate falls with rating gap
 // The 2025 K-12 2nd grade section (see sim/backtest.mjs) spread out about 1.3
 // times more than the old model, so these form settings are 10% wider now.
-const GAME_SD = 140;         // one game: how far a child can play from the rating
-const FORM_SD_LOW = 330;     // a whole tournament: rating under 800
-const FORM_SD_MID = 255;     // rating 800 to 1199
-const FORM_SD_HIGH = 185;    // rating 1200 and up
+const GAME_SD = 0;           // the Elo curve already holds the game noise
+const FORM_SD_MAX = 340;     // smooth tournament form spread: 340 at rating 0
+const FORM_SD_SLOPE = 0.14;  // and 0.14 less for each rating point
+const FORM_SD_MIN = 160;
 const FORM_SD_UNRATED = 360; // unrated children: the estimate is less certain
-const WEEK_SHOCK_P = 0.08;   // chance of a very good week or a very bad week
-const WEEK_SHOCK_Z = 1.8;    // size of that week, in the player's form sd
+const WEEK_SHOCK_P = 0;      // no separate weekly shock: it double-counted form
+const WEEK_SHOCK_Z = 0;
 const TREND_WEIGHT = 0.25;   // part of the organizer's over-projection that becomes a rating bias
 const TOP_OPPONENTS = 12;    // per player, overall most likely opponents
 const TOP_PER_ROUND = 5;     // per player, per round
@@ -60,6 +60,8 @@ const argVal = (k, d) => {
 };
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const section = argVal('section', '2nd Grade');
+// the 2026 regulations declare accelerated pairings for these sections
+const ACCELERATED = ['3rd Grade', '4th Grade', '5th Grade'].includes(section);
 const RULES = PRIZE_RULES[section] || PRIZE_RULES['2nd Grade'];
 const MEDAL_PLACES = RULES.medals;   // individual medals, plus ties for the last place
 const TEAM_TROPHIES = RULES.trophies; // team trophies
@@ -91,12 +93,15 @@ const players = rows.map((c, idx) => {
   const byeRaw = c[2] || '';
   const proj = c[3] ? Number(c[3]) : null;
   const uscf = c[4] || '';
-  let halfByes = 0;
+  // the entry list shows the round of each half-point bye ("6" = round 6)
+  const halfRaw = /^0pt/i.test(byeRaw) ? '' : byeRaw;
+  const halfByeRounds = [...new Set((halfRaw.match(/\d+/g) || []).map(Number))]
+    .filter((r) => r >= 1 && r <= ROUNDS).slice(0, 2).sort((a, b) => a - b);
+  const halfByes = halfByeRounds.length;
   let zeroRounds = [];
-  if (/^\d+$/.test(byeRaw)) halfByes = Number(byeRaw);
   const m = byeRaw.match(/^0pt:\s*(\d+)/i);
   if (m) zeroRounds = [Number(m[1])];
-  return { idx, name, rating, proj, uscf, halfByes, zeroRounds, unrated: rating == null };
+  return { idx, name, rating, proj, uscf, halfByes, halfByeRounds, zeroRounds, unrated: rating == null };
 });
 
 // -------------------------------------------------- estimate unrated ratings
@@ -201,16 +206,18 @@ const rating = Float64Array.from(players.map((p) => p.rating));
 // bias from the organizer's projection (a child the organizer expects to do
 // better than the rating says gets a small plus).
 const formSd = Float64Array.from(players, (p) => (p.unrated ? FORM_SD_UNRATED
-  : p.rating < 800 ? FORM_SD_LOW : p.rating < 1200 ? FORM_SD_MID : FORM_SD_HIGH));
+  : Math.max(FORM_SD_MIN, FORM_SD_MAX - FORM_SD_SLOPE * p.rating)));
 const trendBias = Float64Array.from(players, (p, i) => {
   if (p.unrated) return 0;
-  const base = TREND_WEIGHT * (p.rating - (intercept + slope * p.proj));
-  // a real result from last year's K-12: a child who scored above 3.5 there
-  // gets a small plus, one who scored below gets a small minus
+  // organizer expects more than the rating line: plus, not minus
+  const base = TREND_WEIGHT * ((intercept + slope * p.proj) - p.rating);
   const ly = prior[i];
   if (!ly || !Number.isFinite(ly.pts)) return base;
+  // a big rating jump since last year washes the old score out
+  const jump = ly.rating ? p.rating - ly.rating : 0;
+  const shrink = jump > 100 ? Math.max(0, 1 - (jump - 100) / 300) : 1;
   const trend = Math.max(-LAST_YEAR_CAP, Math.min(LAST_YEAR_CAP, (ly.pts - 3.5) * LAST_YEAR_WEIGHT));
-  return base + trend;
+  return base + trend * shrink;
 });
 const R2 = 2 * ROUNDS + 1;      // score buckets 0 .. 7 in half points
 const TEAM_BUCKETS = 6 * ROUNDS + 1; // team total 0 .. 21 in half points
@@ -347,9 +354,13 @@ function run({ drawBase, detail, ratingScale = 1 }) {
     }
 
     // one game: each child plays with the form of this week plus a game swing
-    const d = (rate[q] + form[q] + gauss(rng) * GAME_SD) - (rate[p] + form[p] + gauss(rng) * GAME_SD);
+    const d = (rate[q] + form[q] + (GAME_SD ? gauss(rng) * GAME_SD : 0))
+      - (rate[p] + form[p] + (GAME_SD ? gauss(rng) * GAME_SD : 0));
     const E = 1 / (1 + Math.pow(10, d / 400));
-    const draw = Math.min(0.9, drawBase * Math.exp(-Math.abs(d) / DRAW_DECAY));
+    // draws are more common at higher ratings
+    const avgR = (rate[p] + rate[q]) / 2;
+    const draw = Math.min(0.9, drawBase * (0.5 + 0.5 * Math.min(1, avgR / 2000))
+      * Math.exp(-Math.abs(d) / DRAW_DECAY));
     const pw = Math.max(0, E - draw / 2);
     const pd = Math.min(draw, 1 - pw);
     const u = rng();
@@ -507,7 +518,8 @@ function run({ drawBase, detail, ratingScale = 1 }) {
       const avail = [];
       for (let i = 0; i < N; i++) {
         const p = players[i];
-        if (p.halfByes > 0 && round > ROUNDS - p.halfByes) {
+        if (p.halfByeRounds.length ? p.halfByeRounds.includes(round)
+          : p.halfByes > 0 && round > ROUNDS - p.halfByes) {
           scoreBuf[i] += HALF_BYE_POINTS; byeCount[i]++; continue;
         }
         if (p.zeroRounds.includes(round)) { byeCount[i]++; continue; }
@@ -523,7 +535,15 @@ function run({ drawBase, detail, ratingScale = 1 }) {
         avail.splice(avail.indexOf(b), 1);
       }
 
-      if (round === 1) {
+      if (round === 1 && ACCELERATED) {
+        avail.sort((a, b) => pno[a] - pno[b]);
+        const start = rng() < 0.5 ? 0 : 1;
+        const half = avail.length / 2;
+        for (const seg of [avail.slice(0, half), avail.slice(half)]) {
+          const h = seg.length / 2;
+          for (let b = 0; b < h; b++) play(seg[b], seg[h + b], (b + start) % 2 === 0 ? seg[b] : seg[h + b]);
+        }
+      } else if (round === 1) {
         avail.sort((a, b) => pno[a] - pno[b]);
         const half = avail.length / 2;
         const start = rng() < 0.5 ? 0 : 1;
@@ -545,12 +565,14 @@ function run({ drawBase, detail, ratingScale = 1 }) {
         }
         for (let b = 0; b < half; b++) play(ups[b], lows[b], (b + start) % 2 === 0 ? ups[b] : lows[b]);
       } else {
-        const groups = new Map();
-        for (const i of avail) {
-          const k = Math.round(scoreBuf[i] * 2);
-          if (!groups.has(k)) groups.set(k, []);
-          groups.get(k).push(i);
-        }
+                  const groups = new Map();
+          const cut = Math.floor(N / 2);
+          for (const i of avail) {
+            const h = ACCELERATED && round === 2 && pno[i] >= cut ? 1 : 0;
+            const k = h * 1000 + Math.round(scoreBuf[i] * 2);
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(i);
+          }
         const keys = [...groups.keys()].sort((a, b) => b - a);
         let pending = [];
         for (const k of keys) {
@@ -815,6 +837,7 @@ const outPlayers = players.map((p, i) => {
     uscf: p.uscf,
     proj: p.proj,
     halfByes: p.halfByes,
+    halfByeRounds: p.halfByeRounds,
     zeroRounds: p.zeroRounds,
     avg: +(base.scoreSum[i] / SIMS).toFixed(3),
     sd: +Math.sqrt(dist.reduce((a, c, k) => a + (c / SIMS) * (k / 2 - base.scoreSum[i] / SIMS) ** 2, 0)).toFixed(2),
@@ -882,7 +905,7 @@ const payload = {
     drawBase: DRAW_BASE,
     drawDecay: DRAW_DECAY,
     drawRange: altRuns.map((a) => a.label),
-    variance: { gameSd: GAME_SD, formSd: { under800: FORM_SD_LOW, mid: FORM_SD_MID, high: FORM_SD_HIGH, unrated: FORM_SD_UNRATED }, weekShockP: WEEK_SHOCK_P, weekShockZ: WEEK_SHOCK_Z, trendWeight: TREND_WEIGHT },
+    variance: { gameSd: GAME_SD, formSd: { under800: Math.max(FORM_SD_MIN, FORM_SD_MAX - FORM_SD_SLOPE * 800), mid: Math.max(FORM_SD_MIN, FORM_SD_MAX - FORM_SD_SLOPE * 1000), high: Math.max(FORM_SD_MIN, FORM_SD_MAX - FORM_SD_SLOPE * 1400), unrated: FORM_SD_UNRATED }, weekShockP: WEEK_SHOCK_P, weekShockZ: WEEK_SHOCK_Z, trendWeight: TREND_WEIGHT },
     fit: { intercept: +intercept.toFixed(1), slope: +slope.toFixed(1) },
     teams: teamMap.size,
     live: !!base.roundMatrix,

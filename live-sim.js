@@ -9,9 +9,11 @@
   const BLACK = 2;
   const DRAW_BASE = 0.15;
   const DRAW_DECAY = 200;
-  const GAME_SD = 140;
-  const WEEK_SHOCK_P = 0.08;
-  const WEEK_SHOCK_Z = 1.8;
+  // The Elo logistic already has the game noise. The second game swing and the
+  // weekly shock are removed (same model as the offline engine).
+  const GAME_SD = 0;
+  const WEEK_SHOCK_P = 0;
+  const WEEK_SHOCK_Z = 0;
   const R2 = 2 * ROUNDS + 1;
 
   function mulberry32(a) {
@@ -39,7 +41,7 @@
     const seed = (opts.seed >>> 0) || 1;
     const from = cfg.fromRound;
     const rating = cfg.rating, pno = cfg.pno, mates = cfg.mates;
-    const halfByes = cfg.halfByes, zeroRounds = cfg.zeroRounds, out = cfg.out;
+    const halfByes = cfg.halfByes, halfByeRounds = cfg.halfByeRounds, zeroRounds = cfg.zeroRounds, out = cfg.out;
     const classOf = cfg.classOf, nClass = cfg.nClass || 0;
     const teams = cfg.teams;
     const medalPlaces = Math.min(cfg.medalPlaces, n);
@@ -58,6 +60,7 @@
     const score = empty(n), wc = new Uint8Array(n), bc = new Uint8Array(n);
     const hist = new Int8Array(n * ROUNDS), form = empty(n);
     const res = empty(n * ROUNDS);
+    const opp = new Int32Array(n * ROUNDS);
     let played = new Set();
     let round = from;
 
@@ -116,9 +119,13 @@
       hist[white * ROUNDS + round - 1] = WHITE;
       hist[black * ROUNDS + round - 1] = BLACK;
 
-      const d = (rating[q] + form[q] + gauss(rng) * GAME_SD) - (rating[p] + form[p] + gauss(rng) * GAME_SD);
+      const d = (rating[q] + form[q] + (GAME_SD ? gauss(rng) * GAME_SD : 0))
+        - (rating[p] + form[p] + (GAME_SD ? gauss(rng) * GAME_SD : 0));
       const E = 1 / (1 + Math.pow(10, d / 400));
-      const draw = Math.min(0.9, DRAW_BASE * Math.exp(-Math.abs(d) / DRAW_DECAY));
+      // draws are more common at higher ratings
+      const avgR = (rating[p] + rating[q]) / 2;
+      const draw = Math.min(0.9, DRAW_BASE * (0.5 + 0.5 * Math.min(1, avgR / 2000))
+        * Math.exp(-Math.abs(d) / DRAW_DECAY));
       const pw = Math.max(0, E - draw / 2);
       const pd = Math.min(draw, 1 - pw);
       const u = rng();
@@ -128,6 +135,8 @@
       score[q] += 1 - r;
       res[p * ROUNDS + round - 1] = r;
       res[q * ROUNDS + round - 1] = 1 - r;
+      opp[p * ROUNDS + round - 1] = q;
+      opp[q * ROUNDS + round - 1] = p;
 
       if (round === from) {
         nextPts[p] += r; nextPts[q] += 1 - r;
@@ -259,6 +268,7 @@
       bc.set(cfg.bc0);
       hist.set(cfg.hist0);
       res.fill(-1);
+      opp.fill(-1);
       played = new Set(cfg.played0);
       for (let i = 0; i < n; i++) {
         let f = cfg.trendBias[i] + gauss(rng) * cfg.formSd[i];
@@ -272,7 +282,13 @@
         const avail = [];
         for (let i = 0; i < n; i++) {
           if (out[i]) continue;
-          if (halfByes[i] > 0 && round > ROUNDS - halfByes[i]) { score[i] += 0.5; continue; }
+          if ((halfByeRounds && halfByeRounds[i] && halfByeRounds[i].length
+            ? halfByeRounds[i].includes(round)
+            : halfByes[i] > 0 && round > ROUNDS - halfByes[i])) {
+            score[i] += 0.5;
+            res[i * ROUNDS + round - 1] = 0.5;
+            continue;
+          }
           if (zeroRounds[i] && zeroRounds[i].includes(round)) continue;
           avail.push(i);
         }
@@ -303,17 +319,30 @@
           for (let k = 0; k + 1 < rest.length; k += 2) play(rest[k], rest[k + 1], null, rng);
         } else if (round === 1) {
           avail.sort((a, b) => pno[a] - pno[b]);
-          const half = avail.length / 2;
           const start = rng() < 0.5 ? 0 : 1;
-          const ups = avail.slice(0, half);
-          const lows = avail.slice(half);
-          for (let b = 0; b < half; b++) {
-            play(ups[b], lows[b], (b + start) % 2 === 0 ? ups[b] : lows[b], rng);
+          if (cfg.accelerated) {
+            // accelerated: pair inside the top half and the bottom half
+            const half = avail.length / 2;
+            for (const seg of [avail.slice(0, half), avail.slice(half)]) {
+              const h = seg.length / 2;
+              for (let b = 0; b < h; b++) {
+                play(seg[b], seg[h + b], (b + start) % 2 === 0 ? seg[b] : seg[h + b], rng);
+              }
+            }
+          } else {
+            const half = avail.length / 2;
+            const ups = avail.slice(0, half);
+            const lows = avail.slice(half);
+            for (let b = 0; b < half; b++) {
+              play(ups[b], lows[b], (b + start) % 2 === 0 ? ups[b] : lows[b], rng);
+            }
           }
         } else {
           const groups = new Map();
+          const cut = Math.floor(n / 2);
           for (const i of avail) {
-            const k = Math.round(score[i] * 2);
+            const h = cfg.accelerated && round === 2 && pno[i] >= cut ? 1 : 0;
+            const k = h * 1000 + Math.round(score[i] * 2);
             if (!groups.has(k)) groups.set(k, []);
             groups.get(k).push(i);
           }
@@ -354,8 +383,33 @@
       round = ROUNDS;
 
       // ---------------------------------------------------------- standings
+      // Real US Chess tiebreaks, not the pairing number: Modified Median,
+      // then Solkoff, then cumulative score.
+      const mm = new Float64Array(n), solk = new Float64Array(n), cum = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        let run = 0;
+        const list = [];
+        for (let r = 0; r < ROUNDS; r++) {
+          const rres = res[i * ROUNDS + r];
+          if (rres >= 0) run += rres;
+          cum[i] += run;
+          const o = opp[i * ROUNDS + r];
+          if (o < 0) continue;
+          list.push(score[o]);
+          solk[i] += score[o];
+        }
+        list.sort((a, b) => a - b);
+        let s = 0;
+        for (const v of list) s += v;
+        if (list.length >= 2) {
+          s -= list[0];
+          if (score[i] >= ROUNDS / 2 && list.length >= 3) s -= list[list.length - 1];
+        }
+        mm[i] = s;
+      }
       for (let i = 0; i < n; i++) order[i] = i;
-      const ord = Array.from(order).sort((a, b) => score[b] - score[a] || pno[a] - pno[b]);
+      const ord = Array.from(order).sort((a, b) => score[b] - score[a]
+        || mm[b] - mm[a] || solk[b] - solk[a] || cum[b] - cum[a] || pno[a] - pno[b]);
       let pos = 0;
       while (pos < n) {
         let end = pos;
@@ -394,20 +448,17 @@
         }
       }
 
-      // teams: the best three scores, then a tiebreak from the pairing numbers
+      // teams: the best three scores, then the sum of their Modified Median
       for (let ti = 0; ti < teams.length; ti++) {
         const idxs = teams[ti].idxs;
-        let s1 = -1, s2 = -1, s3 = -1, n1 = 0, n2 = 0, n3 = 0;
-        for (let k = 0; k < idxs.length; k++) {
-          const i = idxs[k];
-          const s = score[i];
-          if (s > s1) { s3 = s2; n3 = n2; s2 = s1; n2 = n1; s1 = s; n1 = pno[i]; }
-          else if (s > s2) { s3 = s2; n3 = n2; s2 = s; n2 = pno[i]; }
-          else if (s > s3) { s3 = s; n3 = pno[i]; }
-        }
-        const cnt = Math.min(3, idxs.length);
-        totals[ti] = cnt === 1 ? s1 : cnt === 2 ? s1 + s2 : s1 + s2 + s3;
-        tPno[ti] = n1 + (cnt > 1 ? n2 : 0) + (cnt > 2 ? n3 : 0);
+        let total = 0, tb = 0, tb2 = 0;
+        const best = [];
+        for (let k = 0; k < idxs.length; k++) best.push(idxs[k]);
+        best.sort((a, b) => score[b] - score[a] || mm[b] - mm[a] || solk[b] - solk[a]);
+        const cnt = Math.min(3, best.length);
+        for (let k = 0; k < cnt; k++) { total += score[best[k]]; tb += mm[best[k]]; tb2 += solk[best[k]]; }
+        totals[ti] = total;
+        tPno[ti] = tb * 10000 + tb2;
       }
       const sortedTeams = Array.from(teamIdx).sort((a, b) => totals[b] - totals[a] || tPno[a] - tPno[b]);
       for (let k = 0; k < sortedTeams.length; k++) {

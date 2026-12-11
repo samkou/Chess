@@ -71,7 +71,7 @@ for (const p of model.players) {
 
 console.log(`backtest: ${section}, ${rows.length} players read from the official standings`);
 console.log('band          real n  real mean  real sd | model n  model mean  model sd  real/model sd');
-let realSdAll = [], modelSdAll = [];
+let realSdAll = [], modelAvgAll = [], modelVarAll = [];
 for (let b = 0; b < BANDS.length; b++) {
   const real = realBands[b];
   const mp = modelBands[b];
@@ -83,19 +83,25 @@ for (let b = 0; b < BANDS.length; b++) {
   const mVar = mean(within) + mAvg.reduce((x, y) => x + (y - mm) ** 2, 0) / mAvg.length;
   const rs = sd(real), ms = Math.sqrt(mVar);
   realSdAll.push(...real);
-  modelSdAll.push(...mAvg);
+  modelAvgAll.push(...mAvg);
+  // Law of Total Variance: keep both the spread inside a player's runs and the
+  // spread of player means. Comparing real scores with means understates the
+  // model even for an oracle.
+  modelVarAll.push(...within);
   console.log(`${bandName(b).padEnd(12)}  ${String(real.length).padStart(6)}  ${mean(real).toFixed(2).padStart(9)}`
     + `  ${rs.toFixed(2).padStart(7)} | ${String(mp.length).padStart(7)}  ${mm.toFixed(2).padStart(10)}`
     + `  ${ms.toFixed(2).padStart(8)}  ${(rs / ms).toFixed(2).padStart(9)}`);
 }
 const rs = sd(realSdAll);
-const ms = sd(modelSdAll);
+const mmAll = mean(modelAvgAll);
+const mvAll = mean(modelVarAll) + mean(modelAvgAll.map((x) => (x - mmAll) ** 2));
+const ms = Math.sqrt(mvAll);
 const ratio = rs / ms;
 console.log(`\nall bands: real sd ${rs.toFixed(2)} points, model sd ${ms.toFixed(2)} points, ratio ${ratio.toFixed(2)}`);
-console.log(ratio > 1.25
-  ? 'The real event spread out more than the model. Raise FORM_SD_* and GAME_SD.'
-  : ratio < 0.8
-    ? 'The real event spread out less than the model. Lower FORM_SD_* and GAME_SD.'
+console.log(ratio > 1.15
+  ? 'The real event spread out a little more than the model. Raise the form spread.'
+  : ratio < 0.87
+    ? 'The real event spread out a little less than the model. Lower the form spread.'
     : 'The model spread matches the real event. No change needed.');
 
 const summary = {

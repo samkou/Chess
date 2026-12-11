@@ -3,8 +3,8 @@
   "source": "last-year.csv",
   "players": 47,
   "realSd": 1.19,
-  "modelSd": 0.93,
-  "ratio": 1.28,
+  "modelSd": 1.25,
+  "ratio": 0.95,
   "bands": [
     {
       "band": "0-399",

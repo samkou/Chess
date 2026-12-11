@@ -21,16 +21,29 @@ const BYE_POINTS: f64 = 1.0;
 const HALF_BYE_POINTS: f64 = 0.5;
 const DRAW_BASE: f64 = 0.15;
 const DRAW_DECAY: f64 = 200.0;
-const GAME_SD: f64 = 140.0;
-const FORM_SD_LOW: f64 = 330.0;
-const FORM_SD_MID: f64 = 255.0;
-const FORM_SD_HIGH: f64 = 185.0;
+// The Elo logistic already holds the game-to-game noise. A second independent
+// game swing counted it twice, so it is gone.
+const GAME_SD: f64 = 0.0;
+// Form spread falls smoothly with rating. No step at 800 or 1200, so a player
+// one point below a line gets no extra lottery ticket.
+const FORM_SD_MAX: f64 = 340.0;
+const FORM_SD_MIN: f64 = 160.0;
+const FORM_SD_SLOPE: f64 = 0.14;
 const FORM_SD_UNRATED: f64 = 360.0;
-const WEEK_SHOCK_P: f64 = 0.08;
-const WEEK_SHOCK_Z: f64 = 1.8;
+// The weekly shock piled a second large noise on the form. It is removed; the
+// smooth form spread is the whole tournament-level noise now.
+const WEEK_SHOCK_P: f64 = 0.0;
+const WEEK_SHOCK_Z: f64 = 0.0;
 const TREND_WEIGHT: f64 = 0.25;
 const LAST_YEAR_WEIGHT: f64 = 25.0;
 const LAST_YEAR_CAP: f64 = 60.0;
+
+fn form_sd_for(rating: f64, unrated: bool) -> f64 {
+    if unrated {
+        return FORM_SD_UNRATED;
+    }
+    (FORM_SD_MAX - FORM_SD_SLOPE * rating).max(FORM_SD_MIN)
+}
 const TOP_OPPONENTS: usize = 12;
 const TOP_PER_ROUND: usize = 5;
 const WHITE: u8 = 1;
@@ -201,6 +214,8 @@ struct Player {
     proj_missing: bool,
     unrated: bool,
     half_byes: usize,
+    // the exact rounds of the requested half-point byes
+    half_bye_rounds: Vec<usize>,
     zero_rounds: Vec<usize>,
 }
 
@@ -241,6 +256,7 @@ struct Cfg {
     // round 1 byes from the published list: (player, points)
     fixed_byes: Vec<(usize, f64)>,
     live: bool,
+    accelerated: bool,
     seed: u32,
     prior: Vec<Option<LastYear>>,
     intercept: f64,
@@ -331,10 +347,31 @@ fn load() -> Cfg {
         let bye_raw = c.get(2).cloned().unwrap_or_default();
         let proj = parse_num(c.get(3).map(|s| s.as_str()).unwrap_or(""));
         let uscf = c.get(4).cloned().unwrap_or_default();
-        let mut half_byes = 0usize;
-        if !bye_raw.is_empty() && bye_raw.chars().all(|ch| ch.is_ascii_digit()) {
-            half_byes = bye_raw.parse().unwrap_or(0);
+        // The entry list shows the round of each requested half-point bye
+        // ("6" = round 6, not six byes). US Chess allows at most two.
+        let mut half_bye_rounds: Vec<usize> = Vec::new();
+        // "0pt: 7" is a zero-point bye, not a half-point bye
+        let half_raw = if bye_raw.to_ascii_lowercase().starts_with("0pt") {
+            ""
+        } else {
+            bye_raw.as_str()
+        };
+        for part in half_raw.split(|c: char| !c.is_ascii_digit()) {
+            if part.is_empty() {
+                continue;
+            }
+            if let Ok(r) = part.parse::<usize>() {
+                if (1..=ROUNDS).contains(&r) {
+                    half_bye_rounds.push(r);
+                }
+            }
         }
+        half_bye_rounds.sort_unstable();
+        half_bye_rounds.dedup();
+        if half_bye_rounds.len() > 2 {
+            half_bye_rounds.truncate(2);
+        }
+        let half_byes = half_bye_rounds.len();
         let mut zero_rounds = Vec::new();
         let low = bye_raw.to_ascii_lowercase();
         if low.starts_with("0pt:") {
@@ -352,6 +389,7 @@ fn load() -> Cfg {
             proj: proj.unwrap_or(3.0),
             proj_missing: proj.is_none(),
             half_byes,
+            half_bye_rounds,
             zero_rounds,
         });
     }
@@ -519,28 +557,38 @@ fn load() -> Cfg {
     let mut trend_bias = vec![0.0f64; n];
     for i in 0..n {
         let p = &players[i];
-        form_sd[i] = if p.unrated {
-            FORM_SD_UNRATED
-        } else if p.rating < 800.0 {
-            FORM_SD_LOW
-        } else if p.rating < 1200.0 {
-            FORM_SD_MID
-        } else {
-            FORM_SD_HIGH
-        };
+        form_sd[i] = form_sd_for(p.rating, p.unrated);
         if p.unrated {
             trend_bias[i] = 0.0;
             continue;
         }
-        let mut b = TREND_WEIGHT * (p.rating - (intercept + slope * p.proj));
+        // The organizer's projection above the rating line is a plus, below it
+        // is a minus. (Before, the sign was backwards.)
+        let implied = intercept + slope * p.proj;
+        let mut b = TREND_WEIGHT * (implied - p.rating);
         if let Some(ly) = &prior[i] {
             if ly.pts.is_finite() {
-                let t = ((ly.pts - 3.5) * LAST_YEAR_WEIGHT).max(-LAST_YEAR_CAP).min(LAST_YEAR_CAP);
-                b += t;
+                // A player who jumped a lot since last year is not judged by
+                // last year's score. The bigger the jump, the less it counts.
+                let jump = ly.rating.map(|r| p.rating - r).unwrap_or(0.0);
+                let shrink = if jump > 100.0 {
+                    (1.0 - (jump - 100.0) / 300.0).max(0.0)
+                } else {
+                    1.0
+                };
+                let t = ((ly.pts - 3.5) * LAST_YEAR_WEIGHT)
+                    .max(-LAST_YEAR_CAP)
+                    .min(LAST_YEAR_CAP);
+                b += t * shrink;
             }
         }
         trend_bias[i] = b;
     }
+
+    // accelerated pairings: the 2026 regulations declare them for 3rd, 4th
+    // and 5th grade. Rounds 1 and 2 pair the top half and the bottom half as
+    // two separate Swiss fields.
+    let accelerated = matches!(section.as_str(), "3rd Grade" | "4th Grade" | "5th Grade");
 
     // Published round 1 pairings. The file has one board per line,
     // "White name|Black name". The real pairings replace the 28J pairing of
@@ -611,6 +659,7 @@ fn load() -> Cfg {
         detail_sims,
         detail_runs,
         live,
+        accelerated,
         seed: arg("seed", &SEED.to_string()).parse().unwrap_or(SEED),
         prior,
         intercept,
@@ -987,12 +1036,16 @@ impl<'a> Sim<'a> {
         }
 
         // one game: this week's form plus a game swing
-        let g1 = self.rng.gauss() * GAME_SD;
-        let g2 = self.rng.gauss() * GAME_SD;
+        let g1 = if GAME_SD > 0.0 { self.rng.gauss() * GAME_SD } else { 0.0 };
+        let g2 = if GAME_SD > 0.0 { self.rng.gauss() * GAME_SD } else { 0.0 };
         let d = (self.rate[q] + self.form[q] + g1) - (self.rate[p] + self.form[p] + g2);
         // 10^(d/400) = 2^(d * log2(10) / 400); exp2 is much faster than powf
         let e = 1.0 / (1.0 + (d * 0.008314545125684).exp2());
-        let draw = (self.draw_base * (-d.abs() / DRAW_DECAY).exp()).min(0.9);
+        // Draws are more common at higher ratings, so the base rate follows
+        // the average rating of the two players (about 7.5% at 500, 15% at 2000).
+        let avg_r = (self.rate[p] + self.rate[q]) / 2.0;
+        let rate_factor = 0.5 + 0.5 * (avg_r / 2000.0).min(1.0);
+        let draw = (self.draw_base * rate_factor * (-d.abs() / DRAW_DECAY).exp()).min(0.9);
         let pw = (e - draw / 2.0).max(0.0);
         let pd = draw.min(1.0 - pw);
         let u = self.rng.next_f();
@@ -1312,7 +1365,7 @@ fn run_range(
             let mut avail: Vec<usize> = Vec::with_capacity(n);
             for i in 0..n {
                 let p = &cfg.players[i];
-                if p.half_byes > 0 && round > ROUNDS.saturating_sub(p.half_byes) {
+                if p.half_bye_rounds.contains(&round) {
                     sim.score[i] += HALF_BYE_POINTS;
                     agg.bye_count[i] += 1;
                     continue;
@@ -1366,7 +1419,47 @@ fn run_range(
                 avail.remove(pos);
             }
 
-            if round == 1 && !cfg.fixed_r1.is_empty() {
+            if round == 1 && cfg.accelerated && cfg.fixed_r1.is_empty() {
+                // Accelerated round 1: pair inside each half of the field.
+                avail.sort_by_key(|&i| sim.pno[i]);
+                let half = avail.len() / 2;
+                let start_color = if sim.rng.next_f() < 0.5 { 0 } else { 1 };
+                for seg in [avail[..half].to_vec(), avail[half..].to_vec()] {
+                    if seg.len() < 2 {
+                        continue;
+                    }
+                    let h = seg.len() / 2;
+                    let ups: Vec<usize> = seg[..h].to_vec();
+                    let mut lows: Vec<usize> = seg[h..].to_vec();
+                    for b in 0..h {
+                        if !sim.mates(ups[b], lows[b]) {
+                            continue;
+                        }
+                        let mut best: isize = -1;
+                        let mut d = 1;
+                        while d < h && best < 0 {
+                            for b2 in [b + d, b.wrapping_sub(d)] {
+                                if b2 >= h {
+                                    continue;
+                                }
+                                if !sim.mates(ups[b], lows[b2]) && !sim.mates(ups[b2], lows[b]) {
+                                    best = b2 as isize;
+                                    break;
+                                }
+                            }
+                            d += 1;
+                        }
+                        if best >= 0 {
+                            lows.swap(b, best as usize);
+                            sim.stats.team_swaps += 1;
+                        }
+                    }
+                    for b in 0..h {
+                        let forced = if (b + start_color) % 2 == 0 { Some(ups[b]) } else { Some(lows[b]) };
+                        sim.play(ups[b], lows[b], forced, detail, &mut agg);
+                    }
+                }
+            } else if round == 1 && !cfg.fixed_r1.is_empty() {
                 // The organizers have already paired round 1. Play exactly those
                 // boards, with the printed colors, so the output answers "what
                 // happens from this board" and not "what if they re-paired".
@@ -1429,9 +1522,15 @@ fn run_range(
                 // score groups, high score first, then pairing number. Integer
                 // keys keep the sort cheap.
                 let stride = n as i64 + 1;
+                // accelerated round 2: the top half and the bottom half of the
+                // field stay apart while they sort out their own leaders
+                let accel2 = cfg.accelerated && round == 2;
+                let cut = (n / 2) as i32;
                 let mut list: Vec<usize> = avail.clone();
                 list.sort_unstable_by_key(|&i| {
-                    -((sim.score[i] * 2.0) as i64) * stride + sim.pno[i] as i64
+                    let half = if accel2 && sim.pno[i] >= cut { 1 } else { 0 };
+                    half * stride * stride
+                        - ((sim.score[i] * 2.0) as i64) * stride + sim.pno[i] as i64
                 });
 
                 t_group += mark_group.elapsed().as_nanos() as u64;
@@ -1443,7 +1542,11 @@ fn run_range(
                 while gi < list.len() {
                     let k = (sim.score[list[gi]] * 2.0).round() as i32;
                     let mut gj = gi + 1;
-                    while gj < list.len() && (sim.score[list[gj]] * 2.0).round() as i32 == k {
+                    let half_gi = if accel2 && sim.pno[list[gi]] >= cut { 1 } else { 0 };
+                    while gj < list.len()
+                        && (if accel2 && sim.pno[list[gj]] >= cut { 1 } else { 0 }) == half_gi
+                        && (sim.score[list[gj]] * 2.0).round() as i32 == k
+                    {
                         gj += 1;
                     }
                     members.clear();
@@ -1991,9 +2094,9 @@ fn main() {
     out.push_str(&format!(
         ",\"variance\":{{\"gameSd\":{},\"formSd\":{{\"under800\":{},\"mid\":{},\"high\":{},\"unrated\":{}}},\"weekShockP\":{},\"weekShockZ\":{},\"trendWeight\":{}}}",
         num(GAME_SD, 0),
-        num(FORM_SD_LOW, 0),
-        num(FORM_SD_MID, 0),
-        num(FORM_SD_HIGH, 0),
+        num(form_sd_for(1000.0, false), 0),
+        num(form_sd_for(1000.0, false), 0),
+        num(form_sd_for(1400.0, false), 0),
         num(FORM_SD_UNRATED, 0),
         num(WEEK_SHOCK_P, 2),
         num(WEEK_SHOCK_Z, 1),
@@ -2067,7 +2170,14 @@ fn main() {
         ));
         json_str(&mut out, &p.uscf);
         out.push_str(&format!(",\"proj\":{},", num(p.proj, 1)));
-        out.push_str(&format!("\"halfByes\":{},\"zeroRounds\":[", p.half_byes));
+        out.push_str(&format!("\"halfByes\":{},\"halfByeRounds\":[", p.half_byes));
+        for (z, &r) in p.half_bye_rounds.iter().enumerate() {
+            if z > 0 {
+                out.push(',');
+            }
+            out.push_str(&r.to_string());
+        }
+        out.push_str(&format!("],\"zeroRounds\":["));
         for (z, &r) in p.zero_rounds.iter().enumerate() {
             if z > 0 {
                 out.push(',');

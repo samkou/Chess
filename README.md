@@ -33,6 +33,8 @@ its numbers are a forecast for this event.
 - The results are saved in a D1 database by `worker.js`, so every phone that opens
   the page shows the same event. The page asks the server for new results every
   six seconds.
+- Writes can be locked. Set `LIVE_KEY` on the Worker, then open the page once as
+  `?edit=<key>`; the browser keeps the key and sends it with each save.
 - The dashboard shows the standings now, who is above and below the model,
   the team race with a live trophy chance, the opponent of each player in the
   next round (the posted pairing when the organizers have published it), and the
@@ -49,7 +51,8 @@ The old pre-event forecast stays on the Players, Teams and Prizes tabs.
 - Runs separate team competition analysis (best 3 players per school).
 - Computes individual medals, class prizes, and team trophies per US Chess rules.
 - Uses real USCF scholastic Swiss pairing rules (27A1, 28A, 28J, 28L, 28N,
-  29B, 29C1, 29C2, 29D1, 29D2, 29E3-29E5f).
+  29B, 29C1, 29C2, 29D1, 29D2, 29E3-29E5f). The 3rd, 4th and 5th grade
+  sections use the accelerated pairings declared for 2026.
 - Applies real tiebreaks: Modified Median, Solkoff, cumulative, head-to-head,
   then random.
 
@@ -100,18 +103,20 @@ Measured on 2 CPU cores, 2nd grade (241 players, 40,000 runs):
 | Node (`sim/simulate.mjs`) | about 6 min |
 | Rust (`sim-rs`) | 50 s |
 
-The run prints its own checks: expected points 843.5 (843 plus byes), mean
-score spread 0.89, 47.5 medal places, 12 class medals, 10 team trophies and
-28,549 stored opponent pairs.
+The run prints its own checks: expected points 845.0 (843 plus byes), mean
+score spread 0.74, 48.5 medal places, 12 class medals, 10 team trophies and
+28,674 stored opponent pairs.
 
 `SIM_PROFILE=1` prints where the time goes (rounds, tiebreaks, team prizes).
 
 ## FAQ
 
 **Q: Why does the model have variance added?**
-A: The first version was too unimodal. Per-tournament form spread, game swing, and
-a weekly shock were increased by 10% after a 2025 backtest showed real score spread
-about 1.28x the model.
+A: A 2025 backtest compares the real score spread with the model spread. The
+comparison now includes the spread inside each player's runs as well as the
+spread of player means (Law of Total Variance), so it no longer inflates the
+noise. Per-tournament form falls smoothly with rating; there is no separate
+per-game swing or weekly shock, because the Elo curve already has that noise.
 
 **Q: Where do player ratings come from?**
 A: The entry list is the source of truth for names and schools. Ratings come from

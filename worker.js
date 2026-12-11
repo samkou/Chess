@@ -54,6 +54,14 @@ async function api(request, env, url) {
   const origin = request.headers.get('origin');
   if (origin && origin !== url.origin) return json({ error: 'wrong origin' }, 403);
 
+  // Writes are not open to everyone. Set LIVE_KEY on the Worker and open the
+  // page once with ?edit=<key>; the browser keeps it. If the key is not set on
+  // the Worker, the old open behavior stays.
+  if (env.LIVE_KEY) {
+    const key = request.headers.get('x-live-key') || url.searchParams.get('key');
+    if (key !== env.LIVE_KEY) return json({ error: 'edit key needed' }, 403);
+  }
+
   if (request.method === 'POST') {
     const text = await request.text();
     if (text.length > MAX_BODY) return json({ error: 'too large' }, 413);

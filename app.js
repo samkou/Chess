@@ -303,7 +303,8 @@ function renderPlayer() {
   const rounds = p.rounds;
   const byeRounds = [];
   for (let r = 1; r <= DATA.meta.rounds; r++) {
-    if (p.halfByes > 0 && r > DATA.meta.rounds - p.halfByes) byeRounds.push(`R${r} half`);
+    if (p.halfByeRounds && p.halfByeRounds.includes(r)) byeRounds.push(`R${r} half`);
+    else if ((!p.halfByeRounds || !p.halfByeRounds.length) && p.halfByes > 0 && r > DATA.meta.rounds - p.halfByes) byeRounds.push(`R${r} half`);
     if (p.zeroRounds.includes(r)) byeRounds.push(`R${r} zero`);
   }
   const alt = p.alt || [];
@@ -521,7 +522,7 @@ function computeTeams(map) {
     teams.push({ name, idxs, totals, inTop3, first: 0 });
   }
 
-  for (let s = 0; s < SIMS; s++) {
+  for (let s = 0; s < DSIMS; s++) {
     let best = -1;
     for (const t of teams) if (t.totals[s] > best) best = t.totals[s];
     let tied = 0;
@@ -708,9 +709,12 @@ async function postRound(r, boards) {
   LIVE.updated = Date.now();
   try { localStorage.setItem('swiss2.live.' + LIVE.key, JSON.stringify({ rounds: LIVE.rounds, updated: LIVE.updated })); } catch (e) { /* full */ }
   try {
+    const edit = new URLSearchParams(location.search).get('edit');
+    if (edit) { try { localStorage.setItem('swiss2.writekey', edit); } catch (e) { /* private mode */ } }
+    const writeKey = (() => { try { return localStorage.getItem('swiss2.writekey') || ''; } catch (e) { return ''; } })();
     const res = await fetch(`api/live?g=${encodeURIComponent(LIVE.key)}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(writeKey ? { 'x-live-key': writeKey } : {}) },
       body: JSON.stringify({ round: r, boards }),
     });
     if (!res.ok) throw new Error('http ' + res.status);
@@ -729,7 +733,11 @@ async function clearRound(r) {
   LIVE.updated = Date.now();
   try { localStorage.setItem('swiss2.live.' + LIVE.key, JSON.stringify({ rounds: LIVE.rounds, updated: LIVE.updated })); } catch (e) { /* full */ }
   try {
-    const res = await fetch(`api/live?g=${encodeURIComponent(LIVE.key)}&round=${r}`, { method: 'DELETE' });
+    const writeKey = (() => { try { return localStorage.getItem('swiss2.writekey') || ''; } catch (e) { return ''; } })();
+    const res = await fetch(`api/live?g=${encodeURIComponent(LIVE.key)}&round=${r}`, {
+      method: 'DELETE',
+      headers: writeKey ? { 'x-live-key': writeKey } : {},
+    });
     if (!res.ok) throw new Error('http ' + res.status);
     LIVE.remote = 'ok';
   } catch (e) {
@@ -985,6 +993,8 @@ function commitParse() {
 /* ------------------------------------------------------- state of the event */
 function buildLiveState() {
   const score0 = new Float64Array(N);
+  // how far each player has played from the rating line, in expected points
+  const perf = new Float64Array(N);
   const wc0 = new Uint8Array(N), bc0 = new Uint8Array(N);
   const hist0 = new Int8Array(N * DATA.meta.rounds).fill(-1);
   const played0 = new Set();
@@ -1008,6 +1018,9 @@ function buildLiveState() {
       seen.add(b.b);
       score0[wi] += b.res;
       score0[bi] += 1 - b.res;
+      const ewi = 1 / (1 + Math.pow(10, (P[bi].rating - P[wi].rating) / 400));
+      perf[wi] += b.res - ewi;
+      perf[bi] += (1 - b.res) - (1 - ewi);
       wc0[wi]++; bc0[bi]++;
       hist0[wi * DATA.meta.rounds + r - 1] = 1;
       hist0[bi * DATA.meta.rounds + r - 1] = 2;
@@ -1021,18 +1034,15 @@ function buildLiveState() {
     }
     roundsPlayed.push(r);
   }
-  return { score0, wc0, bc0, hist0, played0, out, hadBye0, roundsPlayed };
+  return { score0, wc0, bc0, hist0, played0, out, hadBye0, roundsPlayed, perf };
 }
 
 function preExpectAfter(p, r) {
-  let t = 0;
-  for (let k = 0; k < r; k++) {
-    const ops = (p.rounds && p.rounds[k]) || [];
-    let w = 0, e = 0;
-    for (const o of ops) { w += o.p; e += o.p * o.e; }
-    t += w ? e / w : 0;
-  }
-  return t;
+  // The model's pre-event average is the baseline. The stored per-round
+  // opponents cover only a few percent of the field in the late rounds, so
+  // they are not used to build the baseline.
+  const rounds = DATA.meta.rounds || 7;
+  return (p.avg || 0) * r / rounds;
 }
 
 function buildLiveCfg(st) {
@@ -1044,13 +1054,21 @@ function buildLiveCfg(st) {
   const pno = new Int32Array(N);
   order.forEach((i, k) => { pno[i] = k; });
 
-  const formSd = Float64Array.from(P, (p) => (p.estimated ? 360 : p.rating < 800 ? 330 : p.rating < 1200 ? 255 : 185));
-  const trendBias = Float64Array.from(P, (p) => {
+  // smooth form spread: no step at 800 or 1200
+  const formSd = Float64Array.from(P, (p) => (p.estimated ? 360
+    : Math.max(160, 340 - 0.14 * p.rating)));
+  const trendBias = Float64Array.from(P, (p, i) => {
     if (p.estimated) return 0;
-    let b = 0.25 * (p.rating - (fit.intercept + fit.slope * p.proj));
+    // the organizer expects more than the rating line: plus, not minus
+    let b = 0.25 * ((fit.intercept + fit.slope * p.proj) - p.rating);
     if (p.lastYear && Number.isFinite(p.lastYear.pts)) {
-      b += Math.max(-60, Math.min(60, (p.lastYear.pts - 3.5) * 25));
+      // a large rating jump since last year washes the old score out
+      const jump = p.lastYear.rating ? p.rating - p.lastYear.rating : 0;
+      const shrink = jump > 100 ? Math.max(0, 1 - (jump - 100) / 300) : 1;
+      b += Math.max(-60, Math.min(60, (p.lastYear.pts - 3.5) * 25)) * shrink;
     }
+    // live mode: results already played move the form estimate
+    b += 60 * (st.perf ? st.perf[i] : 0);
     return b;
   });
 
@@ -1078,6 +1096,7 @@ function buildLiveCfg(st) {
   }
   const zeroRounds = Array.from({ length: N }, (_, i) => P[i].zeroRounds || []);
   const halfByes = Uint8Array.from(P, (p) => p.halfByes || 0);
+  const halfByeRounds = Array.from({ length: N }, (_, i) => P[i].halfByeRounds || []);
 
   let last = 0;
   for (const r of st.roundsPlayed) last = Math.max(last, r);
@@ -1093,12 +1112,13 @@ function buildLiveCfg(st) {
   }
 
   return {
-    n: N, rating, pno, formSd, trendBias, halfByes, zeroRounds, unrated,
+    n: N, rating, pno, formSd, trendBias, halfByes, halfByeRounds, zeroRounds, unrated,
     out: st.out, hadBye0: st.hadBye0, score0: st.score0, wc0: st.wc0, bc0: st.bc0,
     hist0: st.hist0, played0: st.played0, classOf, nClass: classes.length,
     teams, medalPlaces: DATA.prizes.medalPlaces, teamTrophies: DATA.prizes.teamTrophies,
     fromRound: last + 1,
     fixed,
+    accelerated: ['3rd Grade', '4th Grade', '5th Grade'].includes(DATA.meta.section),
     mates: (a, b) => mateSet.has(Math.min(a, b) * N + Math.max(a, b)),
   };
 }
@@ -1453,7 +1473,7 @@ function renderTeamDetail(name) {
   const memberRows = members.map((i) => {
     const p = byIndex.get(i);
     const pm = prizeMembers.get(i);
-    const share = pm ? pm.inTop3 : t.inTop3.get(i) / SIMS;
+    const share = pm ? pm.inTop3 : t.inTop3.get(i) / DSIMS;
     const counted = members.indexOf(i) < 3;
     const without = pm ? `<td class="num mono ${pm.without < 0.5 ? 'warn' : ''}">${pct(pm.without, 0)}</td>` : '<td class="num mono muted">—</td>';
     return `<tr class="clickable" data-player="${i}">
@@ -1468,7 +1488,7 @@ function renderTeamDetail(name) {
 
   const bars = t.dist.map((c, k) => {
     const h = Math.max(0, (c / max) * 100);
-    return `<div class="bar" title="${k / 2} pts: ${pct(c / SIMS)}"><div class="fill" style="height:${h}%"></div></div>`;
+    return `<div class="bar" title="${k / 2} pts: ${pct(c / DSIMS)}"><div class="fill" style="height:${h}%"></div></div>`;
   }).join('');
   const labels = t.dist.map((_, k) => (k % 4 === 0 ? `<span>${k / 2}</span>` : '<span></span>')).join('');
   const alt = tp?.altAvg || [];

@@ -23,9 +23,18 @@ for (const chunk of html.split(/<tr\b/i).slice(1)) {
 }
 
 const strip = (s) => s.replace(/^[A-Z]{2}[A-Z0-9]{2,4}\s+/, '').trim();
+// repair UTF-8 bytes that were decoded as Latin-1 ("NicÃ©phore")
+const fixName = (s) => {
+  if (!/[ÃÂ]/.test(s)) return s;
+  try {
+    const bytes = Uint8Array.from([...s].map((c) => c.charCodeAt(0) & 0xff));
+    const fixed = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return /[ÃÂ]/.test(fixed) ? s : fixed;
+  } catch (e) { return s; }
+};
 const rows = cells.map((tds) => {
   const [last, ...rest] = tds[1].split(',');
-  const name = [rest.join(',').trim(), last.trim()].filter(Boolean).join(' ');
+  const name = fixName([rest.join(',').trim(), last.trim()].filter(Boolean).join(' '));
   const rating = /^\d+$/.test(tds[2]) ? Number(tds[2]) : '';
   const uscf = /^\d+$/.test(tds[3]) ? tds[3] : '';
   return {
@@ -104,9 +113,15 @@ if (WRITE) {
     taken.add(r);
     outRows.push([r.name, r.rating || '', r.byes, p.proj, r.uscf || p.uscf]);
   }
+  // use the same straight-line fit as the simulator for a new player
+  let intercept = -467, slope = 367;
+  try {
+    const meta = JSON.parse(fs.readFileSync(path.join(root, '..', 'data.json'), 'utf8')).meta;
+    if (meta.fit && meta.fit.slope) { intercept = meta.fit.intercept; slope = meta.fit.slope; }
+  } catch (e) { /* no built data yet */ }
   for (const r of rows) {
     if (taken.has(r)) continue;
-    const proj = r.rating ? Math.max(0, Math.min(7, (r.rating + 467) / 367)) : 3;
+    const proj = r.rating ? Math.max(0, Math.min(7, (r.rating - intercept) / slope)) : 3;
     outRows.push([r.name, r.rating || '', r.byes, proj.toFixed(1), r.uscf]);
   }
   const table = ['| Name | Rating | Byes | Proj Pts | USCF ID |', '| --- | --- | --- | --- | --- |',
