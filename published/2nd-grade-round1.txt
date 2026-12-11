@@ -72,14 +72,12 @@ Liam Tabernero Chicas|James Courter
 Levi Merkel|Aarav Kandi
 Marina Patchen|Evelyn Li
 Logan Zhou|Alvin Yuan
-Benny Olson|Liyana Dar
 Stella Wang|Victor Matos
 Ryan Eli Sahba|Antharya Akarsh
 Lorraine He|Ethan Villafane
 Solomon Park|Jacob Audett
 Harman Gupta|Ryan Joseph Fonnett
 Lorenzo Gonzales-Rodriguez|Tren Temim-Conley
-Jishan Samuel Lin|Felix Olson
 Ivo Palikovic Lubin|Mac Frantzis
 Mason Wang|Cate Black
 Yang Hong|Arjun Arun
@@ -107,7 +105,6 @@ Viraj Badole|Lola Talipova
 Julian Joiner|Leo Mindel Rubinstein
 Mackenzie Jahan|Liana Valencia Rivera
 Nila Karthik|Apollo Loh
-Nathaniel Isaac Benami|Samarth Rao
 Milan SriGanesh|Thiya Vijayankani
 Everlynn Zou|Venture Sky Sparkman
 Kaden Robert King|Ilan Ram Kumar
@@ -117,6 +114,3 @@ Bryson Lynch|Isabella Fonnett
 Stephan Ovalle Lichenko|Adam Atwa
 Bradd A Mackey|Agustin Collazo Morales
 Aspen Howard|Tal Donaghy
-Sam Hawkins|bye|0.5
-Deethya R Sankar|bye|0.5
-William Katopodis Wohlmuth|bye|0.5

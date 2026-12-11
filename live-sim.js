@@ -111,6 +111,23 @@
       return flip < keep ? other : w;
     }
 
+    // A forfeit is decided with no game: the winner takes the point, the loser
+    // takes none, and neither player gets a color or a played pair. For
+    // tiebreaks it counts like a draw with a virtual opponent worth 0.5.
+    function forfeit(p, q) {
+      const fi = round - 1;
+      score[p] += 1;
+      res[p * ROUNDS + fi] = 1;
+      res[q * ROUNDS + fi] = 0;
+      opp[p * ROUNDS + fi] = n;
+      opp[q * ROUNDS + fi] = n;
+      if (round === from) {
+        nextPts[p] += 1;
+        nextW[p]++;
+        nextL[q]++;
+      }
+    }
+
     function play(p, q, forcedWhite, rng) {
       played.add(pairKey(p, q));
       const white = forcedWhite != null ? forcedWhite : chooseWhite(p, q);
@@ -282,6 +299,8 @@
         const avail = [];
         for (let i = 0; i < n; i++) {
           if (out[i]) continue;
+          // a posted forfeit board keeps both players out of this round's pool
+          if (round === from && cfg.forfeits && cfg.forfeits.includes(i)) continue;
           if ((halfByeRounds && halfByeRounds[i] && halfByeRounds[i].length
             ? halfByeRounds[i].includes(round)
             : halfByes[i] > 0 && round > ROUNDS - halfByes[i])) {
@@ -317,6 +336,10 @@
           const rest = avail.filter((i) => !used.has(i));
           rest.sort((x, y) => score[y] - score[x] || pno[x] - pno[y]);
           for (let k = 0; k + 1 < rest.length; k += 2) play(rest[k], rest[k + 1], null, rng);
+          // a posted forfeit gives its point now, with no game played
+          if (cfg.forfeitBoards) {
+            for (const [a, b, w] of cfg.forfeitBoards) forfeit(w === a ? a : b, w === a ? b : a);
+          }
         } else if (round === 1) {
           avail.sort((a, b) => pno[a] - pno[b]);
           const start = rng() < 0.5 ? 0 : 1;
@@ -394,7 +417,15 @@
           if (rres >= 0) run += rres;
           cum[i] += run;
           const o = opp[i * ROUNDS + r];
-          if (o < 0) continue;
+          if (o < 0) {
+            // Rounds already played keep their opponents in cfg.opp0. A
+            // forfeit there is stored as the value n: no game was played,
+            // so it counts like a draw with a virtual opponent on 0.5.
+            const past = cfg.opp0 ? cfg.opp0[i * ROUNDS + r] : -1;
+            if (past === n) { list.push(0.5); solk[i] += 0.5; }
+            else if (past >= 0) { list.push(score[past]); solk[i] += score[past]; }
+            continue;
+          }
           list.push(score[o]);
           solk[i] += score[o];
         }

@@ -282,6 +282,8 @@ td.bad { color: var(--bad); }
 .res-strip .rD { background: #fdf3e2; border-color: #f0d6a8; color: #a16207; }
 .res-strip .rL { background: #fdeaea; border-color: #f3c1c1; color: #b91c1c; }
 .res-strip .rB { background: #eef0ff; border-color: #d7d9fb; color: #3730a3; }
+.res-strip .rx { background: #e7f6ee; border-color: #b7e3cb; color: #0b7a45; }
+.res-strip .rf { background: #fdeaea; border-color: #f3c1c1; color: #b91c1c; }
 
 @media (max-width: 800px) {
   #live-out .panel { overflow-x: auto; }

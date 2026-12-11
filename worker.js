@@ -21,8 +21,8 @@ const cleanBoard = (b) => {
   if (!b || typeof b !== 'object') return null;
   const w = String(b.w || '').slice(0, 40);
   if (!w) return null;
-  const kind = b.kind === 'bye' || b.kind === 'out' ? b.kind : 'game';
-  const bb = kind === 'game' ? String(b.b || '').slice(0, 40) : null;
+  const kind = b.kind === 'bye' || b.kind === 'out' || b.kind === 'forfeit' ? b.kind : 'game';
+  const bb = kind === 'game' ? String(b.b || '').slice(0, 40) : (kind === 'forfeit' ? String(b.b || '').slice(0, 40) || null : null);
   if (kind === 'game' && !bb) return null;
   // a board that is published but not played yet has no result
   let res = b.res == null ? null : Number(b.res);

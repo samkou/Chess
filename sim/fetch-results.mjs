@@ -60,13 +60,40 @@ for (const p of data.players) {
 
 // ------------------------------------------------------------- the standings
 // The standings page carries the US Chess id, which is how a board finds its
-// player. The pairings page only has the printed name.
+// player. The pairings page only has the printed name. It also carries one
+// code per round, such as W136w, X236w, F113b, H or D45w: the letter is the
+// result, the number is the opponent's place that day, and the last letter is
+// the color the player had. X is a win with no game (an absent opponent),
+// F is a loss with no game, H is a half-point bye.
 const stand = await get('STANDINGS');
 const nameToId = new Map();
+const standRows = [];
 for (const c of rows(stand.html)) {
   if (c.length < 7 || !/^\d+$/.test(c[2] || '')) continue;
   nameToId.set(norm(c[1]), c[2]);
 }
+for (const c of rows(stand.html)) {
+  // columns: 0 place, 1 name, 2 id, 3 grade, 4 team code, 5 state, 6 rating,
+  // 7..13 the seven round codes, then points and the printed tiebreak scores
+  if (c.length < 15 || !/^\d+$/.test(c[0] || '') || !/^\d+$/.test(c[2] || '')) continue;
+  standRows.push({
+    place: Number(c[0]),
+    id: c[2],
+    codes: c.slice(7, 14),
+    pts: Number(c[14]),
+  });
+}
+const standByPlace = new Map(standRows.map((r) => [r.place, r]));
+// the round a code belongs to: its index in the row, not the digits in it
+const readCode = (code) => {
+  const m = /^([WLDFHXUBZyz])\s*(\d*)\s*([wb])?$/i.exec(String(code || '').trim());
+  if (!m) return null;
+  return { letter: m[1].toUpperCase(), oppPlace: m[2] ? Number(m[2]) : null, color: m[3] || null };
+};
+// points and played-or-not for one standings code. X and F are decided games,
+// so they must never stay "no result": that would hold up every later round.
+const codePoints = (letter) => ({ W: 1, X: 1, L: 0, F: 0, D: 0.5, H: 0.5, B: 1 }[letter] ?? null);
+const codePlayed = (letter) => ['W', 'L', 'D', 'U'].includes(letter);
 console.log(`standings: ${nameToId.size} ids`);
 
 // -------------------------------------------------------------- the pairings
@@ -81,7 +108,9 @@ const readResult = (s) => {
   if (/^(1|w|win|\+)$/i.test(t)) return 1;
   if (/^(0|l|loss|-)$/i.test(t)) return 0;
   if (/^(½|1\/2|\.5|0\.5|d|draw|=)$/i.test(t)) return 0.5;
-  return null; // H, X, U, a bye and so on stay "no result"
+  // a forfeit win or loss is a finished game on the pairings page too
+  if (/^(x|f|forfeit)$/i.test(t)) return /^f/i.test(t) ? 0 : 1;
+  return null; // H, U, a bye and so on stay "no result" here
 };
 
 const rounds = {};
@@ -115,16 +144,99 @@ for (const c of rows(pair.html)) {
   };
   const wp = find(w), bp = find(b);
   if (!wp || !bp) continue;
+  // The standings codes settle boards the pairings page has not filled in
+  // yet, and forfeits in particular: X236w against F113b is one board.
+  const rowW = standRows.find((r) => r.id === wp.uscf);
+  const rowB = standRows.find((r) => r.id === bp.uscf);
+  const infoW = readCode(rowW ? rowW.codes[rd - 1] : null);
+  const infoB = readCode(rowB ? rowB.codes[rd - 1] : null);
+  const forfeit = (infoW && infoW.letter === 'X' && infoB && infoB.letter === 'F')
+    || (infoW && infoW.letter === 'F' && infoB && infoB.letter === 'X');
+  if (forfeit) {
+    (rounds[rd] ||= []).push({ bd, w: pidOf(wp), b: pidOf(bp), res: infoW.letter === 'X' ? 1 : 0, kind: 'forfeit' });
+    withResult++;
+    boards++;
+    continue;
+  }
+  // An X against an H is not a forfeit. It is the odd-man case the pairings
+  // page still prints as a board: one player took a free point (X) and the
+  // other a half-point bye (H). Split it into two no-game lines, so neither
+  // player is marked as having played, and the board number stays with the
+  // free point. Benny Olson (H) against Liyana Dar (X) is one such board.
+  const xhSplit = infoW && infoB && ((infoW.letter === 'X' && infoB.letter === 'H')
+    || (infoB.letter === 'X' && infoW.letter === 'H'));
+  if (xhSplit) {
+    const freePid = infoW.letter === 'X' ? pidOf(wp) : pidOf(bp);
+    const halfPid = infoW.letter === 'X' ? pidOf(bp) : pidOf(wp);
+    (rounds[rd] ||= []).push({ bd, w: freePid, b: null, res: 1, kind: 'bye' });
+    (rounds[rd] ||= []).push({ bd: null, w: halfPid, b: null, res: 0.5, kind: 'bye' });
+    withResult += 2;
+    byes += 2;
+    boards++;
+    continue;
+  }
   const resW = readResult(c[2]);
   const resB = readResult(c[5]);
   // the page prints the white result in the left Res cell and the black one
   // in the right cell; either one alone is enough, and they agree
   let res = resW;
   if (res == null && resB != null) res = 1 - resB;
+  if (res == null && infoW && codePlayed(infoW.letter)) res = codePoints(infoW.letter);
   if (res != null) withResult++;
   (rounds[rd] ||= []).push({ bd, w: pidOf(wp), b: pidOf(bp), res, kind: 'game' });
   boards++;
 }
+
+// Resolve a lone X (the opponent never checked in, so there was no board to
+// print) and a lone H (a half-point bye that the pairings page did not list)
+// into bye lines, so they stand in the results. Players already on a printed
+// board keep that board; a player on an X/F board against a printed opponent
+// was handled above and never reaches this list.
+const seenInRound = new Map();
+for (const [rd, list] of Object.entries(rounds)) {
+  const seen = new Set();
+  for (const b of list) { if (b.w) seen.add(b.w); if (b.b) seen.add(b.b); }
+  seenInRound.set(Number(rd), seen);
+}
+const xPlayers = new Set();
+for (const row of standRows) {
+  const p = byId.get(row.id) || null;
+  if (!p) continue;
+  row.codes.forEach((code, idx) => {
+    const info = readCode(code);
+    if (!info) return;
+    const rd = idx + 1;
+    // The page prints a future requested bye (H) ahead of its round, so a
+    // code alone proves nothing. Only turn a code into a line when the
+    // player's points already include it, that is, when the points of the
+    // codes up to this round add up to the printed total.
+    let sum = 0, ok = true;
+    for (let k = 0; k <= idx; k++) {
+      const ci = readCode(row.codes[k]);
+      const pts = ci ? codePoints(ci.letter) : null;
+      if (pts == null) { ok = false; break; }
+      sum += pts;
+    }
+    if (!ok || Math.abs(sum - row.pts) > 0.01) return;
+    const seen = seenInRound.get(rd);
+    const pid = pidOf(p);
+    if (seen && seen.has(pid)) return;
+    // an X or H with no board: a free point, or a half point, with no game
+    if (info.letter === 'X' || info.letter === 'H') {
+      (rounds[rd] ||= []).push({ bd: null, w: pid, b: null, res: info.letter === 'X' ? 1 : 0.5, kind: 'bye' });
+      if (info.letter === 'X') xPlayers.add(row.id);
+      byes++;
+      withResult++;
+      if (seen) seen.add(pid);
+    } else if (info.letter === 'F' && !info.oppPlace) {
+      (rounds[rd] ||= []).push({ bd: null, w: pid, b: null, res: 0, kind: 'bye' });
+      byes++;
+      withResult++;
+      if (seen) seen.add(pid);
+    }
+  });
+}
+if (xPlayers.size) console.log(`unpaired free-point byes (lone X): ${[...xPlayers].join(', ')}`);
 
 for (const r of Object.keys(rounds)) {
   rounds[r].sort((a, b) => (a.bd ?? 1e9) - (b.bd ?? 1e9));
@@ -134,9 +246,10 @@ for (const r of Object.keys(rounds)) {
 // those exact boards in round 1, with the printed colors.
 const nameById = new Map();
 for (const p of data.players) nameById.set(pidOf(p), p.name);
-const r1 = (rounds[1] || []).map((b) => (b.kind === 'bye'
-  ? `${nameById.get(b.w)}|bye|${b.res == null ? 0.5 : b.res}`
-  : `${nameById.get(b.w)}|${nameById.get(b.b)}`));
+  // A forfeit is still a printed board, so it stays in the round 1 list.
+  // The X (no opponent) and H (half-point bye) players keep off that list:
+  // they had no board, and the engine gives them the bye on its own.
+  const r1 = (rounds[1] || []).filter((b) => b.kind === 'game' || b.kind === 'forfeit').map((b) => `${nameById.get(b.w)}|${nameById.get(b.b)}`);
 const pairFile = path.join(root, 'published', `${slug}-round1.txt`);
 fs.writeFileSync(pairFile, r1.join('\n') + '\n');
 

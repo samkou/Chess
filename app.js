@@ -781,7 +781,7 @@ function renderLiveEntry() {
 
 function boardResult(b, i) {
   if (i == null) return null;
-  if (b.kind === 'game') return b.w === pidOf(i) ? b.res : 1 - b.res;
+  if (b.kind === 'game' || b.kind === 'forfeit') return b.w === pidOf(i) ? b.res : 1 - b.res;
   if (b.w === pidOf(i)) return b.kind === 'out' ? 0 : b.res;
   return null;
 }
@@ -1013,6 +1013,15 @@ function buildLiveState() {
       seen.add(b.w);
       if (b.kind === 'out') { out[wi] = 1; hadBye0[wi] = 1; continue; }
       if (b.kind === 'bye') { score0[wi] += b.res; hadBye0[wi] = 1; continue; }
+      // A forfeit gives the point, but no game was played: no form update,
+      // no color count, and the two players are not marked as having met.
+      if (b.kind === 'forfeit') {
+        const bi = PID_MAP.get(b.b);
+        score0[wi] += b.res;
+        if (bi != null) score0[bi] += 1 - b.res;
+        if (b.b) seen.add(b.b);
+        continue;
+      }
       const bi = PID_MAP.get(b.b);
       if (bi == null) continue;
       seen.add(b.b);
@@ -1098,6 +1107,19 @@ function buildLiveCfg(st) {
   const halfByes = Uint8Array.from(P, (p) => p.halfByes || 0);
   const halfByeRounds = Array.from({ length: N }, (_, i) => P[i].halfByeRounds || []);
 
+  // Past opponents for tiebreaks (-1 none, n forfeit, index otherwise).
+  // A forfeit is not a played pair, but it still fills one tiebreak slot
+  // with 0.5, the way US Chess counts a win with no game.
+  const opp0 = new Int32Array(N * DATA.meta.rounds).fill(-1);
+  for (const r of st.roundsPlayed) {
+    for (const b of roundOf(r)) {
+      const a = PID_MAP.get(b.w), c = PID_MAP.get(b.b);
+      if (a == null) continue;
+      if (b.kind === 'forfeit') { opp0[a * DATA.meta.rounds + r - 1] = N; if (c != null) opp0[c * DATA.meta.rounds + r - 1] = N; }
+      else if (b.kind === 'game' && c != null) { opp0[a * DATA.meta.rounds + r - 1] = c; opp0[c * DATA.meta.rounds + r - 1] = a; }
+    }
+  }
+
   let last = 0;
   for (const r of st.roundsPlayed) last = Math.max(last, r);
 
@@ -1114,11 +1136,20 @@ function buildLiveCfg(st) {
   return {
     n: N, rating, pno, formSd, trendBias, halfByes, halfByeRounds, zeroRounds, unrated,
     out: st.out, hadBye0: st.hadBye0, score0: st.score0, wc0: st.wc0, bc0: st.bc0,
-    hist0: st.hist0, played0: st.played0, classOf, nClass: classes.length,
+        hist0: st.hist0, played0: st.played0, opp0, classOf, nClass: classes.length,
     teams, medalPlaces: DATA.prizes.medalPlaces, teamTrophies: DATA.prizes.teamTrophies,
     fromRound: last + 1,
+    // A posted next round also keeps its forfeit boards: nobody plays them,
+    // so the simulation must not invent a game for those two players. Each
+    // entry is [white, black, winner].
     fixed,
-    accelerated: ['3rd Grade', '4th Grade', '5th Grade'].includes(DATA.meta.section),
+    forfeitBoards: pubRound(last + 1).filter((b) => b.kind === 'forfeit' && b.res != null)
+      .map((b) => {
+        const a = PID_MAP.get(b.w), c = PID_MAP.get(b.b);
+        return a == null || c == null ? null : [a, c, b.res === 1 ? a : c];
+      }).filter(Boolean),
+    forfeits: [...new Set(pubRound(last + 1).filter((b) => b.kind === 'forfeit')
+      .flatMap((b) => [PID_MAP.get(b.w), PID_MAP.get(b.b)]).filter((v) => v != null))],
     mates: (a, b) => mateSet.has(Math.min(a, b) * N + Math.max(a, b)),
   };
 }
@@ -1168,10 +1199,15 @@ function strip(pid, n) {
         ch = mine === 1 ? 'W' : mine === 0 ? 'L' : 'D';
         break;
       }
+      if (b.kind === 'forfeit' && (b.w === pid || b.b === pid)) {
+        const mine = b.w === pid ? b.res : 1 - b.res;
+        ch = mine === 1 ? 'x' : 'f';
+        break;
+      }
       if (b.w === pid && b.kind === 'bye') ch = b.res === 1 ? 'B' : b.res === 0.5 ? 'h' : 'z';
       if (b.w === pid && b.kind === 'out') ch = 'O';
     }
-    s += `<i class="rc r${ch}" title="Round ${r}: ${ch === '·' ? 'no result' : ch === 'B' ? 'bye, 1 point' : ch === 'h' ? 'bye, ½ point' : ch === 'z' ? 'bye, 0 points' : ch === 'O' ? 'withdrawn' : ch === 'W' ? 'win' : ch === 'D' ? 'draw' : 'loss'}">${ch}</i>`;
+    s += `<i class="rc r${ch}" title="Round ${r}: ${ch === '·' ? 'no result' : ch === 'x' ? 'win by forfeit, 1 point' : ch === 'f' ? 'loss by forfeit, 0 points' : ch === 'B' ? 'bye, 1 point' : ch === 'h' ? 'bye, ½ point' : ch === 'z' ? 'bye, 0 points' : ch === 'O' ? 'withdrawn' : ch === 'W' ? 'win' : ch === 'D' ? 'draw' : 'loss'}">${ch}</i>`;
     s += '';
   }
   return s;
@@ -1536,6 +1572,7 @@ const SOURCE = 'https://uschess.org/results/2026/k12/';
 
 const resText = (b) => {
   if (b.kind === 'bye') return b.res == null ? 'bye' : `bye ${b.res === 1 ? '1' : b.res === 0.5 ? '½' : '0'}`;
+  if (b.kind === 'forfeit') return b.res === 1 ? '1-0 (forfeit)' : b.res === 0 ? '0-1 (forfeit)' : 'forfeit';
   if (b.res == null) return '—';
   return b.res === 1 ? '1-0' : b.res === 0 ? '0-1' : '½-½';
 };
@@ -1617,6 +1654,10 @@ function pairingText(p) {
   const pr = pairingFor(p.i);
   if (!pr) return '';
   if (pr.kind === 'bye') return `<span>Round ${pr.r}: requested bye${pr.res === 0.5 ? ' (½ point)' : ''}</span>`;
+  if (pr.kind === 'forfeit') {
+    const mine = pr.white ? pr.res : 1 - pr.res;
+    return `<span>Round ${pr.r}: ${mine === 1 ? 'won by forfeit (1 point)' : 'lost by forfeit (0 points)'}</span>`;
+  }
   const op = PID_MAP.get(pr.other);
   if (op == null) return '';
   const mine = pr.white ? pr.res : (pr.res == null ? null : 1 - pr.res);
