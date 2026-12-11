@@ -124,8 +124,8 @@ players' points. Tiebreaks: Modified Median, then Solkoff, then total.
 
 **Q: How many runs are used?**
 A: 40,000 for every grade. The opponent tables and the score-by-score medal
-chances use all 40,000 runs; every count is divided by the number of runs
-it came from.
+chances count 20,000 runs (each of the 2 CPU threads counts its own half);
+every count is divided by the number of runs it came from.
 
 **Q: What prizes are computed?**
 A: Medals, class prizes (by rating band), and team trophies, following the 2026
