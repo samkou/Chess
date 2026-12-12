@@ -57,6 +57,16 @@ for (const p of data.players) {
   if (p.uscf && p.uscf !== '0') byId.set(p.uscf, p);
   byName.set(norm(p.name), p);
 }
+// A roster player with no US Chess id on the entry list (uscf '0') may
+// still play under a temporary id on the standings page (Isabella
+// Fonnett, 33449170). Match by name there, so her games seed too.
+const byStandId = new Map(byId);
+function rosterPlayerForStandId(id, name) {
+  if (byStandId.has(id)) return byStandId.get(id);
+  const p = name ? byName.get(norm(name)) : null;
+  if (p && (!p.uscf || p.uscf === '0')) { byStandId.set(id, p); return p; }
+  return null;
+}
 
 // ------------------------------------------------------------- the standings
 // The standings page carries the US Chess id, which is how a board finds its
@@ -79,6 +89,7 @@ for (const c of rows(stand.html)) {
   standRows.push({
     place: Number(c[0]),
     id: c[2],
+    name: c[1],
     codes: c.slice(7, 14),
     pts: Number(c[14]),
   });
@@ -213,6 +224,140 @@ for (const c of rows(pair.html)) {
   boards++;
 }
 
+// Build a finished round from the standings codes alone. The pairings page
+// prints only the next round, so once a round ends its boards vanish from
+// that page. Each played code names the opponent by place (for example
+// W45b), and the opponent's row names back, which checks the pair. Colours
+// come from the last letter. A round is built only when its codes add up
+// to the printed points for every player; future requested byes (H, B, U)
+// printed ahead of their round fail that test and are not built.
+// The last finished round: at least half the field has a played-game code
+// (W, L, D, X or F) in it. A future round has none, only requested byes.
+let lastFinished = 0;
+for (let rd = 1; rd <= 7; rd++) {
+  const c = standRows.filter((r) => {
+    const i = readCode(r.codes[rd - 1]);
+    return i && ['W', 'L', 'D', 'X', 'F'].includes(i.letter);
+  }).length;
+  if (c >= Math.floor(standRows.length / 2)) lastFinished = rd;
+}
+
+function buildRoundFromCodes(rd) {
+  if (rd > lastFinished) return null;
+  const idx = rd - 1;
+  const done = new Set();
+  const lines = [];
+  const playerOf = (row) => rosterPlayerForStandId(row.id, row.name);
+  // Points check. A player with a code this round has a code in every round
+  // up to it, and the points up to it do not pass the printed total (the
+  // total counts the later finished rounds too). A player with no code this
+  // round has stopped: the points of the codes he or she has do add up to
+  // the total, and no later round carries a result code.
+  for (const row of standRows) {
+    const info = readCode(row.codes[idx]);
+    let sum = 0;
+    for (let k = 0; k <= idx; k++) {
+      const ci = readCode(row.codes[k]);
+      if (ci) { const pts = codePoints(ci.letter); if (pts != null) sum += pts; }
+    }
+    if (info) {
+      for (let k = 0; k < idx; k++) {
+        const ci = readCode(row.codes[k]);
+        if (!ci || codePoints(ci.letter) == null) return null;
+      }
+      if (codePoints(info.letter) == null || sum > row.pts + 0.01) return null;
+    } else {
+      const later = row.codes.slice(idx + 1).some((c) => {
+        const ci = readCode(c);
+        return ci && codePoints(ci.letter) != null;
+      });
+      if (later || Math.abs(sum - row.pts) > 0.01) return null;
+    }
+  }
+  for (const row of standRows) {
+    const p = playerOf(row);
+    if (!p || done.has(row.id)) continue;
+    const info = readCode(row.codes[idx]);
+    if (!info) {
+      lines.push({ bd: null, w: pidOf(p), b: null, res: 0, kind: 'out' });
+      done.add(row.id);
+      continue;
+    }
+    if (info.letter === 'W' || info.letter === 'L' || info.letter === 'D') {
+      const opp = standByPlace.get(info.oppPlace);
+      const op = opp && playerOf(opp);
+      // An opponent with no roster entry cannot be a board the page can
+      // seed: skip the pair. The rostered player's point still counts
+      // in buildLiveState's odd-man bye sweep.
+      if (!op) { done.add(row.id); if (opp) done.add(opp.id); continue; }
+      if (!opp || done.has(opp.id)) return null;
+      const oi = readCode(opp.codes[idx]);
+      if (!oi || oi.oppPlace !== row.place) return null;
+      if (!((info.letter === 'W' && oi.letter === 'L') || (info.letter === 'L' && oi.letter === 'W')
+        || (info.letter === 'D' && oi.letter === 'D'))) return null;
+      const res = codePoints(info.letter);
+      const whiteP = info.color === 'w' ? p : info.color === 'b' ? op : null;
+      const blackP = info.color === 'w' ? op : info.color === 'b' ? p : null;
+      if (!whiteP || !blackP) return null;
+      lines.push({ bd: null, w: pidOf(whiteP), b: pidOf(blackP), res: info.color === 'w' ? res : 1 - res, kind: 'game' });
+      done.add(row.id); done.add(opp.id);
+    } else if (info.letter === 'X' || info.letter === 'F') {
+      // a forfeit against a named opponent who also has a code for the round
+      const opp = info.oppPlace != null ? standByPlace.get(info.oppPlace) : null;
+      const op = opp && playerOf(opp);
+      const oi = opp ? readCode(opp.codes[idx]) : null;
+      const isForfeitPair = op && oi && ((info.letter === 'X' && oi.letter === 'F') || (info.letter === 'F' && oi.letter === 'X'));
+      if (isForfeitPair) {
+        if (done.has(opp.id)) return null;
+        const whiteP = info.color === 'w' ? p : info.color === 'b' ? op : null;
+        const blackP = info.color === 'w' ? op : info.color === 'b' ? p : null;
+        if (!whiteP || !blackP) return null;
+        lines.push({ bd: null, w: pidOf(whiteP), b: pidOf(blackP), res: info.color === 'w' ? codePoints(info.letter) : 1 - codePoints(info.letter), kind: 'forfeit' });
+        done.add(row.id); done.add(opp.id);
+      } else {
+        lines.push({ bd: null, w: pidOf(p), b: null, res: codePoints(info.letter), kind: 'bye' });
+        done.add(row.id);
+      }
+    } else if (info.letter === 'H' || info.letter === 'B') {
+      lines.push({ bd: null, w: pidOf(p), b: null, res: codePoints(info.letter), kind: 'bye' });
+      done.add(row.id);
+    } else {
+      return null;
+    }
+  }
+  // a player with no code this round has left the event (only when every
+  // other player checked out, so a partial page never marks withdrawals)
+  for (const row of standRows) {
+    if (done.has(row.id)) continue;
+    const p = playerOf(row);
+    if (!p) continue;
+    if (readCode(row.codes[idx])) return null;
+    lines.push({ bd: null, w: pidOf(p), b: null, res: 0, kind: 'out' });
+    done.add(row.id);
+  }
+  return lines;
+}
+
+for (let rd = 1; rd <= 7; rd++) {
+  const built = buildRoundFromCodes(rd);
+  if (!built) { if (rd === 1) console.log('no standings-built round 1 (kept copy stands)'); continue; }
+  const kept = rounds[rd];
+  const keptGames = kept ? kept.filter((b) => b.kind === 'game' || b.kind === 'forfeit').length : 0;
+  const keptFinished = kept ? kept.filter((b) => b.res != null).length : 0;
+  const builtGames = built.filter((b) => b.kind === 'game' || b.kind === 'forfeit').length;
+  const keptGameFin = kept ? kept.filter((b) => (b.kind === 'game' || b.kind === 'forfeit') && b.res != null).length : 0;
+  // Keep the printed boards when they cover the round at least as well as
+  // the built copy and carry played results: they hold the board numbers,
+  // and a finished round printed now also holds its results. Withdrawal
+  // lines alone (res 0, kind out) are not played results. A printed round
+  // with no played results yet (the next round) never beats a finished
+  // built copy, which carries the real results.
+  if (kept && keptGames > 0 && keptGameFin > 0 && keptGames >= builtGames) continue;
+  if (kept && keptGames > 0 && rd > lastFinished && keptGames >= builtGames) continue;
+  rounds[rd] = built;
+  console.log(`round ${rd} built from standings codes: ${built.length} lines`);
+}
+
 // Resolve a lone X (the opponent never checked in, so there was no board to
 // print) and a lone H (a half-point bye that the pairings page did not list)
 // into bye lines, so they stand in the results. Players already on a printed
@@ -263,6 +408,18 @@ for (const row of standRows) {
   });
 }
 if (xPlayers.size) console.log(`unpaired free-point byes (lone X): ${[...xPlayers].join(', ')}`);
+
+// A lone requested bye on the pairings page of the pending round (a half
+// point, with no board) must not be read as a finished round. Its res is
+// the default 0.5 from the bye branch above, and buildLiveState would
+// stop at it if the forecast started there.
+{
+  const pr = Math.max(...Object.keys(rounds).filter((k) => (rounds[k] || []).some((b) => b.kind === 'game')).map(Number), 0);
+  const list = pr ? rounds[pr] : null;
+  if (list && list.filter((b) => b.kind === 'game').every((b) => b.res == null)) {
+    for (const b of list) if (b.kind === 'bye' && b.bd == null) b.res = null;
+  }
+}
 
 // A player the printed round does not pair, and whose standings row has no
 // code for that round, has left the event. Mark the round as withdrawn, so the
