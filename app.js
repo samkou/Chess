@@ -632,6 +632,59 @@ async function loadPublished() {
   }
 }
 
+// How much of the event is finished in the file the page has now. A round is
+// finished when it has boards and every board has a result. The count stops
+// at the first round that is not finished. The pending posted round and the
+// withdrawal lines (kind "out") do not finish a round on their own.
+function pubFinished() {
+  if (!PUB || !PUB.rounds) return 0;
+  let done = 0;
+  for (let r = 1; r <= DATA.meta.rounds; r++) {
+    const list = PUB.rounds[r] || [];
+    if (!list.length) break;
+    const games = list.filter((b) => b.kind === 'game' || b.kind === 'forfeit');
+    if (!games.length || games.some((b) => b.res == null)) break;
+    done = r;
+  }
+  return done;
+}
+
+// The official results file is refreshed on the server after each round. The
+// page loads it once at the start, so it checks the file again every minute.
+// A fresh copy counts only when it holds no fewer finished rounds than the
+// copy we have, and it changes the forecast at once.
+let pubBusy = false;
+async function refreshPublished() {
+  if (pubBusy || !document.querySelector('#view-live')) return;
+  pubBusy = true;
+  try {
+    const fresh = await loadPublished();
+    if (!fresh) return;
+    const before = (PUB && PUB.fetched) || '';
+    if (fresh.fetched && fresh.fetched === before) return;
+    if (pubFinished() > 0 && pubFinishedWith(fresh) < pubFinished()) return;
+    PUB = fresh;
+    pickRound();
+    renderLiveEntry();
+    rebuildLive();
+  } finally {
+    pubBusy = false;
+  }
+}
+
+function pubFinishedWith(j) {
+  if (!j || !j.rounds) return 0;
+  let done = 0;
+  for (let r = 1; r <= DATA.meta.rounds; r++) {
+    const list = j.rounds[r] || [];
+    if (!list.length) break;
+    const games = list.filter((b) => b.kind === 'game' || b.kind === 'forfeit');
+    if (!games.length || games.some((b) => b.res == null)) break;
+    done = r;
+  }
+  return done;
+}
+
 function initLive() {
   PID_MAP = new Map();
   NAME_MAP = new Map();
@@ -661,7 +714,12 @@ function initLive() {
 
   refreshLive();
   setInterval(() => { if (document.visibilityState === 'visible') refreshLive(); }, 6000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshLive(); });
+  // The official results are copied to the server after each round. Check for
+  // a newer copy every minute, then play only the rounds that are left.
+  setInterval(() => { if (document.visibilityState === 'visible') refreshPublished(); }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { refreshLive(); refreshPublished(); }
+  });
 }
 
 async function fetchLive() {
@@ -767,10 +825,32 @@ function renderStatus() {
     : LIVE.remote === 'local'
       ? '<span class="sync warn" title="The server could not be reached. These results stay in this browser.">this browser only</span>'
       : '<span class="sync">checking…</span>';
+  const st = LIVE.state;
+  const sim = LIVE.sim;
+  const cfg = LIVE.cfg;
+  const total = DATA.meta.rounds;
+  let runNote = '';
+  if (cfg && sim) {
+    const done = cfg.fromRound - 1;
+    const left = Math.max(0, total - done);
+    runNote = done === 0
+      ? `<span class="chip">no round finished yet, <b>${sim.runs.toLocaleString()}</b> runs of rounds 1 to ${total}</span>`
+      : done >= total
+        ? `<span class="chip">all ${total} rounds finished, final standings</span>`
+        : `<span class="chip">rounds 1 to ${done} are real, rounds ${done + 1} to ${total} are played <b>${sim.runs.toLocaleString()}</b> times</span>`;
+  } else if (LIVE.progress > 0) {
+    runNote = `<span class="chip">simulating the rounds that are left, ${Math.round(LIVE.progress * 100)}%</span>`;
+  } else {
+    runNote = '<span class="chip">no simulation yet</span>';
+  }
+  const pubNote = PUB && PUB.fetched
+    ? `<span class="chip" title="Time of the last copy of the official results">official results copied <b>${esc(new Date(PUB.fetched).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }))}</b></span>`
+    : '';
   el.innerHTML = `${badge}
     <span class="chip"><b>${games}</b> boards saved</span>
     <span class="chip">last change <b>${when}</b></span>
-    <span class="chip">${LIVE.sim ? `<b>${LIVE.sim.runs.toLocaleString()}</b> runs from this position` : (LIVE.progress > 0 ? `simulating ${Math.round(LIVE.progress * 100)}%` : 'no simulation yet')}</span>`;
+    ${pubNote}
+    ${runNote}`;
 }
 
 function renderLiveEntry() {
@@ -1477,9 +1557,8 @@ function renderLiveOut() {
         <div>
           <h2>Where the event stands</h2>
           <p class="hint" style="margin-top:-6px">${rDone} of ${total} rounds finished. ${total - rDone} rounds are left to play.
-            Every number comes from ${runs.toLocaleString()} new tournaments ${rDone
-              ? 'played from the real standings'
-              : 'played from the posted round 1 pairings'}.</p>
+            Rounds 1 to ${rDone} use the real results. Rounds ${rDone + 1} to ${total} are played ${runs.toLocaleString()} times.
+            This page checks for new official results every minute. When a new round is posted, rounds 1 to ${rDone + 1} use the real results and only the rounds after that are played again.</p>
           <p class="hint" style="margin-top:-6px">How to read this table:
             <b>Points so far</b> is the real score after ${rDone} rounds.
             <b>Expected so far</b> is what the model expected the player to score in those ${rDone} rounds.
