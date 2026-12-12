@@ -218,7 +218,9 @@
           the colors and the opponents that are already known, and simulates the remaining rounds with the same
           pairing rules, the same tiebreaks (Modified Median, Solkoff, cumulative) and the same game model as above.
           Results already played also move each player's form estimate, so a 750 who starts 4-0 against 1200s is
-          no longer treated as a 750 in round 5. A new simulation starts after each round, so every chance
+          no longer treated as a 750 in round 5. The update fits each player's real strength to the games played so
+          far, with a shared shift for each school with 3 or more players, so a school that under-performs as a whole
+          starts the next rounds lower. A new simulation starts after each round, so every chance
           on the Live tab is a forecast for this event, not for the field before it started.
           Enter white, black and the result of each board. If the results are pasted, a line can be
           <code>Doe, Jane ; Smith, John ; 1-0</code>, <code>Doe, Jane vs Smith, John 0-1</code> or a single

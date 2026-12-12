@@ -995,6 +995,8 @@ function buildLiveState() {
   const score0 = new Float64Array(N);
   // how far each player has played from the rating line, in expected points
   const perf = new Float64Array(N);
+  // the real games played so far: [white index, black index, white score]
+  const games = [];
   const wc0 = new Uint8Array(N), bc0 = new Uint8Array(N);
   const hist0 = new Int8Array(N * DATA.meta.rounds).fill(-1);
   const played0 = new Set();
@@ -1027,6 +1029,7 @@ function buildLiveState() {
       seen.add(b.b);
       score0[wi] += b.res;
       score0[bi] += 1 - b.res;
+      games.push([wi, bi, b.res]);
       const ewi = 1 / (1 + Math.pow(10, (P[bi].rating - P[wi].rating) / 400));
       perf[wi] += b.res - ewi;
       perf[bi] += (1 - b.res) - (1 - ewi);
@@ -1043,7 +1046,7 @@ function buildLiveState() {
     }
     roundsPlayed.push(r);
   }
-  return { score0, wc0, bc0, hist0, played0, out, hadBye0, roundsPlayed, perf };
+  return { score0, wc0, bc0, hist0, played0, out, hadBye0, roundsPlayed, perf, games };
 }
 
 function preExpectAfter(p, r) {
@@ -1052,6 +1055,76 @@ function preExpectAfter(p, r) {
   // they are not used to build the baseline.
   const rounds = DATA.meta.rounds || 7;
   return (p.avg || 0) * r / rounds;
+}
+
+// Posterior strength from the real games played so far.
+// Player strength starts at rating + priorBias with spread formSd[i]
+// (360 for unrated). A school (team) with 3 or more players gets one
+// shared shift with spread 90. Newton steps alternate between players
+// and schools until stable. Returns trendBias = strength - rating.
+function computePosteriorBias(st, priorBias) {
+  const fallback = Float64Array.from(P, (p, i) => priorBias[i] + 60 * (st.perf ? st.perf[i] : 0));
+  const games = st.games || [];
+  if (!games.length) return fallback;
+  const sigma0 = Float64Array.from(P, (p) => (p.estimated ? 360 : Math.max(160, 340 - 0.14 * p.rating)));
+  const mu = Float64Array.from(P, (p, i) => p.rating + priorBias[i]);
+  const teamNames = [];
+  const tCount = new Map();
+  for (const p of P) if (p.team) tCount.set(p.team, (tCount.get(p.team) || 0) + 1);
+  for (const [t, c] of tCount) if (c >= 3) teamNames.push(t);
+  const tIdx = new Map(teamNames.map((t, k) => [t, k]));
+  const ti = P.map((p) => (tIdx.has(p.team) ? tIdx.get(p.team) : -1));
+  const teamShift = new Float64Array(teamNames.length);
+  const SIGMA_TEAM = 90;
+  const K = Math.LN10 / 400;
+  const eff = (i) => mu[i] + (ti[i] >= 0 ? teamShift[ti[i]] : 0);
+  for (let iter = 0; iter < 60; iter++) {
+    const grad = new Float64Array(N);
+    const hess = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      grad[i] = -(mu[i] - (P[i].rating + priorBias[i])) / (sigma0[i] * sigma0[i]);
+      hess[i] = -1 / (sigma0[i] * sigma0[i]);
+    }
+    for (const [w, b, s] of games) {
+      const ew = 1 / (1 + Math.exp(-K * (eff(w) - eff(b))));
+      grad[w] += (s - ew) * K;
+      grad[b] += ((1 - s) - (1 - ew)) * K;
+      const info = ew * (1 - ew) * K * K;
+      hess[w] -= info;
+      hess[b] -= info;
+    }
+    let maxd = 0;
+    for (let i = 0; i < N; i++) {
+      if (!hess[i]) continue;
+      const d = -grad[i] / hess[i];
+      mu[i] += d;
+      if (Math.abs(d) > maxd) maxd = Math.abs(d);
+    }
+    if (teamNames.length) {
+      const tg = new Float64Array(teamNames.length);
+      const th = new Float64Array(teamNames.length);
+      for (let t = 0; t < teamNames.length; t++) {
+        tg[t] = -teamShift[t] / (SIGMA_TEAM * SIGMA_TEAM);
+        th[t] = -1 / (SIGMA_TEAM * SIGMA_TEAM);
+      }
+      for (const [w, b, s] of games) {
+        const ew = 1 / (1 + Math.exp(-K * (eff(w) - eff(b))));
+        const info = ew * (1 - ew) * K * K;
+        if (ti[w] >= 0) { tg[ti[w]] += (s - ew) * K; th[ti[w]] -= info; }
+        if (ti[b] >= 0) { tg[ti[b]] += ((1 - s) - (1 - ew)) * K; th[ti[b]] -= info; }
+      }
+      for (let t = 0; t < teamNames.length; t++) {
+        if (!th[t]) continue;
+        const d = -tg[t] / th[t];
+        teamShift[t] += d;
+        if (Math.abs(d) > maxd) maxd = Math.abs(d);
+      }
+    }
+    if (maxd < 0.01) break;
+  }
+  const out = Float64Array.from(P, (p, i) => eff(i) - p.rating);
+  for (let i = 0; i < N; i++) if (!Number.isFinite(out[i])) out[i] = fallback[i];
+  return out;
 }
 
 function buildLiveCfg(st) {
@@ -1066,7 +1139,11 @@ function buildLiveCfg(st) {
   // smooth form spread: no step at 800 or 1200
   const formSd = Float64Array.from(P, (p) => (p.estimated ? 360
     : Math.max(160, 340 - 0.14 * p.rating)));
-  const trendBias = Float64Array.from(P, (p, i) => {
+  // Prior strength for every player: rating plus the small pre-event
+  // bias from the organizer projection and last year (the old trendBias
+  // without the live part). Estimated (unrated) players start at their
+  // estimated rating with no bias, and the real games move them too.
+  const priorBias = Float64Array.from(P, (p) => {
     if (p.estimated) return 0;
     // the organizer expects more than the rating line: plus, not minus
     let b = 0.25 * ((fit.intercept + fit.slope * p.proj) - p.rating);
@@ -1076,10 +1153,17 @@ function buildLiveCfg(st) {
       const shrink = jump > 100 ? Math.max(0, 1 - (jump - 100) / 300) : 1;
       b += Math.max(-60, Math.min(60, (p.lastYear.pts - 3.5) * 25)) * shrink;
     }
-    // live mode: results already played move the form estimate
-    b += 60 * (st.perf ? st.perf[i] : 0);
     return b;
   });
+
+  // Posterior strength from the real games. Each player has a strength
+  // near the prior; each school with 3+ players also has one shared
+  // shift (prior spread 90 points). One Newton step per player and per
+  // school, repeated to a stable point. This replaces the old flat rule
+  // (+60 points per point of surprise, nothing for unrated players),
+  // which under-read who had really under-performed.
+  // trendBias for the engine = posterior strength - rating.
+  const trendBias = computePosteriorBias(st, priorBias);
 
   const groups = new Map();
   for (let i = 0; i < N; i++) {
