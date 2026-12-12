@@ -172,7 +172,10 @@ for (const c of rows(pair.html)) {
   // The page now prints this round: drop the kept copy from the old file so
   // the fresh lines below are the only ones for it.
   if (clearedRounds.has(rd)) { /* already cleared */ }
-  else if (rounds[rd]) { delete rounds[rd]; clearedRounds.add(rd); }
+  else {
+    if (rounds[rd]) delete rounds[rd];
+    clearedRounds.add(rd);
+  }
   const forfeit = (infoW && infoW.letter === 'X' && infoB && infoB.letter === 'F')
     || (infoW && infoW.letter === 'F' && infoB && infoB.letter === 'X');
   if (forfeit) {
@@ -260,6 +263,32 @@ for (const row of standRows) {
   });
 }
 if (xPlayers.size) console.log(`unpaired free-point byes (lone X): ${[...xPlayers].join(', ')}`);
+
+// A player the printed round does not pair, and whose standings row has no
+// code for that round, has left the event. Mark the round as withdrawn, so the
+// live forecast keeps the current score and does not pair the player again.
+const printed = Math.max(...Object.keys(rounds).map(Number));
+const pendingRound = (rounds[printed] || []).every((b) => b.res == null);
+if (pendingRound) {
+  const seen = seenInRound.get(printed) || new Set();
+  let outs = 0;
+  for (const p of data.players) {
+    const pid = pidOf(p);
+    if (seen.has(pid)) continue;
+    // players without a US Chess id are found by name on the standings page
+    let row = p.uscf && p.uscf !== '0' ? standRows.find((r) => r.id === p.uscf) : null;
+    if (!row) {
+      const id = nameToId.get(norm(p.name));
+      if (id) row = standRows.find((r) => r.id === id);
+    }
+    if (!row) continue;
+    if (readCode(row.codes[printed - 1])) continue;
+    (rounds[printed] ||= []).push({ bd: null, w: pid, b: null, res: 0, kind: 'out' });
+    seen.add(pid);
+    outs++;
+  }
+  if (outs) console.log(`withdrawn before round ${printed}: ${outs}`);
+}
 
 for (const r of Object.keys(rounds)) {
   rounds[r].sort((a, b) => (a.bd ?? 1e9) - (b.bd ?? 1e9));

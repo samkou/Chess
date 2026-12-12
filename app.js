@@ -1123,6 +1123,14 @@ function buildLiveCfg(st) {
   let last = 0;
   for (const r of st.roundsPlayed) last = Math.max(last, r);
 
+  // A posted next round can also mark a withdrawal ("out"): the player keeps
+  // the current score and does not take part in the rest of the forecast.
+  for (const b of pubRound(last + 1)) {
+    if (b.kind !== 'out') continue;
+    const i = PID_MAP.get(b.w);
+    if (i != null) { st.out[i] = 1; st.hadBye0[i] = 1; }
+  }
+
   // The pairings of the next round are often up before the games are played.
   // The simulation then starts from those exact boards, not from a guess.
   const fixed = [];
