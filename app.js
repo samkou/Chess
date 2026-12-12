@@ -611,10 +611,18 @@ let PID_MAP = null;
 let NAME_MAP = null;
 const pidOf = (i) => (P[i].uscf && P[i].uscf !== '0' ? 'u' + P[i].uscf : 'n' + norm(P[i].name));
 // The published pairings come from the official US Chess results page and are
-// saved by sim/fetch-results.mjs. A saved board list for a round wins over them,
-// so a corrected result in the Live tab stays corrected.
+// saved by sim/fetch-results.mjs. A saved board list for a round wins over them
+// only while the official round is not finished. Once every official game of
+// a round has a result, the official copy wins: an older saved copy with no
+// results (or with first boards missing) must not hide a finished round.
 const pubRound = (r) => (PUB && PUB.rounds && PUB.rounds[r]) || [];
+const pubRoundDone = (r) => {
+  const list = pubRound(r);
+  const games = list.filter((b) => b.kind === 'game' || b.kind === 'forfeit');
+  return games.length > 0 && games.every((b) => b.res != null);
+};
 const roundOf = (r) => {
+  if (pubRoundDone(r)) return pubRound(r);
   const saved = (LIVE.rounds[r] && LIVE.rounds[r].boards) || [];
   return saved.length ? saved : pubRound(r);
 };
