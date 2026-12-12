@@ -1312,11 +1312,20 @@ function liveRows() {
   const rows = [];
   for (let i = 0; i < N; i++) {
     const p = P[i];
+    // Before the event: what the model expected after the finished rounds
+    // (exp), and for the whole event (preFinal). The gap to expectation is
+    // the signed points difference (delta), shown as + or -.
     const exp = preExpectAfter(p, rDone);
+    const preFinal = p.avg;
+    const final = sim ? sim.sum[i] / runs : p.avg;
+    // Still to play: the rounds left. A withdrawn player has none left
+    // and will score no more.
+    const left = st.out[i] ? 0 : DATA.meta.rounds - rDone;
     rows.push({
       i, p, pts: st.score0[i], exp,
       delta: st.score0[i] - exp,
-      final: sim ? sim.sum[i] / runs : p.avg,
+      final, preFinal, left,
+      toPlay: Math.max(0, final - st.score0[i]),
       medal: sim ? sim.medal[i] / runs : p.pMedal,
       first: sim ? sim.first[i] / runs : p.pFirst,
       place: sim ? sim.place[i] / runs : p.avgPlace,
@@ -1358,7 +1367,10 @@ function renderLiveOut() {
     <td><div class="who"><span>${esc(r.p.name)}</span><span class="s">${esc(r.p.team || 'no team')} · ${r.p.estimated ? '≈' : ''}${r.p.rating}</span></div></td>
     <td class="res-strip">${strip(pidOf(r.i), total)}</td>
     <td class="num mono"><b>${r.pts.toFixed(1)}</b></td>
+    <td class="num mono muted">${r.exp.toFixed(1)}</td>
     <td class="num mono ${r.delta > 0.05 ? 'good' : r.delta < -0.05 ? 'bad' : 'muted'}">${r.delta > 0 ? '+' : ''}${r.delta.toFixed(1)}</td>
+    <td class="num mono muted">${r.left}</td>
+    <td class="num mono">${r.toPlay.toFixed(2)}</td>
     <td class="num mono">${r.final.toFixed(2)}</td>
     <td class="num mono">${P2(r.medal)}</td>
     <td class="num mono muted">${P2(r.first)}</td>
@@ -1372,16 +1384,29 @@ function renderLiveOut() {
     <td class="num mono">${r.pts.toFixed(1)}</td>
     <td class="num mono muted">${r.exp.toFixed(1)}</td>
     <td class="num mono ${r.delta > 0 ? 'good' : 'bad'}">${r.delta > 0 ? '+' : ''}${r.delta.toFixed(1)}</td>
+    <td class="num mono">${r.left}</td>
+    <td class="num mono muted">${r.toPlay.toFixed(2)}</td>
+    <td class="num mono">${r.final.toFixed(2)}</td>
   </tr>`;
 
   const teams = LIVE.cfg.teams.map((t, ti) => {
+    const rowByI = new Map(rows.map((r) => [r.i, r]));
     const vals = Array.from(t.idxs).map((i) => LIVE.state.score0[i]).sort((a, b) => b - a);
     const exps = Array.from(t.idxs).map((i) => preExpectAfter(P[i], rDone)).sort((a, b) => b - a);
     const now = vals.slice(0, 3).reduce((a, b) => a + b, 0);
     const exp = exps.slice(0, 3).reduce((a, b) => a + b, 0);
     const before = teamPrizeByName.get(t.name);
+    const preFinals = [...t.idxs].sort((a, b) => P[b].avg - P[a].avg).slice(0, 3);
+    const preFinal = preFinals.reduce((a, i) => a + P[i].avg, 0);
+    const leftNow = [...t.idxs].sort((a, b) => LIVE.state.score0[b] - LIVE.state.score0[a])
+      .filter((i) => !LIVE.state.out[i]).slice(0, 3);
+    const idxsLeft = leftNow.length ? Math.max(...leftNow.map((i) => rowByI.get(i).left)) : 0;
+    const toPlay = leftNow.reduce((a, i) => a + rowByI.get(i).toPlay, 0);
+    const expFinal = leftNow.reduce((a, i) => a + rowByI.get(i).final, 0)
+      + [...t.idxs].filter((i) => LIVE.state.out[i]).reduce((a, i) => a + LIVE.state.score0[i], 0);
     return {
       ti, name: t.name, n: t.idxs.length, now, exp, delta: now - exp,
+      left: idxsLeft, toPlay, expFinal, preFinal,
       trophy: sim.teamTrophy[ti] / runs,
       trophyBefore: before ? before.pTrophy : null,
       first: sim.teamFirst[ti] / runs,
@@ -1395,6 +1420,10 @@ function renderLiveOut() {
     <td class="num mono"><b>${t.now.toFixed(1)}</b></td>
     <td class="num mono muted">${t.exp.toFixed(1)}</td>
     <td class="num mono ${t.delta > 0.05 ? 'good' : t.delta < -0.05 ? 'bad' : 'muted'}">${t.delta > 0 ? '+' : ''}${t.delta.toFixed(1)}</td>
+    <td class="num mono muted">${t.left}</td>
+    <td class="num mono">${t.toPlay.toFixed(2)}</td>
+    <td class="num mono">${t.expFinal.toFixed(2)}</td>
+    <td class="num mono muted">${t.preFinal.toFixed(1)}</td>
     <td class="num mono"><b>${P2(t.trophy)}</b></td>
     <td class="num mono muted">${t.trophyBefore == null ? '—' : pct(t.trophyBefore)}</td>
     <td class="num mono muted">${t.rank.toFixed(1)}</td>
@@ -1447,40 +1476,51 @@ function renderLiveOut() {
       <div class="live-head">
         <div>
           <h2>Where the event stands</h2>
-          <p class="hint" style="margin-top:-6px">${rDone} of ${total} rounds finished.
+          <p class="hint" style="margin-top:-6px">${rDone} of ${total} rounds finished. ${total - rDone} rounds are left to play.
             Every number comes from ${runs.toLocaleString()} new tournaments ${rDone
               ? 'played from the real standings'
-              : 'played from the posted round 1 pairings'}.
-            “Model before” is what the model expected the player to score in these ${rDone} rounds.</p>
+              : 'played from the posted round 1 pairings'}.</p>
+          <p class="hint" style="margin-top:-6px">How to read this table:
+            <b>Points so far</b> is the real score after ${rDone} rounds.
+            <b>Expected so far</b> is what the model expected the player to score in those ${rDone} rounds.
+            <b>Gap</b> is points so far minus expected so far, in points, with a + or - sign. A plus means the player is ahead.
+            <b>Rounds left</b> is the rounds still to play.
+            <b>Expected in rounds left</b> is what the model now expects the player to score in those rounds.
+            <b>Expected final</b> is points so far plus expected in rounds left. It is a mean over ${runs.toLocaleString()} runs, so it can show two decimals.</p>
         </div>
         <input id="live-find" type="search" class="live-find" placeholder="Find a player or school…" value="${esc(LIVE.find)}">
       </div>
-      <table><thead><tr><th class="num">#</th><th>Player</th><th class="col-res">Results</th><th class="num">Points</th>
-        <th class="num">vs model</th><th class="num">Exp. final</th><th class="num">Medal</th><th class="num">1st</th></tr></thead>
-        <tbody>${standRows || '<tr><td colspan="8" class="empty">No player matches that search.</td></tr>'}</tbody></table>
+      <table><thead><tr><th class="num">#</th><th>Player</th><th class="col-res">Results</th><th class="num">Points<br>so far</th>
+        <th class="num">Expected<br>so far</th><th class="num">Gap</th><th class="num">Rounds<br>left</th><th class="num">Expected in<br>rounds left</th><th class="num">Expected<br>final</th><th class="num">Medal</th><th class="num">1st</th></tr></thead>
+        <tbody>${standRows || '<tr><td colspan="11" class="empty">No player matches that search.</td></tr>'}</tbody></table>
     </section>
 
     <div class="cols2" style="margin-top:18px">
       <section class="panel body-pad">
         <h3>Beating the model</h3>
-        <table><thead><tr><th>Player</th><th class="col-res">Results</th><th class="num">Pts</th><th class="num">Model</th><th class="num">+</th></tr></thead>
-          <tbody>${over.map(deltaRow).join('') || '<tr><td colspan="5" class="empty">Nobody is ahead of the model.</td></tr>'}</tbody></table>
+        <p class="hint" style="margin-top:-6px">Ahead of the pre-event expectation after ${rDone} rounds.</p>
+        <table><thead><tr><th>Player</th><th class="col-res">Results</th><th class="num">Points<br>so far</th><th class="num">Expected<br>so far</th><th class="num">Gap (+)</th><th class="num">Rounds<br>left</th><th class="num">Expected in<br>rounds left</th><th class="num">Expected<br>final</th></tr></thead>
+          <tbody>${over.map(deltaRow).join('') || '<tr><td colspan="8" class="empty">Nobody is ahead of the model.</td></tr>'}</tbody></table>
       </section>
       <section class="panel body-pad">
         <h3>Below the model</h3>
-        <table><thead><tr><th>Player</th><th class="col-res">Results</th><th class="num">Pts</th><th class="num">Model</th><th class="num">−</th></tr></thead>
-          <tbody>${under.map(deltaRow).join('') || '<tr><td colspan="5" class="empty">Nobody is behind the model.</td></tr>'}</tbody></table>
+        <p class="hint" style="margin-top:-6px">Behind the pre-event expectation after ${rDone} rounds.</p>
+        <table><thead><tr><th>Player</th><th class="col-res">Results</th><th class="num">Points<br>so far</th><th class="num">Expected<br>so far</th><th class="num">Gap (−)</th><th class="num">Rounds<br>left</th><th class="num">Expected in<br>rounds left</th><th class="num">Expected<br>final</th></tr></thead>
+          <tbody>${under.map(deltaRow).join('') || '<tr><td colspan="8" class="empty">Nobody is behind the model.</td></tr>'}</tbody></table>
       </section>
     </div>
 
     <section class="panel body-pad" style="margin-top:18px">
       <h2>Teams now — top 3 players count</h2>
-      <p class="hint" style="margin-top:-6px">Team score is the three best scores of that school, so far.
-        “Before” is its chance of a team trophy before the event; “now” is the chance from the real standings.
-        A team above the model is having a good event.</p>
-      <table><thead><tr><th class="num">#</th><th>School</th><th class="num">Top 3 now</th>
-        <th class="num">Model before</th><th class="num">Gain</th><th class="num">Trophy now</th>
-        <th class="num">Before</th><th class="num">Avg. place</th></tr></thead>
+      <p class="hint" style="margin-top:-6px">Team score is the three best scores of that school so far.
+        <b>Expected so far</b> is the top-3 expectation before the event.
+        <b>Gap</b> is now minus expected so far, in points.
+        <b>Expected final</b> is the top-3 current scores plus what the model now expects in the rounds left.
+        <b>Pre-event final</b> is the expected top-3 total for the whole event, before round 1.
+        “Trophy before” is its chance of a team trophy before the event; “now” is the chance from the real standings.</p>
+      <table><thead><tr><th class="num">#</th><th>School</th><th class="num">Top 3<br>now</th>
+        <th class="num">Expected<br>so far</th><th class="num">Gap</th><th class="num">Rounds<br>left</th><th class="num">Expected in<br>rounds left</th><th class="num">Expected<br>final</th><th class="num">Pre-event<br>final</th><th class="num">Trophy<br>now</th>
+        <th class="num">Trophy<br>before</th><th class="num">Avg. place</th></tr></thead>
         <tbody>${teamRows}</tbody></table>
     </section>
 
