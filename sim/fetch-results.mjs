@@ -144,7 +144,7 @@ if (fs.existsSync(outPath0)) {
 // also prints results for it. To be safe, clear any kept round the page is
 // about to print again before the loop fills it.
 const missing = new Map();
-let boards = 0, withResult = 0, byes = 0;
+let boards = 0, withResult = 0, byes = 0, badCells = 0;
 const clearedRounds = new Set();
 for (const c of rows(pair.html)) {
   if (c.length < 7) continue;
@@ -214,15 +214,33 @@ for (const c of rows(pair.html)) {
   }
   const resW = readResult(c[2]);
   const resB = readResult(c[5]);
+  // The standings codes carry the official result. When both codes are played
+  // results and they agree with each other, take the result from the codes,
+  // because a printed result cell is wrong now and then (board 735 of round 5
+  // printed 1 and 0.5). The place in a code is the place from the last round,
+  // so it cannot be checked against today's standings place.
+  const codesPair = infoW && infoB && ((infoW.letter === 'W' && infoB.letter === 'L')
+    || (infoW.letter === 'L' && infoB.letter === 'W')
+    || (infoW.letter === 'D' && infoB.letter === 'D'))
+    || (infoW && infoB && (infoW.letter === 'X' && infoB.letter === 'F'));
+  const codesAgree = codesPair;
+  let res = null;
+  if (codesAgree && codePlayed(infoW.letter) && codePoints(infoW.letter) != null) res = codePoints(infoW.letter);
+  if (res != null && resW != null && res !== resW) {
+    badCells++;
+    if (badCells <= 10) console.log(`result cell differs from code: board ${bd} round ${rd} (${w.name} vs ${b.name})`);
+  }
   // the page prints the white result in the left Res cell and the black one
-  // in the right cell; either one alone is enough, and they agree
-  let res = resW;
+  // in the right cell; either one alone is enough
+  if (res == null) res = resW;
   if (res == null && resB != null) res = 1 - resB;
   if (res == null && infoW && codePlayed(infoW.letter)) res = codePoints(infoW.letter);
   if (res != null) withResult++;
   (rounds[rd] ||= []).push({ bd, w: pidOf(wp), b: pidOf(bp), res, kind: 'game' });
   boards++;
 }
+
+if (badCells) console.log(`printed result cells that differ from the standings codes: ${badCells}`);
 
 // Build a finished round from the standings codes alone. The pairings page
 // prints only the next round, so once a round ends its boards vanish from
@@ -346,14 +364,16 @@ for (let rd = 1; rd <= 7; rd++) {
   const keptFinished = kept ? kept.filter((b) => b.res != null).length : 0;
   const builtGames = built.filter((b) => b.kind === 'game' || b.kind === 'forfeit').length;
   const keptGameFin = kept ? kept.filter((b) => (b.kind === 'game' || b.kind === 'forfeit') && b.res != null).length : 0;
-  // Keep the printed boards when they cover the round at least as well as
-  // the built copy and carry played results: they hold the board numbers,
-  // and a finished round printed now also holds its results. Withdrawal
-  // lines alone (res 0, kind out) are not played results. A printed round
-  // with no played results yet (the next round) never beats a finished
-  // built copy, which carries the real results.
-  if (kept && keptGames > 0 && keptGameFin > 0 && keptGames >= builtGames) continue;
+  // A finished round comes from the standings codes: they carry the official
+  // score of every player, and the points check above passed. Keep the printed
+  // board numbers where the same pair appears, so the board list stays whole.
   if (kept && keptGames > 0 && rd > lastFinished && keptGames >= builtGames) continue;
+  if (kept) {
+    const bdOf = new Map();
+    const key = (b) => (b.w < b.b ? `${b.w}|${b.b}` : `${b.b}|${b.w}`);
+    for (const b of kept) if (b.w && b.b && b.bd != null) bdOf.set(key(b), b.bd);
+    for (const b of built) if (b.w && b.b && b.bd == null && bdOf.has(key(b))) b.bd = bdOf.get(key(b));
+  }
   rounds[rd] = built;
   console.log(`round ${rd} built from standings codes: ${built.length} lines`);
 }
