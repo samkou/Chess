@@ -416,6 +416,34 @@ function run({ drawBase, detail, ratingScale = 1 }) {
     return pairs;
   }
 
+  // Swap partners between two boards of the same round when that removes a
+  // teammate pair. Each board must stay a fresh pair (no repeat game).
+  function repairMates(list) {
+    for (let pass = 0; pass < 6; pass++) {
+      let changed = false;
+      for (let i = 0; i < list.length; i++) {
+        const [a, b] = list[i];
+        if (!mates(a, b)) continue;
+        for (let j = 0; j < list.length; j++) {
+          if (j === i) continue;
+          const [c, d] = list[j];
+          if (!mates(a, d) && !mates(c, b)
+            && !played.has(pairKey(a, d)) && !played.has(pairKey(c, b))) {
+            list[i][0] = a; list[i][1] = d; list[j][0] = c; list[j][1] = b;
+            changed = true; break;
+          }
+          if (!mates(a, c) && !mates(d, b)
+            && !played.has(pairKey(a, c)) && !played.has(pairKey(d, b))) {
+            list[i][0] = a; list[i][1] = c; list[j][0] = d; list[j][1] = b;
+            changed = true; break;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+    return list;
+  }
+
   function halfMatching(members, avoidTeam = false) {
     const h = members.length / 2;
     const upper = members.slice(0, h);
@@ -466,13 +494,23 @@ function run({ drawBase, detail, ratingScale = 1 }) {
     return dfs() ? out.slice() : null;
   }
 
+  // Teammates never pair when any other choice exists.
   function anyMatching(members) {
     const pool = members.slice();
     const pairs = [];
     while (pool.length > 1) {
       const a = pool.shift();
       let pick = -1;
-      for (let k = 0; k < pool.length && pick < 0; k++) if (!played.has(pairKey(a, pool[k]))) pick = k;
+      for (let k = 0; k < pool.length && pick < 0; k++) {
+        if (mates(a, pool[k])) continue;
+        if (!played.has(pairKey(a, pool[k]))) pick = k;
+      }
+      if (pick < 0) {
+        for (let k = 0; k < pool.length && pick < 0; k++) if (!mates(a, pool[k])) pick = k;
+      }
+      if (pick < 0) {
+        for (let k = 0; k < pool.length && pick < 0; k++) if (!played.has(pairKey(a, pool[k]))) pick = k;
+      }
       if (pick < 0) pick = 0;
       pairs.push([a, pool.splice(pick, 1)[0]]);
     }
@@ -481,9 +519,8 @@ function run({ drawBase, detail, ratingScale = 1 }) {
 
   function pairGroup(members) {
     if (members.length < 2) return [];
-    let pairs = halfMatching(members, true) || halfMatching(members);
-    if (!pairs) pairs = fullMatching(members, true) || fullMatching(members);
-    if (!pairs) pairs = anyMatching(members);
+    const pairs = halfMatching(members, true) || fullMatching(members, true)
+      || anyMatching(members);
     return colorSwaps(pairs);
   }
 
@@ -575,13 +612,13 @@ function run({ drawBase, detail, ratingScale = 1 }) {
           }
         const keys = [...groups.keys()].sort((a, b) => b - a);
         let pending = [];
+        const roundPairs = [];
         for (const k of keys) {
           let members = groups.get(k).sort((a, b) => pno[a] - pno[b]);
           for (const p of [...pending]) {
-            const q = members.find((m) => !played.has(pairKey(p, m)) && !mates(p, m))
-              ?? members.find((m) => !played.has(pairKey(p, m)));
+            const q = members.find((m) => !played.has(pairKey(p, m)) && !mates(p, m));
             if (q != null) {
-              pathTag = 'pending'; play(p, q, null); pathTag = 'group';
+              roundPairs.push([p, q, 'pending']);
               members = members.filter((m) => m !== q);
               pending = pending.filter((x) => x !== p);
             }
@@ -595,19 +632,19 @@ function run({ drawBase, detail, ratingScale = 1 }) {
           let pairs = [];
           while (members.length > 1) {
             if (members.length % 2 === 1) { dropLowest(); continue; }
-            const m = halfMatching(members, true) || halfMatching(members)
-              || fullMatching(members, true) || fullMatching(members);
+            const m = halfMatching(members, true) || fullMatching(members, true);
             if (m) { pairs = colorSwaps(m); break; }
             dropLowest();
           }
           if (members.length === 1) dropLowest();
-          for (const [a, b] of pairs) play(a, b, null);
+          for (const [a, b] of pairs) roundPairs.push([a, b, 'group']);
         }
         if (pending.length > 1) {
-          pathTag = 'end';
-          for (const [a, b] of pairGroup(pending)) play(a, b, null);
-          pathTag = 'group';
+          for (const [a, b] of pairGroup(pending)) roundPairs.push([a, b, 'end']);
         }
+        repairMates(roundPairs);
+        for (const [a, b, tag] of roundPairs) { pathTag = tag; play(a, b, null); }
+        pathTag = 'group';
       }
 
       for (let i = 0; i < N; i++) cumul[i] += scoreBuf[i];

@@ -128,7 +128,11 @@
       }
     }
 
+    let matePairs = 0;
+    const mateRounds = new Int32Array(ROUNDS + 1);
+
     function play(p, q, forcedWhite, rng) {
+      if (mates(p, q)) { matePairs++; mateRounds[round]++; }
       played.add(pairKey(p, q));
       const white = forcedWhite != null ? forcedWhite : chooseWhite(p, q);
       const black = white === p ? q : p;
@@ -250,24 +254,93 @@
       return dfs() ? outP.slice() : null;
     }
 
+    // Last-resort pairing. Teammates are still skipped when any other choice
+    // exists; only a group with no other option can break the rule.
     function anyMatching(members) {
       const pool = members.slice();
       const pairs = [];
       while (pool.length > 1) {
         const a = pool.shift();
         let pick = -1;
-        for (let k = 0; k < pool.length && pick < 0; k++) if (!played.has(pairKey(a, pool[k]))) pick = k;
+        for (let k = 0; k < pool.length && pick < 0; k++) {
+          if (mates(a, pool[k])) continue;
+          if (!played.has(pairKey(a, pool[k]))) pick = k;
+        }
+        if (pick < 0) {
+          for (let k = 0; k < pool.length && pick < 0; k++) if (!mates(a, pool[k])) pick = k;
+        }
+        if (pick < 0) {
+          for (let k = 0; k < pool.length && pick < 0; k++) if (!played.has(pairKey(a, pool[k]))) pick = k;
+        }
         if (pick < 0) pick = 0;
         pairs.push([a, pool.splice(pick, 1)[0]]);
       }
       return pairs;
     }
 
+    // A complete matching with no teammate pair. Players with the fewest
+    // allowed opponents go first, so a safe matching is found when one exists.
+    function mateSafeMatching(members) {
+      const pool = members.slice();
+      const pairs = [];
+      let budget = 200000;
+      function dfs() {
+        if (pool.length === 0) return true;
+        if (--budget < 0) return false;
+        let bi = 0, bestC = Infinity;
+        for (let i = 0; i < pool.length; i++) {
+          let c = 0;
+          for (let j = 0; j < pool.length; j++) {
+            if (j === i || mates(pool[i], pool[j]) || played.has(pairKey(pool[i], pool[j]))) continue;
+            c++;
+          }
+          if (c < bestC) { bestC = c; bi = i; }
+          if (c === 0) break;
+        }
+        const a = pool.splice(bi, 1)[0];
+        for (let k = 0; k < pool.length; k++) {
+          const b = pool[k];
+          if (mates(a, b) || played.has(pairKey(a, b))) continue;
+          pool.splice(k, 1); pairs.push([a, b]);
+          if (dfs()) return true;
+          pairs.pop(); pool.splice(k, 0, b);
+        }
+        pool.splice(bi, 0, a);
+        return false;
+      }
+      return dfs() ? pairs.slice() : null;
+    }
+
+    // Swap partners between two boards of the same round when that removes a
+    // teammate pair. Each board must stay a fresh pair (no repeat game).
+    function repairMates(list) {
+      for (let pass = 0; pass < 6; pass++) {
+        let changed = false;
+        for (let i = 0; i < list.length; i++) {
+          const [a, b] = list[i];
+          if (!mates(a, b)) continue;
+          for (let j = 0; j < list.length; j++) {
+            if (j === i) continue;
+            const [c, d] = list[j];
+            if (!mates(a, d) && !mates(c, b)
+              && !played.has(pairKey(a, d)) && !played.has(pairKey(c, b))) {
+              list[i] = [a, d]; list[j] = [c, b]; changed = true; break;
+            }
+            if (!mates(a, c) && !mates(d, b)
+              && !played.has(pairKey(a, c)) && !played.has(pairKey(d, b))) {
+              list[i] = [a, c]; list[j] = [d, b]; changed = true; break;
+            }
+          }
+        }
+        if (!changed) break;
+      }
+      return list;
+    }
+
     function pairGroup(members) {
       if (members.length < 2) return [];
-      let pairs = halfMatching(members, true) || halfMatching(members);
-      if (!pairs) pairs = fullMatching(members, true) || fullMatching(members);
-      if (!pairs) pairs = anyMatching(members);
+      const pairs = halfMatching(members, true) || mateSafeMatching(members)
+        || anyMatching(members);
       return colorSwaps(pairs);
     }
 
@@ -332,10 +405,20 @@
             play(a, b, w, rng);
             used.add(a); used.add(b);
           }
-          // anyone without a posted board is paired in score order
+          // anyone without a posted board is paired in score order, and never
+          // with a teammate when another player is free
           const rest = avail.filter((i) => !used.has(i));
           rest.sort((x, y) => score[y] - score[x] || pno[x] - pno[y]);
-          for (let k = 0; k + 1 < rest.length; k += 2) play(rest[k], rest[k + 1], null, rng);
+          while (rest.length > 1) {
+            const a = rest.shift();
+            let pick = -1;
+            for (let k = 0; k < rest.length && pick < 0; k++) {
+              if (mates(a, rest[k]) || played.has(pairKey(a, rest[k]))) continue;
+              pick = k;
+            }
+            if (pick < 0) pick = 0;
+            play(a, rest.splice(pick, 1)[0], null, rng);
+          }
           // a posted forfeit gives its point now, with no game played
           if (cfg.forfeitBoards) {
             for (const [a, b, w] of cfg.forfeitBoards) forfeit(w === a ? a : b, w === a ? b : a);
@@ -343,19 +426,39 @@
         } else if (round === 1) {
           avail.sort((a, b) => pno[a] - pno[b]);
           const start = rng() < 0.5 ? 0 : 1;
+          // teammates never play each other in round 1: swap partners if needed
+          const avoidMates = (ups, lows) => {
+            for (let b = 0; b < ups.length; b++) {
+              if (!mates(ups[b], lows[b])) continue;
+              for (let d = 1; d < ups.length; d++) {
+                let done = false;
+                for (const b2 of [b + d, b - d]) {
+                  if (b2 < 0 || b2 >= ups.length) continue;
+                  if (mates(ups[b], lows[b2]) || mates(ups[b2], lows[b])) continue;
+                  const t = lows[b]; lows[b] = lows[b2]; lows[b2] = t;
+                  done = true; break;
+                }
+                if (done) break;
+              }
+            }
+          };
           if (cfg.accelerated) {
             // accelerated: pair inside the top half and the bottom half
             const half = avail.length / 2;
             for (const seg of [avail.slice(0, half), avail.slice(half)]) {
               const h = seg.length / 2;
+              const ups = seg.slice(0, h);
+              const lows = seg.slice(h);
+              avoidMates(ups, lows);
               for (let b = 0; b < h; b++) {
-                play(seg[b], seg[h + b], (b + start) % 2 === 0 ? seg[b] : seg[h + b], rng);
+                play(ups[b], lows[b], (b + start) % 2 === 0 ? ups[b] : lows[b], rng);
               }
             }
           } else {
             const half = avail.length / 2;
             const ups = avail.slice(0, half);
             const lows = avail.slice(half);
+            avoidMates(ups, lows);
             for (let b = 0; b < half; b++) {
               play(ups[b], lows[b], (b + start) % 2 === 0 ? ups[b] : lows[b], rng);
             }
@@ -371,13 +474,15 @@
           }
           const keys = [...groups.keys()].sort((a, b) => b - a);
           let pending = [];
+          // Every board of this round waits here, so a teammate pair can still
+          // be swapped out before the games are played.
+          const roundPairs = [];
           for (const k of keys) {
             let members = groups.get(k).sort((a, b) => pno[a] - pno[b]);
             for (const p of [...pending]) {
-              const q = members.find((m) => !played.has(pairKey(p, m)) && !mates(p, m))
-                ?? members.find((m) => !played.has(pairKey(p, m)));
+              const q = members.find((m) => !played.has(pairKey(p, m)) && !mates(p, m));
               if (q != null) {
-                play(p, q, null, rng);
+                roundPairs.push([p, q]);
                 members = members.filter((m) => m !== q);
                 pending = pending.filter((x) => x !== p);
               }
@@ -390,17 +495,18 @@
             let pairs = [];
             while (members.length > 1) {
               if (members.length % 2 === 1) { dropLowest(); continue; }
-              const m = halfMatching(members, true) || halfMatching(members)
-                || fullMatching(members, true) || fullMatching(members);
+              const m = halfMatching(members, true) || fullMatching(members, true);
               if (m) { pairs = colorSwaps(m); break; }
               dropLowest();
             }
             if (members.length === 1) dropLowest();
-            for (const [a, b] of pairs) play(a, b, null, rng);
+            for (const [a, b] of pairs) roundPairs.push([a, b]);
           }
           if (pending.length > 1) {
-            for (const [a, b] of pairGroup(pending)) play(a, b, null, rng);
+            for (const [a, b] of pairGroup(pending)) roundPairs.push([a, b]);
           }
+          repairMates(roundPairs);
+          for (const [a, b] of roundPairs) play(a, b, null, rng);
         }
       }
       round = ROUNDS;
@@ -505,7 +611,7 @@
       n, runs: totalRuns, fromRound: from,
       sum, dist, medal, clsMedal, clsWin, first, top3, place,
       winScore, cutScore, nextPts, nextW, nextD, nextL, nextOpp,
-      teamSum, teamTrophy, teamFirst, teamRank,
+      teamSum, teamTrophy, teamFirst, teamRank, matePairs, mateRounds,
     };
   }
 
@@ -519,7 +625,8 @@
     add(a.nextPts, b.nextPts); add(a.nextW, b.nextW);
     add(a.nextD, b.nextD); add(a.nextL, b.nextL);
     add(a.teamSum, b.teamSum); add(a.teamTrophy, b.teamTrophy);
-    add(a.teamFirst, b.teamFirst); add(a.teamRank, b.teamRank);
+    add(a.teamFirst, b.teamFirst);     add(a.teamRank, b.teamRank);
+    a.matePairs = (a.matePairs || 0) + (b.matePairs || 0);
     for (let i = 0; i < a.nextOpp.length; i++) {
       for (const [k, v] of b.nextOpp[i]) {
         const m = a.nextOpp[i].get(k);
